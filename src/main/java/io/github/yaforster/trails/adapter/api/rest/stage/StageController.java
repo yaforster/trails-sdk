@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.stage;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.model.*;
 import io.github.yaforster.trails.app.services.StageDatabaseService;
 import io.github.yaforster.trails.app.services.ElementDatabaseService;
@@ -65,8 +66,7 @@ public class StageController implements StageApi {
                              elements.hasElements(new ElementDatabaseService.StageReference(applicationId, stage.id())),
                              Boolean.TRUE.equals(includeRetired), authorization.canManageResources()))
                      .map(ResponseEntity::ok)
-                     .orElseGet(() -> ResponseEntity.notFound()
-                                                    .build());
+                     .orElseThrow(RestProblems::missing);
     }
 
     @Override

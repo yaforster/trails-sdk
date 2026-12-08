@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.user;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.common.mapper.ScreenshotFileRequestMapper;
 import io.github.yaforster.trails.adapter.api.rest.model.PagedUserProfileDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.ProfilePictureResourceDTO;
@@ -65,8 +66,7 @@ public class UserProfileController implements UserApi {
     public ResponseEntity<Resource> getProfilePicture() {
         return profiles.getProfilePicture(currentUserId())
                        .map(this::profilePictureResponse)
-                       .orElseGet(() -> ResponseEntity.notFound()
-                                                      .build());
+                       .orElseThrow(RestProblems::missing);
     }
 
     @Override

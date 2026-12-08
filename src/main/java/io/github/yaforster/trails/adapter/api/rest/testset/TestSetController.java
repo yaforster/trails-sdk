@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.testset;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.model.PagedTestSetResultDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestSetResultDTO;
 import io.github.yaforster.trails.app.services.TestSetResultQueryService;
@@ -31,8 +32,7 @@ public class TestSetController implements TestsetApi {
                 new TestSetResultQueryService.TestRunBrowserResults(applicationId, stageId, testRunId, page, size))
                        .map(results -> responses.browserResults(applicationId, stageId, testRunId, results))
                        .map(ResponseEntity::ok)
-                       .orElseGet(() -> ResponseEntity.notFound()
-                                                      .build());
+                       .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -48,8 +48,7 @@ public class TestSetController implements TestsetApi {
                                         .equals(testRunId))
                        .map(responses::browserResult)
                        .map(ResponseEntity::ok)
-                       .orElseGet(() -> ResponseEntity.notFound()
-                                                      .build());
+                       .orElseThrow(RestProblems::missing);
     }
 
 }

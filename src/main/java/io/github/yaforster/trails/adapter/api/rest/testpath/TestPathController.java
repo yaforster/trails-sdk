@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.testpath;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.model.PagedTestPathResultDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestPathResultDTO;
 import io.github.yaforster.trails.app.services.HierarchyValidationService;
@@ -33,14 +34,12 @@ public class TestPathController implements TestpathApi {
             Long testRunId, Long testSetResultId, Integer page, Integer size) {
         requests.validatePathResults(applicationId, stageId, testRunId, testSetResultId, page, size);
         if (!belongsToTestSet(applicationId, stageId, testRunId, testSetResultId)) {
-            return ResponseEntity.notFound()
-                                 .build();
+            throw RestProblems.missing();
         }
         return paths.listPathResults(new TestPathResultQueryService.TestSetPathPage(testSetResultId, page, size))
                     .map(results -> responses.pathResults(applicationId, stageId, testRunId, testSetResultId, results))
                     .map(ResponseEntity::ok)
-                    .orElseGet(() -> ResponseEntity.notFound()
-                                                   .build());
+                    .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -48,16 +47,14 @@ public class TestPathController implements TestpathApi {
             Long testSetResultId, Long pathResultId) {
         requests.validatePathResult(applicationId, stageId, testRunId, testSetResultId, pathResultId);
         if (!belongsToTestSet(applicationId, stageId, testRunId, testSetResultId)) {
-            return ResponseEntity.notFound()
-                                 .build();
+            throw RestProblems.missing();
         }
         return paths.getPathResult(pathResultId)
                     .filter(path -> path.testSetResultId()
                                         .equals(testSetResultId))
                     .map(path -> responses.pathResult(applicationId, stageId, testRunId, path))
                     .map(ResponseEntity::ok)
-                    .orElseGet(() -> ResponseEntity.notFound()
-                                                   .build());
+                    .orElseThrow(RestProblems::missing);
     }
 
     private boolean belongsToTestSet(Long applicationId, Long stageId, Long testRunId, Long testSetResultId) {

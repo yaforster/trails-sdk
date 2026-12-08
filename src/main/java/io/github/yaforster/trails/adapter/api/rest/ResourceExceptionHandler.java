@@ -4,9 +4,9 @@ import io.github.yaforster.trails.adapter.api.rest.action.ActionController;
 import io.github.yaforster.trails.adapter.api.rest.actionresult.ActionResultController;
 import io.github.yaforster.trails.adapter.api.rest.application.ApplicationController;
 import io.github.yaforster.trails.adapter.api.rest.artifact.ArtifactController;
+import io.github.yaforster.trails.adapter.api.rest.capabilities.CapabilitiesController;
 import io.github.yaforster.trails.adapter.api.rest.deployment.DeploymentController;
 import io.github.yaforster.trails.adapter.api.rest.element.ElementController;
-import io.github.yaforster.trails.adapter.api.rest.model.ValidationErrorDTO;
 import io.github.yaforster.trails.adapter.api.rest.print.PrintController;
 import io.github.yaforster.trails.adapter.api.rest.stage.StageController;
 import io.github.yaforster.trails.adapter.api.rest.testdata.TestDataController;
@@ -31,72 +31,68 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Maps failures from migrated HATEOAS resources to the established safe contract response.
+ * Maps REST resource failures to safe RFC 9457 problem details.
  */
 @RestControllerAdvice(assignableTypes = {ApplicationController.class, ActionController.class, ElementController.class,
         StageController.class, TestDataController.class, DeploymentController.class, TestPlanController.class,
         TestRunController.class, TestSetController.class, TestPathController.class, ActionResultController.class,
-        ArtifactController.class, PrintController.class, UserProfileController.class})
+        ArtifactController.class, PrintController.class, UserProfileController.class, CapabilitiesController.class})
 public final class ResourceExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ResourceExceptionHandler.class);
 
     @ExceptionHandler(ApiRequestValidationException.class)
-    ResponseEntity<List<ValidationErrorDTO>> handleValidation(ApiRequestValidationException exception) {
-        return ResponseEntity.badRequest()
-                             .body(toDtos(exception.violations()));
+    ResponseEntity<Map<String, Object>> handleValidation(ApiRequestValidationException exception) {
+        return RestProblems.response(HttpStatus.BAD_REQUEST, exception.violations());
     }
 
     @ExceptionHandler(ActionDetailsValidationException.class)
-    ResponseEntity<List<ValidationErrorDTO>> handleActionDetailsValidation(ActionDetailsValidationException exception) {
-        return ResponseEntity.badRequest()
-                             .body(toDtos(exception.getValidationViolations()));
+    ResponseEntity<Map<String, Object>> handleActionDetailsValidation(ActionDetailsValidationException exception) {
+        return RestProblems.response(HttpStatus.BAD_REQUEST, exception.getValidationViolations());
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    ResponseEntity<List<ValidationErrorDTO>> handleConstraintViolation(ConstraintViolationException exception) {
-        return ResponseEntity.badRequest()
-                             .body(toDtos(exception.getConstraintViolations()
-                                                   .stream()
-                                                   .sorted(Comparator.comparing(violation -> violation.getPropertyPath()
-                                                                                                      .toString()))
-                                                   .map(this::constraintViolation)
-                                                   .toList()));
+    ResponseEntity<Map<String, Object>> handleConstraintViolation(ConstraintViolationException exception) {
+        return RestProblems.response(HttpStatus.BAD_REQUEST, exception.getConstraintViolations()
+                                                                      .stream()
+                                                                      .sorted(Comparator.comparing(
+                                                                              violation -> violation.getPropertyPath()
+                                                                                                    .toString()))
+                                                                      .map(this::constraintViolation)
+                                                                      .toList());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    ResponseEntity<List<ValidationErrorDTO>> handleMethodArgumentNotValid(MethodArgumentNotValidException exception) {
-        return ResponseEntity.badRequest()
-                             .body(toDtos(exception.getBindingResult()
-                                                   .getFieldErrors()
-                                                   .stream()
-                                                   .sorted(Comparator.comparing(FieldError::getField))
-                                                   .map(error -> new ValidationViolation("REQUEST_CONSTRAINT_VIOLATION",
-                                                           "Request parameter must satisfy the declared constraint.",
-                                                           "/" + error.getField()))
-                                                   .toList()));
+    ResponseEntity<Map<String, Object>> handleMethodArgumentNotValid(MethodArgumentNotValidException exception) {
+        return RestProblems.response(HttpStatus.BAD_REQUEST, exception.getBindingResult()
+                                                                      .getFieldErrors()
+                                                                      .stream()
+                                                                      .sorted(Comparator.comparing(
+                                                                              FieldError::getField))
+                                                                      .map(error -> new ValidationViolation(
+                                                                              "REQUEST_CONSTRAINT_VIOLATION",
+                                                                              "Request parameter must satisfy the declared constraint.",
+                                                                              "/" + error.getField()))
+                                                                      .toList());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    ResponseEntity<List<ValidationErrorDTO>> handleUnreadableRequestBody() {
-        return ResponseEntity.badRequest()
-                             .body(toDtos(List.of(new ValidationViolation("REQUEST_BODY_UNREADABLE",
-                                     "Request body must be readable JSON.", "/"))));
+    ResponseEntity<Map<String, Object>> handleUnreadableRequestBody() {
+        return RestProblems.response(HttpStatus.BAD_REQUEST, List.of(
+                new ValidationViolation("REQUEST_BODY_UNREADABLE", "Request body must be readable JSON.", "/")));
     }
 
     @ExceptionHandler(TrailsException.class)
-    ResponseEntity<List<ValidationErrorDTO>> handleTrailsFailure(TrailsException exception) {
+    ResponseEntity<Map<String, Object>> handleTrailsFailure(TrailsException exception) {
         int status = determineStatus(exception);
-        ValidationViolation error = new ValidationViolation("TRAILS_ERROR", exception.userMessage(), "/");
-        List<ValidationViolation> errors = List.of(error);
-        List<ValidationErrorDTO> dtos = toDtos(errors);
-        return ResponseEntity.status(status)
-                             .body(dtos);
+        return RestProblems.response(HttpStatus.valueOf(status));
     }
 
     private static int determineStatus(TrailsException exception) {
@@ -107,25 +103,22 @@ public final class ResourceExceptionHandler {
     }
 
     @ExceptionHandler(AuthorizationDeniedException.class)
-    ResponseEntity<Void> handleAuthorizationDenied() {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                             .build();
+    ResponseEntity<Map<String, Object>> handleAuthorizationDenied() {
+        return RestProblems.response(HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    ResponseEntity<Map<String, Object>> handleStatus(ResponseStatusException exception) {
+        int status = exception.getStatusCode()
+                              .value();
+        return RestProblems.response(HttpStatus.valueOf(status));
     }
 
     @ExceptionHandler(Exception.class)
-    ResponseEntity<List<ValidationErrorDTO>> handleUnexpectedFailure(Exception exception) {
+    ResponseEntity<Map<String, Object>> handleUnexpectedFailure(Exception exception) {
         log.warn("REST resource failure error={}", exception.getClass()
                                                             .getSimpleName());
-        return ResponseEntity.internalServerError()
-                             .body(toDtos(List.of(new ValidationViolation("INTERNAL_SERVER_ERROR",
-                                     "An unexpected error occurred.", "/"))));
-    }
-
-    private List<ValidationErrorDTO> toDtos(List<ValidationViolation> violations) {
-        return violations.stream()
-                         .map(violation -> new ValidationErrorDTO(violation.code(), violation.message(),
-                                 violation.path()))
-                         .toList();
+        return RestProblems.response(HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     private ValidationViolation constraintViolation(ConstraintViolation<?> violation) {

@@ -63,6 +63,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -148,6 +149,27 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
     }
 
     @Test
+    void shouldKeepRetiredApplicationPageLinksAndChildNavigationScopedToTheRequestedCollection() throws Exception {
+        PersistedApplication retired = new PersistedApplication(12L, "Archived", true);
+        when(applicationDatabaseService.getApplications(
+                new ApplicationDatabaseService.ApplicationPage(1, 1, true))).thenReturn(
+                        new PagedResult<>(List.of(retired), 1, 1, 3));
+        when(stageDatabaseService.findApplicationIdsWithStages(
+                new StageDatabaseService.ApplicationsWithStages(List.of(12L)))).thenReturn(Set.of(12L));
+
+        mockMvc.perform(get("/api/applications?page=1&size=1&includeRetired=true"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.page").value(1))
+               .andExpect(jsonPath("$.totalPages").value(3))
+               .andExpect(jsonPath("$.items[0].retired").value(true))
+               .andExpect(jsonPath("$.items[0]._links.stages.href").value(
+                       "/api/applications/12/stages?page=0&size=20&includeRetired=true"))
+               .andExpect(jsonPath("$.items[0]._links.restore.href").value("/api/applications/12/restore"))
+               .andExpect(jsonPath("$._links.next.href").value("/api/applications?page=2&size=1&includeRetired=true"))
+               .andExpect(jsonPath("$._links.prev.href").value("/api/applications?page=0&size=1&includeRetired=true"));
+    }
+
+    @Test
     void shouldExposeClosedActionCatalogueThroughTheAtomicPersistenceComposition() throws Exception {
         PersistedAction action = new PersistedAction(45L, 34L, 56L, SwitchWebsiteAction.builder()
                                                                                        .actionID(45L)
@@ -179,10 +201,16 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
     void shouldReturnTheContractValidationErrorForAnInvalidActionPage() throws Exception {
         mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions?page=-1&size=0"))
                .andExpect(status().isBadRequest())
-               .andExpect(jsonPath("$[0].code").value("REQUEST_CONSTRAINT_VIOLATION"))
-               .andExpect(jsonPath("$[0].path").value("/page"))
-               .andExpect(jsonPath("$[1].code").value("REQUEST_CONSTRAINT_VIOLATION"))
-               .andExpect(jsonPath("$[1].path").value("/size"));
+               .andExpect(content().contentType("application/problem+json"))
+               .andExpect(jsonPath("$.type").value("about:blank"))
+               .andExpect(jsonPath("$.title").value("Bad Request"))
+               .andExpect(jsonPath("$.status").value(400))
+               .andExpect(jsonPath("$.category").value("USER_INPUT"))
+               .andExpect(jsonPath("$.instance").doesNotExist())
+               .andExpect(jsonPath("$.violations[0].code").value("REQUEST_CONSTRAINT_VIOLATION"))
+               .andExpect(jsonPath("$.violations[0].path").value("/page"))
+               .andExpect(jsonPath("$.violations[1].code").value("REQUEST_CONSTRAINT_VIOLATION"))
+               .andExpect(jsonPath("$.violations[1].path").value("/size"));
     }
 
     @Test
@@ -273,7 +301,10 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
                 java.util.Optional.of(new PersistedTestPathResult(78L, 57L, "Alternative path")));
 
         mockMvc.perform(get("/api/testruns/12/23/45/browsers/56/paths/78"))
-               .andExpect(status().isNotFound());
+               .andExpect(status().isNotFound())
+               .andExpect(content().contentType("application/problem+json"))
+               .andExpect(jsonPath("$.category").value("NOT_FOUND"))
+               .andExpect(jsonPath("$.violations").doesNotExist());
     }
 
     @Test
@@ -381,8 +412,8 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
         mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
                                                                        .content("{\"label\":\" \",\"testSteps\":[]}"))
                .andExpect(status().isBadRequest())
-               .andExpect(jsonPath("$[0].code").value("TEST_PLAN_LABEL_EMPTY"))
-               .andExpect(jsonPath("$[1].code").value("TEST_PLAN_TEST_STEPS_EMPTY"));
+               .andExpect(jsonPath("$.violations[0].code").value("TEST_PLAN_LABEL_EMPTY"))
+               .andExpect(jsonPath("$.violations[1].code").value("TEST_PLAN_TEST_STEPS_EMPTY"));
     }
 
     @Test
@@ -431,8 +462,8 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
         mockMvc.perform(put("/api/applications").contentType("application/json")
                                                 .content("{\"label\":\" \"}"))
                .andExpect(status().isBadRequest())
-               .andExpect(jsonPath("$[0].code").value("APPLICATION_LABEL_EMPTY"))
-               .andExpect(jsonPath("$[0].path").value("/label"));
+               .andExpect(jsonPath("$.violations[0].code").value("APPLICATION_LABEL_EMPTY"))
+               .andExpect(jsonPath("$.violations[0].path").value("/label"));
     }
 
     @Test
@@ -454,8 +485,8 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
         mockMvc.perform(put("/api/applications/12/stages").contentType("application/json")
                                                           .content("{\"label\":\" \"}"))
                .andExpect(status().isBadRequest())
-               .andExpect(jsonPath("$[0].code").value("STAGE_LABEL_EMPTY"))
-               .andExpect(jsonPath("$[1].code").value("STAGE_URL_EMPTY"));
+               .andExpect(jsonPath("$.violations[0].code").value("STAGE_LABEL_EMPTY"))
+               .andExpect(jsonPath("$.violations[1].code").value("STAGE_URL_EMPTY"));
     }
 
     @Test
@@ -481,10 +512,10 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
         mockMvc.perform(put("/api/applications/12/stages/23/elements").contentType("application/json")
                                                                       .content("{\"label\":\" \"}"))
                .andExpect(status().isBadRequest())
-               .andExpect(jsonPath("$[0].code").value("ELEMENT_TYPE_NULL"))
-               .andExpect(jsonPath("$[1].code").value("ELEMENT_LABEL_EMPTY"))
-               .andExpect(jsonPath("$[2].code").value("ELEMENT_LOCATOR_STRING_EMPTY"))
-               .andExpect(jsonPath("$[3].code").value("ELEMENT_LOCATOR_TYPE_NULL"));
+               .andExpect(jsonPath("$.violations[0].code").value("ELEMENT_TYPE_NULL"))
+               .andExpect(jsonPath("$.violations[1].code").value("ELEMENT_LABEL_EMPTY"))
+               .andExpect(jsonPath("$.violations[2].code").value("ELEMENT_LOCATOR_STRING_EMPTY"))
+               .andExpect(jsonPath("$.violations[3].code").value("ELEMENT_LOCATOR_TYPE_NULL"));
     }
 
     @Test
@@ -494,7 +525,7 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
 
         mockMvc.perform(multipart(HttpMethod.PUT, "/api/applications/12/stages/23/elements/34/screenshot").file(file))
                .andExpect(status().isBadRequest())
-               .andExpect(jsonPath("$[0].code").value("ELEMENT_SCREENSHOT_FILE_TYPE_UNSUPPORTED"));
+               .andExpect(jsonPath("$.violations[0].code").value("ELEMENT_SCREENSHOT_FILE_TYPE_UNSUPPORTED"));
     }
 
     @Test
@@ -517,8 +548,84 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
         mockMvc.perform(put("/api/test-data").contentType("application/json")
                                              .content("{\"label\":\" \",\"values\":[null]}"))
                .andExpect(status().isBadRequest())
-               .andExpect(jsonPath("$[0].code").value("TEST_DATA_LABEL_EMPTY"))
-               .andExpect(jsonPath("$[1].code").value("TEST_DATA_ENTRY_NULL"));
+               .andExpect(jsonPath("$.violations[0].code").value("TEST_DATA_LABEL_EMPTY"))
+               .andExpect(jsonPath("$.violations[1].code").value("TEST_DATA_ENTRY_NULL"));
+    }
+
+}
+
+@SpringBootTest(classes = {TrailsSecurityTestApplication.class,
+        TrailsRestBoundaryHttpTest.ErrorDispatchProbe.class}, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "server.servlet.context-path=/wrapper")
+class TrailsUnrestrictedRestBoundaryHttpTest {
+
+    @org.springframework.beans.factory.annotation.Value("${local.server.port}")
+    private int port;
+
+    @Test
+    void shouldPreserveUnrestrictedRestProblemScopeThroughServletErrorDispatch() throws Exception {
+        assertProblem(request("GET", "/api/error-dispatch-probe"), 400, "PROTOCOL");
+        assertProblem(request("GET", "/user/error-dispatch-probe"), 400, "PROTOCOL");
+        assertProblem(request("GET", "/api/not-present"), 404, "NOT_FOUND");
+        assertProblem(request("GET", "/user/not-present"), 404, "NOT_FOUND");
+        java.net.http.HttpResponse<String> outside = request("GET", "/outside/error-dispatch-probe");
+        assertThat(outside.statusCode()).isEqualTo(400);
+        assertThat(outside.body()).doesNotContain("\"category\"");
+        java.net.http.HttpResponse<String> mcp = request("GET", "/mcp/not-present");
+        assertThat(mcp.statusCode()).isEqualTo(404);
+        assertThat(mcp.body()).doesNotContain("\"category\"");
+        assertThat(request("GET", "/api/capabilities").statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void shouldPreserveAllowAndProtocolStatusesWithoutAuthentication() throws Exception {
+        java.net.http.HttpResponse<String> method = request("POST", "/api/capabilities");
+        assertProblem(method, 405, "PROTOCOL");
+        assertThat(method.headers()
+                         .firstValue("Allow")).isPresent();
+
+        java.net.http.HttpResponse<String> media = java.net.http.HttpClient.newHttpClient()
+                                                                           .send(java.net.http.HttpRequest.newBuilder(
+                                                                                   uri("/api/applications"))
+                                                                                                          .header("Content-Type",
+                                                                                                                  "text/plain")
+                                                                                                          .PUT(java.net.http.HttpRequest.BodyPublishers.ofString(
+                                                                                                                  "not json"))
+                                                                                                          .build(),
+                                                                                   java.net.http.HttpResponse.BodyHandlers.ofString());
+        assertProblem(media, 415, "PROTOCOL");
+        java.net.http.HttpResponse<String> accept = java.net.http.HttpClient.newHttpClient()
+                                                                            .send(java.net.http.HttpRequest.newBuilder(
+                                                                                    uri("/api/capabilities"))
+                                                                                                           .header("Accept",
+                                                                                                                   "application/xml")
+                                                                                                           .GET()
+                                                                                                           .build(),
+                                                                                    java.net.http.HttpResponse.BodyHandlers.ofString());
+        assertProblem(accept, 406, "PROTOCOL");
+    }
+
+    private java.net.URI uri(String path) {
+        return java.net.URI.create("http://localhost:" + port + "/wrapper" + path);
+    }
+
+    private java.net.http.HttpResponse<String> request(String method, String path) throws Exception {
+        return java.net.http.HttpClient.newHttpClient()
+                                       .send(java.net.http.HttpRequest.newBuilder(uri(path))
+                                                                      .method(method,
+                                                                              java.net.http.HttpRequest.BodyPublishers.noBody())
+                                                                      .build(),
+                                               java.net.http.HttpResponse.BodyHandlers.ofString());
+    }
+
+    private void assertProblem(java.net.http.HttpResponse<String> response, int status, String category) {
+        assertThat(response.statusCode()).isEqualTo(status);
+        assertThat(response.headers()
+                           .firstValue("Content-Type")).hasValueSatisfying(
+                                   value -> assertThat(value).startsWith("application/problem+json"));
+        assertThat(response.body())
+                                   .contains("\"type\":\"about:blank\"", "\"status\":" + status,
+                                           "\"category\":\"" + category + "\"")
+                                   .doesNotContain("\"instance\"", "\"detail\"", "\"violations\"", "secret");
     }
 
 }

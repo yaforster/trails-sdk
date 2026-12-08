@@ -16,8 +16,24 @@ import java.util.Map;
  * @param links
  *            public event link and, for persisted failures, result link
  */
-public record TestExecutionFailedEventAsyncDTO(String executionId, Status status, String message, Object error,
-        Map<String, LinkAsyncDTO> links) {
+public record TestExecutionFailedEventAsyncDTO(String executionId, Status status, Outcome outcome, String message,
+        TechnicalError error, Map<String, LinkAsyncDTO> links) {
+
+    public record TechnicalError(String code, String message) {
+        public TechnicalError {
+            if (!"TECHNICAL_FAILURE".equals(code) || !"Test execution could not be completed.".equals(message)) {
+                throw new IllegalArgumentException("Technical event errors must use the public safe description");
+            }
+        }
+
+        public TechnicalError() {
+            this("TECHNICAL_FAILURE", "Test execution could not be completed.");
+        }
+    }
+
+    public enum Outcome {
+        TECHNICAL_FAILURE
+    }
 
     public enum Status {
 

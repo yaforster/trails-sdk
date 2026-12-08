@@ -1,6 +1,7 @@
 package io.github.yaforster.trails.adapter.api.rest.testplan;
 
 import io.github.yaforster.trails.adapter.api.rest.ApiRequestValidationException;
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionElementReferences;
 import io.github.yaforster.trails.adapter.api.rest.action.ActionElementReferenceResolver;
 import io.github.yaforster.trails.adapter.api.rest.model.DatabaseDeletionResultDTO;
@@ -78,8 +79,7 @@ public class TestPlanController implements TestPlanApi {
                                 testPlans.hasActions(testPlan.id()), Boolean.TRUE.equals(includeRetired),
                                 permissions()))
                         .map(ResponseEntity::ok)
-                        .orElseGet(() -> ResponseEntity.notFound()
-                                                       .build());
+                        .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -112,8 +112,7 @@ public class TestPlanController implements TestPlanApi {
                 || testPlans.getPersistedTestPlan(new TestPlanDatabaseService.PersistedTestPlanDetails(applicationId,
                         sourceStageId, testPlanId, false))
                             .isEmpty()) {
-            return ResponseEntity.notFound()
-                                 .build();
+            throw RestProblems.missing();
         }
         return testPlans.promoteTestPlan(
                 new TestPlanDatabaseService.TestPlanPromotion(applicationId, sourceStageId, testPlanId, targetStageId))

@@ -1,6 +1,7 @@
 package io.github.yaforster.trails.adapter.api.rest.deletion;
 
 import io.github.yaforster.trails.adapter.api.rest.model.DatabaseDeletionResultDTO;
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.model.LinkDTO;
 import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
 import io.github.yaforster.trails.core.deletion.DeletionFailure;
@@ -30,9 +31,10 @@ public final class DeletionResponseMapper {
     public static HttpStatus status(DatabaseDeletionResult result) {
         Objects.requireNonNull(result, "Database deletion result is required");
         return switch (result) {
-            case DeletionFailure failure when failure.error() == null -> HttpStatus.CONFLICT;
-            case DeletionFailure _ -> HttpStatus.INTERNAL_SERVER_ERROR;
-            case DeletionNotFound _ -> HttpStatus.NOT_FOUND;
+            case DeletionFailure failure when failure.error() == null ->
+                throw new org.springframework.web.server.ResponseStatusException(HttpStatus.CONFLICT);
+            case DeletionFailure _ -> throw RestProblems.failed();
+            case DeletionNotFound _ -> throw RestProblems.missing();
             case DeletionSuccess _ -> HttpStatus.OK;
         };
     }

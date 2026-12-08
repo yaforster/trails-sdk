@@ -30,7 +30,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Executes complete browser test runs with separate, bounded admission and test-set executors.
+ * Executes complete browser test runs with separate, bounded admission and test-set executor
  */
 public final class TestRunExecutor implements TestService, AutoCloseable {
 
@@ -145,7 +145,6 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
                 target.applicationId(), target.stageId(), target.testPlanId(), failure.getClass()
                                                                                       .getSimpleName(),
                 exceptionCauseType(failure));
-        LOGGER.debug("Test execution failure stack trace", failure);
         TestRunTerminalOutcome terminalOutcome;
         try {
             terminalOutcome = failedOutcome(target);

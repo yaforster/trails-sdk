@@ -16,8 +16,12 @@ import java.util.Map;
  * @param links
  *            public event and result links
  */
-public record TestExecutionCompletedEventAsyncDTO(String executionId, Status status, String message, Long testRunId,
-        Map<String, LinkAsyncDTO> links) {
+public record TestExecutionCompletedEventAsyncDTO(String executionId, Status status, Outcome outcome, String message,
+        Long testRunId, Map<String, LinkAsyncDTO> links) {
+
+    public enum Outcome {
+        TEST_COMPLETED
+    }
 
     public enum Status {
 

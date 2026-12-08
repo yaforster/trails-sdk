@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.action;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionElementReferences;
 import io.github.yaforster.trails.adapter.api.rest.model.PagedActionDTO;
 import io.github.yaforster.trails.app.services.ActionQueryService;
@@ -34,8 +35,7 @@ public class ActionController implements ActionApi {
                 new ActionQueryService.ActionPage(applicationId, stageId, testPlanId, page, size))
                                  .map(pagedActions -> assemblePage(applicationId, stageId, testPlanId, pagedActions))
                                  .map(ResponseEntity::ok)
-                                 .orElse(ResponseEntity.notFound()
-                                                       .build());
+                                 .orElseThrow(RestProblems::missing);
     }
 
     private PagedActionDTO assemblePage(Long applicationId, Long stageId, Long testPlanId,
