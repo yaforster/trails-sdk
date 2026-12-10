@@ -11,6 +11,7 @@ import io.github.yaforster.trails.core.EntityMissingException;
 import io.github.yaforster.trails.core.data.ResultIndicator;
 import io.github.yaforster.trails.core.data.TestPlan;
 import io.github.yaforster.trails.core.data.TestRunTerminalStatus;
+import io.github.yaforster.trails.core.test.ActionGraphLimits;
 import io.github.yaforster.trails.core.test.TestExecutionData;
 import io.github.yaforster.trails.core.test.TestPlanRunDefinition;
 import io.github.yaforster.trails.core.test.TestRunResult;
@@ -42,30 +43,39 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
     private final TestRunResultDatabaseService results;
     private final Executor runExecutor;
     private final ExecutorService testSetExecutor;
+    private final ExecutorService testPathExecutor;
     private final Runnable closeExecutors;
 
     public TestRunExecutor(WebdriverConfigurationFactory browser, TestPlanDatabaseService testPlans,
             TestStepArrangementService testSteps, TimeSource time, TestRunResultDatabaseService results,
             TestExecutionLimits limits) {
-        this(browser, testPlans, testSteps, time, results, TestExecutionExecutors.create(limits));
+        this(browser, testPlans, testSteps, time, results, limits, ActionGraphLimits.DEFAULTS);
+    }
+
+    public TestRunExecutor(WebdriverConfigurationFactory browser, TestPlanDatabaseService testPlans,
+            TestStepArrangementService testSteps, TimeSource time, TestRunResultDatabaseService results,
+            TestExecutionLimits limits, ActionGraphLimits graphLimits) {
+        this(browser, testPlans, testSteps, time, results, TestExecutionExecutors.create(limits, graphLimits));
     }
 
     private TestRunExecutor(WebdriverConfigurationFactory browser, TestPlanDatabaseService testPlans,
             TestStepArrangementService testSteps, TimeSource time, TestRunResultDatabaseService results,
             TestExecutionExecutors executors) {
-        this(browser, testPlans, testSteps, time, results, executors.runs(), executors.testSets(), executors::close);
+        this(browser, testPlans, testSteps, time, results, executors.runs(), executors.testSets(),
+                executors.testPaths(), executors::close);
     }
 
     TestRunExecutor(WebdriverConfigurationFactory browser, TestPlanDatabaseService testPlans,
             TestStepArrangementService testSteps, TimeSource time, TestRunResultDatabaseService results,
-            Executor runExecutor, ExecutorService testSetExecutor) {
-        this(browser, testPlans, testSteps, time, results, runExecutor, testSetExecutor, () -> {
+            Executor runExecutor, ExecutorService testSetExecutor, ExecutorService testPathExecutor) {
+        this(browser, testPlans, testSteps, time, results, runExecutor, testSetExecutor, testPathExecutor, () -> {
         });
     }
 
     private TestRunExecutor(WebdriverConfigurationFactory browser, TestPlanDatabaseService testPlans,
             TestStepArrangementService testSteps, TimeSource time, TestRunResultDatabaseService results,
-            Executor runExecutor, ExecutorService testSetExecutor, Runnable closeExecutors) {
+            Executor runExecutor, ExecutorService testSetExecutor, ExecutorService testPathExecutor,
+            Runnable closeExecutors) {
         this.browser = Objects.requireNonNull(browser, "Browser configuration factory is required");
         this.testPlans = Objects.requireNonNull(testPlans, "Test plan persistence is required");
         this.testSteps = Objects.requireNonNull(testSteps, "Test step arrangement is required");
@@ -73,6 +83,7 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
         this.results = Objects.requireNonNull(results, "Test result persistence is required");
         this.runExecutor = Objects.requireNonNull(runExecutor, "Test run executor is required");
         this.testSetExecutor = Objects.requireNonNull(testSetExecutor, "Test set executor is required");
+        this.testPathExecutor = Objects.requireNonNull(testPathExecutor, "Test path executor is required");
         this.closeExecutors = Objects.requireNonNull(closeExecutors, "Executor shutdown is required");
     }
 
@@ -178,7 +189,7 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
         List<Future<TestSetResult>> submittedTestSets = new ArrayList<>();
         try {
             for (TestSet testSet : testSteps.setUpTestsPerBrowser(executionData)) {
-                submittedTestSets.add(testSetExecutor.submit(testSet::runTests));
+                submittedTestSets.add(testSetExecutor.submit(() -> testSet.runTests(testPathExecutor)));
             }
             return submittedTestSets.stream()
                                     .map(this::awaitTestSetResult)

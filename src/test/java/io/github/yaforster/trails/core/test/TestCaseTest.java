@@ -4,6 +4,8 @@ import io.github.yaforster.trails.core.test.action.element.CheckExistenceAction;
 import io.github.yaforster.trails.core.test.action.element.Locator;
 import io.github.yaforster.trails.core.test.action.element.LocatorType;
 import io.github.yaforster.trails.core.test.action.element.TypingAction;
+import io.github.yaforster.trails.core.test.action.browser.ExplicitWaitAction;
+import io.github.yaforster.trails.core.test.action.download.CheckDownloadedFileAction;
 import io.github.yaforster.trails.core.test.action.value.RelativeDateInstruction;
 import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,8 @@ import java.time.ZoneOffset;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
+import org.mockito.InOrder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -23,6 +27,28 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 class TestCaseTest {
+
+    @Test
+    void shouldDeferInitialDocumentParsing_whenFirstActionAlreadyWaits() throws Exception {
+        AtomicReference<Boolean> deferParsing = new AtomicReference<>();
+        DriverProvider provider = providerRecordingDeferredParsing(deferParsing);
+        TestCase testCase = new TestCase(new URL("https://example.test"), explicitWaitStep());
+
+        testCase.runTestsUntilFailure(provider, List.of(explicitWaitStep()));
+
+        assertEquals(Boolean.TRUE, deferParsing.get());
+    }
+
+    @Test
+    void shouldKeepNormalNavigation_whenFirstActionDoesNotWait() throws Exception {
+        AtomicReference<Boolean> deferParsing = new AtomicReference<>();
+        DriverProvider provider = providerRecordingDeferredParsing(deferParsing);
+        TestCase testCase = new TestCase(new URL("https://example.test"), steps());
+
+        testCase.runTestsUntilFailure(provider, List.of(steps()));
+
+        assertEquals(Boolean.FALSE, deferParsing.get());
+    }
 
     @Test
     void shouldRecordTechnicalFailure_whenBrowserProviderHasNoSession() throws Exception {
@@ -106,6 +132,8 @@ class TestCaseTest {
     @Test
     void shouldCloseBrowser_whenDownloadCleanupFails() throws Exception {
         BrowserSession browser = mock(BrowserSession.class);
+        doCallRealMethod().when(browser)
+                          .closeAndCleanUp();
         doThrow(new IllegalStateException("cleanup failed")).when(browser)
                                                             .clearDownloadedFiles();
         TestCase testCase = new TestCase(new URL("https://example.test"), steps());
@@ -114,7 +142,11 @@ class TestCaseTest {
                 () -> Optional.of(new BrowserExecution(browser, new TestExecutionContexts.FakeDocumentExecution())),
                 List.of(steps()));
 
-        verify(browser).close();
+        InOrder cleanup = inOrder(browser);
+        cleanup.verify(browser)
+               .clearDownloadedFiles();
+        cleanup.verify(browser)
+               .close();
     }
 
     @Test
@@ -162,10 +194,12 @@ class TestCaseTest {
     }
 
     @Test
-    void shouldPreserveCompletedActionsAndRecordFailure_whenDownloadInventoryFails() throws Exception {
-        Action action = mock(Action.class);
-        Result completed = mock(Result.class);
-        when(action.execute(any())).thenReturn(completed);
+    void shouldRecordFailure_whenDownloadInventoryFailsForAPathThatChecksDownloads() throws Exception {
+        Action action = CheckDownloadedFileAction.builder()
+                                                 .actionID(2L)
+                                                 .label("check download")
+                                                 .fileName("report.pdf")
+                                                 .build();
         TestStep step = new TestStep(action, List.of());
         TestCase testCase = new TestCase(new URL("https://example.test"), step);
         BrowserSession browser = mock(BrowserSession.class);
@@ -175,10 +209,21 @@ class TestCaseTest {
 
         TestPathResult result = testCase.runTestsUntilFailure(provider, List.of(step));
 
-        assertEquals(completed, result.results()
-                                      .getFirst());
         assertInstanceOf(TechnicalFailure.class, result.results()
-                                                       .getLast());
+                                                       .getFirst());
+        verify(browser, times(2)).refreshDownloadedFiles();
+    }
+
+    @Test
+    void shouldSkipDownloadCollection_whenPathDoesNotCheckDownloadedFiles() throws Exception {
+        BrowserSession browser = mock(BrowserSession.class);
+        TestCase testCase = new TestCase(new URL("https://example.test"), steps());
+
+        testCase.runTestsUntilFailure(
+                () -> Optional.of(new BrowserExecution(browser, new TestExecutionContexts.FakeDocumentExecution())),
+                List.of(steps()));
+
+        verify(browser, never()).refreshDownloadedFiles();
     }
 
     private static TestStep steps() {
@@ -190,6 +235,35 @@ class TestCaseTest {
                                                                   new Locator(LocatorType.CSS, "#target"))
                                                           .build();
         return new TestStep(action, List.of());
+    }
+
+    private static TestStep explicitWaitStep() {
+        ExplicitWaitAction action = ExplicitWaitAction.builder()
+                                                      .actionID(2L)
+                                                      .label("wait")
+                                                      .delayMillis(0L)
+                                                      .build();
+        return new TestStep(action, List.of());
+    }
+
+    private static DriverProvider providerRecordingDeferredParsing(AtomicReference<Boolean> deferParsing) {
+        BrowserSession browser = mock(BrowserSession.class);
+        return new DriverProvider() {
+            @Override
+            public Optional<BrowserExecution> createDriver() {
+                return browserExecution(browser);
+            }
+
+            @Override
+            public Optional<BrowserExecution> createDriver(boolean deferInitialDocumentParsing) {
+                deferParsing.set(deferInitialDocumentParsing);
+                return browserExecution(browser);
+            }
+
+            private Optional<BrowserExecution> browserExecution(BrowserSession browser) {
+                return Optional.of(new BrowserExecution(browser, new TestExecutionContexts.FakeDocumentExecution()));
+            }
+        };
     }
 
 }

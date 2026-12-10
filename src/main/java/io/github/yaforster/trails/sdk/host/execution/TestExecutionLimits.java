@@ -11,7 +11,7 @@ import java.util.Objects;
  * @param runQueueCapacity
  *            queued runs; zero performs direct hand-off
  * @param maximumConcurrentTestSets
- *            maximum simultaneous browser test sets
+ *            maximum simultaneous browser test sets and the upper bound for globally active test paths
  * @param shutdownTimeout
  *            bounded graceful shutdown duration
  */

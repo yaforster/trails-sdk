@@ -67,7 +67,7 @@ class TrailsHostConfiguration {
 
     @Bean(destroyMethod = "close")
     TestService testService(TrailsComposition composition, TestStepArrangementService testSteps, TimeSource time,
-            TestExecutionProperties properties) {
+            TestExecutionProperties properties, ActionGraphLimits graphLimits) {
         return new TestRunExecutor(composition.browser()
                                               .webdriverConfigurationFactory(),
                 composition.persistence()
@@ -76,7 +76,7 @@ class TrailsHostConfiguration {
                 testSteps, time, composition.persistence()
                                             .ports()
                                             .testRunResultDatabaseService(),
-                properties.limits());
+                properties.limits(), graphLimits);
     }
 
 }

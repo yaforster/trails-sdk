@@ -28,7 +28,9 @@ class TestRunExecutorTest {
             TestPlanDatabaseService testPlans, TestStepArrangementService testSteps, TimeSource time,
             TestRunResultDatabaseService results, Executor runExecutor) {
         ExecutorService testSetExecutor = new DirectExecutorService();
-        return new TestRunExecutor(browser, testPlans, testSteps, time, results, runExecutor, testSetExecutor);
+        ExecutorService testPathExecutor = new DirectExecutorService();
+        return new TestRunExecutor(browser, testPlans, testSteps, time, results, runExecutor, testSetExecutor,
+                testPathExecutor);
     }
 
     private static TestPlanDatabaseService testPlans(TestPlan plan) {
@@ -57,8 +59,8 @@ class TestRunExecutorTest {
     private static TestSet testSet(Success actionResult) {
         TestCase testCase = mock();
         DriverProvider driver = mock();
-        when(testCase.run(driver, Browser.CHROME)).thenReturn(new TestCaseResult(new Timestamp(1L), Browser.CHROME,
-                List.of(new TestPathResult(List.of(actionResult), List.of()))));
+        when(testCase.run(eq(driver), eq(Browser.CHROME), any(ExecutorService.class))).thenReturn(new TestCaseResult(
+                new Timestamp(1L), Browser.CHROME, List.of(new TestPathResult(List.of(actionResult), List.of()))));
         return new TestSet(testCase, driver, Browser.CHROME, "Plan label");
     }
 

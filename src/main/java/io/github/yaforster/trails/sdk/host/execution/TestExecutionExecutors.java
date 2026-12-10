@@ -1,6 +1,7 @@
 package io.github.yaforster.trails.sdk.host.execution;
 
 import io.github.yaforster.trails.core.test.Browser;
+import io.github.yaforster.trails.core.test.ActionGraphLimits;
 import java.time.Duration;
 import java.util.Objects;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -22,21 +23,32 @@ final class TestExecutionExecutors implements AutoCloseable {
     private static final Logger LOGGER = LoggerFactory.getLogger(TestExecutionExecutors.class);
     private final ExecutorService runs;
     private final ExecutorService testSets;
+    private final ExecutorService testPaths;
     private final Duration shutdownTimeout;
 
-    private TestExecutionExecutors(ExecutorService runs, ExecutorService testSets, Duration shutdownTimeout) {
+    private TestExecutionExecutors(ExecutorService runs, ExecutorService testSets, ExecutorService testPaths,
+            Duration shutdownTimeout) {
         this.runs = runs;
         this.testSets = testSets;
+        this.testPaths = testPaths;
         this.shutdownTimeout = shutdownTimeout;
     }
 
     static TestExecutionExecutors create(TestExecutionLimits limits) {
+        return create(limits, ActionGraphLimits.DEFAULTS);
+    }
+
+    static TestExecutionExecutors create(TestExecutionLimits limits, ActionGraphLimits graphLimits) {
         Objects.requireNonNull(limits, "Test execution limits are required");
+        Objects.requireNonNull(graphLimits, "Action graph limits are required");
         ExecutorService runs = executor(limits.maximumConcurrentRuns(), limits.runQueueCapacity(), "trails-test-run-");
         int testSetQueueCapacity = Math.multiplyExact(limits.maximumConcurrentRuns(), Browser.values().length);
         ExecutorService testSets = executor(limits.maximumConcurrentTestSets(), testSetQueueCapacity,
                 "trails-test-set-");
-        return new TestExecutionExecutors(runs, testSets, limits.shutdownTimeout());
+        int testPathQueueCapacity = Math.multiplyExact(limits.maximumConcurrentTestSets(), graphLimits.maximumPaths());
+        ExecutorService testPaths = executor(limits.maximumConcurrentTestSets(), testPathQueueCapacity,
+                "trails-test-path-");
+        return new TestExecutionExecutors(runs, testSets, testPaths, limits.shutdownTimeout());
     }
 
     ExecutorService runs() {
@@ -47,10 +59,15 @@ final class TestExecutionExecutors implements AutoCloseable {
         return testSets;
     }
 
+    ExecutorService testPaths() {
+        return testPaths;
+    }
+
     @Override
     public void close() {
         shutdown(runs);
         shutdown(testSets);
+        shutdown(testPaths);
     }
 
     private static ExecutorService executor(int workerCount, int queueCapacity, String threadPrefix) {

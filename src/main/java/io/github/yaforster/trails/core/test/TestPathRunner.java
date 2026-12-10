@@ -3,6 +3,9 @@ package io.github.yaforster.trails.core.test;
 import io.github.yaforster.trails.core.test.result.Failure;
 import io.github.yaforster.trails.core.test.result.SkippedResult;
 import io.github.yaforster.trails.core.test.result.TechnicalFailure;
+import io.github.yaforster.trails.core.test.action.browser.ExplicitWaitAction;
+import io.github.yaforster.trails.core.test.action.document.CheckDownloadedDocumentTextAction;
+import io.github.yaforster.trails.core.test.action.download.CheckDownloadedFileAction;
 import java.net.URL;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -30,7 +33,7 @@ final class TestPathRunner {
     TestPathResult run(DriverProvider webdriverProvider, List<TestStep> steps) {
         Optional<BrowserExecution> browserExecution;
         try {
-            browserExecution = webdriverProvider.createDriver();
+            browserExecution = webdriverProvider.createDriver(firstStepWaitsForPage(steps));
         } catch (Exception exception) {
             logFailure("Could not create browser session", exception);
             return failedPath(steps, exception);
@@ -51,6 +54,11 @@ final class TestPathRunner {
         } finally {
             cleanUp(browser);
         }
+    }
+
+    private boolean firstStepWaitsForPage(List<TestStep> steps) {
+        return !steps.isEmpty() && steps.getFirst()
+                                        .action() instanceof ExplicitWaitAction;
     }
 
     private List<Result> runActions(List<TestStep> steps, TestExecutionContext context) {
@@ -79,6 +87,9 @@ final class TestPathRunner {
     }
 
     private TestPathResult collectPathResult(List<TestStep> steps, List<Result> results, TestExecutionContext context) {
+        if (!pathRequiresDownloadedFiles(steps)) {
+            return new TestPathResult(results, List.of());
+        }
         try {
             List<FileData> downloadedFiles = context.downloadedFiles();
             return new TestPathResult(results, downloadedFiles);
@@ -91,6 +102,16 @@ final class TestPathRunner {
             }
             return new TestPathResult(completedResults, List.of());
         }
+    }
+
+    private boolean pathRequiresDownloadedFiles(List<TestStep> steps) {
+        return steps.stream()
+                    .map(TestStep::action)
+                    .anyMatch(this::checksDownloadedFiles);
+    }
+
+    private boolean checksDownloadedFiles(Action action) {
+        return action instanceof CheckDownloadedFileAction || action instanceof CheckDownloadedDocumentTextAction;
     }
 
     private TestPathResult failedPath(List<TestStep> steps, Exception exception) {
@@ -142,18 +163,11 @@ final class TestPathRunner {
 
     private void cleanUp(BrowserSession browser) {
         try {
-            browser.clearDownloadedFiles();
+            browser.closeAndCleanUp();
         } catch (Exception exception) {
-            LOGGER.warn("Could not clear browser downloads error={}", exception.getClass()
-                                                                               .getSimpleName());
-            LOGGER.debug("Browser download cleanup failure stack trace", exception);
-        }
-        try {
-            browser.close();
-        } catch (Exception exception) {
-            LOGGER.warn("Could not close browser error={}", exception.getClass()
-                                                                     .getSimpleName());
-            LOGGER.debug("Browser close failure stack trace", exception);
+            LOGGER.warn("Could not close browser session cleanly error={}", exception.getClass()
+                                                                                     .getSimpleName());
+            LOGGER.debug("Browser session cleanup failure stack trace", exception);
         }
     }
 }

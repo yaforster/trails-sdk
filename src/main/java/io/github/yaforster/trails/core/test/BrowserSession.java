@@ -19,6 +19,14 @@ public interface BrowserSession {
 
     void open(String url);
 
+    /**
+     * Completes any provider-specific deferred initial document parsing. The default keeps existing browser adapters
+     * unchanged.
+     */
+    default void completeInitialDocumentParsing() {
+        // Most browser providers already wait for the document while opening the URL.
+    }
+
     String captureScreenshot();
 
     String captureScreenshot(Locator locator);
@@ -54,5 +62,29 @@ public interface BrowserSession {
     void clearDownloadedFiles();
 
     void close();
+
+    /**
+     * Ends the browser session and releases its session-owned downloads. Adapters may override this operation when
+     * closing the browser already removes its managed download directory.
+     */
+    default void closeAndCleanUp() {
+        RuntimeException cleanupFailure = null;
+        try {
+            clearDownloadedFiles();
+        } catch (RuntimeException exception) {
+            cleanupFailure = exception;
+        }
+        try {
+            close();
+        } catch (RuntimeException closeFailure) {
+            if (cleanupFailure != null) {
+                closeFailure.addSuppressed(cleanupFailure);
+            }
+            throw closeFailure;
+        }
+        if (cleanupFailure != null) {
+            throw cleanupFailure;
+        }
+    }
 
 }

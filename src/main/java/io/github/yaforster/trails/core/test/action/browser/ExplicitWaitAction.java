@@ -35,6 +35,9 @@ public class ExplicitWaitAction extends Action {
             }
         }
 
+        context.browser()
+               .completeInitialDocumentParsing();
+
         return Success.builder()
                       .actionID(getActionID())
                       .label(getLabel())
