@@ -7,10 +7,11 @@ import io.github.yaforster.trails.core.deletion.DeletionSuccess;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DeletionResponseMapperTest {
 
@@ -32,25 +33,29 @@ class DeletionResponseMapperTest {
     }
 
     @Test
-    void shouldMapMissingDeletionToNotFoundWithRecoveryLinks() {
-        var response = DeletionResponseMapper.toDto(new DeletionNotFound(12L), NOT_FOUND_LINKS);
-
-        assertFalse(response.getDeletionResult());
-        assertEquals("/api/applications?page=0&size=20&includeRetired=false", response.getLinks()
-                                                                                      .get("collection")
-                                                                                      .getHref());
-        assertEquals(HttpStatus.NOT_FOUND, DeletionResponseMapper.status(new DeletionNotFound(12L)));
+    void shouldRaiseNotFoundInsteadOfSendingDeletionDtoWhenResourceIsMissing() {
+        assertThatThrownBy(() -> DeletionResponseMapper.status(new DeletionNotFound(12L))).isInstanceOfSatisfying(
+                ResponseStatusException.class,
+                exception -> assertEquals(HttpStatus.NOT_FOUND.value(), exception.getStatusCode()
+                                                                                 .value()));
     }
 
     @Test
-    void shouldMapConflictDeletionWithoutTechnicalDetails() {
-        var response = DeletionResponseMapper.toDto(new DeletionFailure(12L, "conflict", null), NOT_FOUND_LINKS);
+    void shouldRaiseNonActionableConflictInsteadOfSendingFailureMessage() {
+        assertThatThrownBy(
+                () -> DeletionResponseMapper.status(new DeletionFailure(12L, "secret", null))).isInstanceOfSatisfying(
+                        ResponseStatusException.class,
+                        exception -> assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode()
+                                                                                        .value()));
+    }
 
-        assertFalse(response.getDeletionResult());
-        assertEquals("conflict", response.getMessage());
-        assertTrue(response.getLinks()
-                           .isEmpty());
-        assertEquals(HttpStatus.CONFLICT, DeletionResponseMapper.status(new DeletionFailure(12L, "conflict", null)));
+    @Test
+    void shouldRaiseSafeServerFailureWhenDeletionFailsTechnically() {
+        assertThatThrownBy(() -> DeletionResponseMapper.status(
+                new DeletionFailure(12L, new IllegalStateException("secret")))).isInstanceOfSatisfying(
+                        ResponseStatusException.class,
+                        exception -> assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), exception.getStatusCode()
+                                                                                                     .value()));
     }
 
 }

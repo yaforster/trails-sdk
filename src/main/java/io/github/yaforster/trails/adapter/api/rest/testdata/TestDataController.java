@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.testdata;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.model.DatabaseDeletionResultDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.PagedTestDataSetDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestDataSetDTO;
@@ -59,8 +60,7 @@ public class TestDataController implements TestDataApi {
                        .map(dataSet -> responses.testData(dataSet, Boolean.TRUE.equals(includeRetired),
                                authorization.canAccessTestData()))
                        .map(ResponseEntity::ok)
-                       .orElseGet(() -> ResponseEntity.notFound()
-                                                      .build());
+                       .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -88,8 +88,7 @@ public class TestDataController implements TestDataApi {
                 new TestDataDatabaseService.TestDataUpdate(testDataId, responses.definition(request)))
                        .map(dataSet -> responses.testData(dataSet, false, authorization.canAccessTestData()))
                        .map(ResponseEntity::ok)
-                       .orElseGet(() -> ResponseEntity.notFound()
-                                                      .build());
+                       .orElseThrow(RestProblems::missing);
     }
 
     private ResponseEntity<DatabaseDeletionResultDTO> deletionResponse(DatabaseDeletionResult result) {

@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.deployment;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.model.DeploymentDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.DeploymentDefinitionDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.PagedDeploymentDTO;
@@ -38,8 +39,7 @@ public class DeploymentController implements DeploymentApi {
                 new DeploymentDatabaseService.DeploymentDetails(applicationId, stageId, deploymentId))
                           .map(responses::deployment)
                           .map(ResponseEntity::ok)
-                          .orElseGet(() -> ResponseEntity.notFound()
-                                                         .build());
+                          .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -51,8 +51,7 @@ public class DeploymentController implements DeploymentApi {
                           .map(deployments -> responses.deployments(applicationId, stageId, deployments,
                                   authorization.canReportDeployments()))
                           .map(ResponseEntity::ok)
-                          .orElseGet(() -> ResponseEntity.notFound()
-                                                         .build());
+                          .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -63,8 +62,7 @@ public class DeploymentController implements DeploymentApi {
         return deployments.storeDeployment(
                 new DeploymentDatabaseService.StageDeployment(applicationId, stageId, responses.definition(request)))
                           .map(this::created)
-                          .orElseGet(() -> ResponseEntity.notFound()
-                                                         .build());
+                          .orElseThrow(RestProblems::missing);
     }
 
     private ResponseEntity<DeploymentDTO> created(PersistedDeployment deployment) {

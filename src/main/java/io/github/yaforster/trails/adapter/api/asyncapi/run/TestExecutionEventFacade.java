@@ -10,7 +10,7 @@ import java.net.URI;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Maps execution lifecycle transitions to the unchanged AsyncAPI event shapes. */
+/** Maps execution lifecycle transitions to safe AsyncAPI event shapes. */
 public final class TestExecutionEventFacade {
 
     private final TestExecutionLinkFactory links;
@@ -29,23 +29,26 @@ public final class TestExecutionEventFacade {
         Objects.requireNonNull(outcome, "Test run terminal outcome is required");
         TestExecutionLinkFactory.TerminalLinks terminalLinks = links.terminalLinks(executionId, outcome.result());
         return switch (outcome.status()) {
-            case COMPLETED -> new TerminalEvent(
-                    new TestExecutionCompletedEventAsyncDTO(
-                            executionId.toString(), TestExecutionCompletedEventAsyncDTO.Status.COMPLETED,
-                            "Test execution completed", outcome.result()
-                                                               .id(),
-                            terminalLinks.links()),
-                    terminalLinks.resultUri());
-            case FAILED -> new TerminalEvent(new TestExecutionFailedEventAsyncDTO(executionId.toString(),
-                    TestExecutionFailedEventAsyncDTO.Status.FAILED, "Test execution failed", null,
+            case COMPLETED -> new TerminalEvent(new TestExecutionCompletedEventAsyncDTO(executionId.toString(),
+                    TestExecutionCompletedEventAsyncDTO.Status.COMPLETED,
+                    TestExecutionCompletedEventAsyncDTO.Outcome.TEST_COMPLETED, "Test execution completed",
+                    outcome.result()
+                           .id(),
                     terminalLinks.links()), terminalLinks.resultUri());
+            case FAILED -> new TerminalEvent(
+                    new TestExecutionFailedEventAsyncDTO(executionId.toString(),
+                            TestExecutionFailedEventAsyncDTO.Status.FAILED,
+                            TestExecutionFailedEventAsyncDTO.Outcome.TECHNICAL_FAILURE, "Test execution failed",
+                            new TestExecutionFailedEventAsyncDTO.TechnicalError(), terminalLinks.links()),
+                    terminalLinks.resultUri());
         };
     }
 
     public TestExecutionFailedEventAsyncDTO unpersistedFailureEvent(UUID executionId) {
         return new TestExecutionFailedEventAsyncDTO(executionId.toString(),
-                TestExecutionFailedEventAsyncDTO.Status.FAILED, "Test execution failed", null,
-                links.unpersistedFailureLinks(executionId));
+                TestExecutionFailedEventAsyncDTO.Status.FAILED,
+                TestExecutionFailedEventAsyncDTO.Outcome.TECHNICAL_FAILURE, "Test execution failed",
+                new TestExecutionFailedEventAsyncDTO.TechnicalError(), links.unpersistedFailureLinks(executionId));
     }
 
     /**

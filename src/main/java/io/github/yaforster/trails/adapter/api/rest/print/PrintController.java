@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.print;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.app.services.PrintFacadeService;
 import java.util.Objects;
 import org.openapitools.api.PrintApi;
@@ -29,8 +30,7 @@ public class PrintController implements PrintApi {
                 stageId, testRunId, testSetResultId, pathResultId);
         return prints.printPath(testPathPrintData)
                      .map(responses::pdf)
-                     .orElseGet(() -> ResponseEntity.notFound()
-                                                    .build());
+                     .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -41,8 +41,7 @@ public class PrintController implements PrintApi {
                 stageId, testRunId, testSetResultId);
         return prints.printTestSet(testSetPrintData)
                      .map(responses::pdf)
-                     .orElseGet(() -> ResponseEntity.notFound()
-                                                    .build());
+                     .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -52,8 +51,7 @@ public class PrintController implements PrintApi {
                 stageId, testRunId);
         return prints.printTestRun(testRunPrintData)
                      .map(responses::pdf)
-                     .orElseGet(() -> ResponseEntity.notFound()
-                                                    .build());
+                     .orElseThrow(RestProblems::missing);
     }
 
 }

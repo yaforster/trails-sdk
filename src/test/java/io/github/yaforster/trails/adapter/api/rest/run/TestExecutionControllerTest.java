@@ -71,7 +71,14 @@ class TestExecutionControllerTest {
                                                       }
                                                       """))
                .andExpect(status().isBadRequest())
-               .andExpect(jsonPath("$[0].code").value("COMPLETION_NOTIFICATION_EMAIL_ENABLED_NULL"));
+               .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                                                                                           .contentType(
+                                                                                                   "application/problem+json"))
+               .andExpect(jsonPath("$.type").value("about:blank"))
+               .andExpect(jsonPath("$.status").value(400))
+               .andExpect(jsonPath("$.category").value("USER_INPUT"))
+               .andExpect(jsonPath("$.instance").doesNotExist())
+               .andExpect(jsonPath("$.violations[0].code").value("COMPLETION_NOTIFICATION_EMAIL_ENABLED_NULL"));
 
         verifyNoInteractions(executions);
     }

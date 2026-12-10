@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.artifact;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.model.PagedArtifactDTO;
 import io.github.yaforster.trails.app.services.ActionResultScreenshotQueryService;
 import io.github.yaforster.trails.app.services.ArtifactQueryService;
@@ -37,13 +38,11 @@ public class ArtifactController implements ArtifactApi {
             Long testSetResultId, Long pathResultId, Long artifactId) {
         requests.validateArtifact(applicationId, stageId, testRunId, testSetResultId, pathResultId, artifactId);
         if (!belongsToPath(applicationId, stageId, testRunId, testSetResultId, pathResultId)) {
-            return ResponseEntity.notFound()
-                                 .build();
+            throw RestProblems.missing();
         }
         return artifacts.findArtifactInPath(new ArtifactQueryService.PathArtifact(pathResultId, artifactId))
                         .map(file -> responses.download(file, false))
-                        .orElseGet(() -> ResponseEntity.notFound()
-                                                       .build());
+                        .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -51,14 +50,12 @@ public class ArtifactController implements ArtifactApi {
             Long testRunId, Long testSetResultId, Long pathResultId, Long actionResultId) {
         requests.validateScreenshot(applicationId, stageId, testRunId, testSetResultId, pathResultId, actionResultId);
         if (!belongsToPath(applicationId, stageId, testRunId, testSetResultId, pathResultId)) {
-            return ResponseEntity.notFound()
-                                 .build();
+            throw RestProblems.missing();
         }
         return screenshots.findInPath(
                 new ActionResultScreenshotQueryService.PathActionScreenshot(pathResultId, actionResultId))
                           .map(file -> responses.download(file, true))
-                          .orElseGet(() -> ResponseEntity.notFound()
-                                                         .build());
+                          .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -66,8 +63,7 @@ public class ArtifactController implements ArtifactApi {
             Long testSetResultId, Long pathResultId, Integer page, Integer size) {
         requests.validateList(applicationId, stageId, testRunId, testSetResultId, pathResultId, page, size);
         if (!belongsToPath(applicationId, stageId, testRunId, testSetResultId, pathResultId)) {
-            return ResponseEntity.notFound()
-                                 .build();
+            throw RestProblems.missing();
         }
         return ResponseEntity.ok(responses.artifacts(applicationId, stageId, testRunId, testSetResultId, pathResultId,
                 artifacts.listArtifacts(new ArtifactQueryService.PathArtifactPage(pathResultId, page, size))));

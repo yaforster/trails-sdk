@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.actionresult;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.model.ActionResultChainDTO;
 import io.github.yaforster.trails.app.services.ActionResultQueryService;
 import io.github.yaforster.trails.app.services.ActionResultScreenshotQueryService;
@@ -36,15 +37,13 @@ public class ActionResultController implements ActionResultApi {
             Long testRunId, Long testSetResultId, Long pathResultId) {
         requests.validate(applicationId, stageId, testRunId, testSetResultId, pathResultId);
         if (!belongsToPath(applicationId, stageId, testRunId, testSetResultId, pathResultId)) {
-            return ResponseEntity.notFound()
-                                 .build();
+            throw RestProblems.missing();
         }
         return actionResults.listActionResultChain(pathResultId)
                             .map(results -> responses.chain(applicationId, stageId, testRunId, testSetResultId,
                                     pathResultId, results, screenshots.findActionResultIdsInPath(pathResultId)))
                             .map(ResponseEntity::ok)
-                            .orElseGet(() -> ResponseEntity.notFound()
-                                                           .build());
+                            .orElseThrow(RestProblems::missing);
     }
 
     private boolean belongsToPath(Long applicationId, Long stageId, Long testRunId, Long testSetResultId,

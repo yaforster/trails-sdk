@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.application;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.model.ApplicationDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.ApplicationDefinitionDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.DatabaseDeletionResultDTO;
@@ -64,8 +65,7 @@ public class ApplicationController implements ApplicationApi {
                                    stages.hasStages(new StageDatabaseService.ApplicationReference(application.id())),
                                    Boolean.TRUE.equals(includeRetired), authorization.canManageResources()))
                            .map(ResponseEntity::ok)
-                           .orElseGet(() -> ResponseEntity.notFound()
-                                                          .build());
+                           .orElseThrow(RestProblems::missing);
     }
 
     @Override

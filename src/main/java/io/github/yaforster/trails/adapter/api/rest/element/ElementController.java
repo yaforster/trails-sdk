@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.element;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.common.mapper.ScreenshotFileRequestMapper;
 import io.github.yaforster.trails.adapter.api.rest.model.*;
 import io.github.yaforster.trails.app.services.ElementDatabaseService;
@@ -94,8 +95,7 @@ public class ElementController implements ElementApi {
                                screenshots.findIdByElementId(element.id()), Boolean.TRUE.equals(includeRetired),
                                authorization.canManageResources()))
                        .map(ResponseEntity::ok)
-                       .orElseGet(() -> ResponseEntity.notFound()
-                                                      .build());
+                       .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -103,8 +103,7 @@ public class ElementController implements ElementApi {
         requests.validateElementReference(applicationId, stageId, elementId);
         if (elements.getElement(new ElementDatabaseService.ElementDetails(applicationId, stageId, elementId, false))
                     .isEmpty()) {
-            return ResponseEntity.notFound()
-                                 .build();
+            throw RestProblems.missing();
         }
         return screenshots.loadScreenshotByElementId(elementId)
                           .map(screenshot -> ResponseEntity.ok()
@@ -115,8 +114,7 @@ public class ElementController implements ElementApi {
                                                                    "inline; filename=\"" + screenshot.fileName() + "\"")
                                                            .<Resource>body(new ByteArrayResource(screenshot.content()
                                                                                                            .bytes())))
-                          .orElseGet(() -> ResponseEntity.notFound()
-                                                         .build());
+                          .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -141,14 +139,12 @@ public class ElementController implements ElementApi {
             Long targetStageId) {
         requests.validatePromotion(applicationId, sourceStageId, elementId, targetStageId);
         if (!bothStagesExist(applicationId, sourceStageId, targetStageId)) {
-            return ResponseEntity.notFound()
-                                 .build();
+            throw RestProblems.missing();
         }
         return elements.promoteElement(
                 new ElementDatabaseService.ElementPromotion(applicationId, sourceStageId, elementId, targetStageId))
                        .map(element -> promotedElement(applicationId, targetStageId, element))
-                       .orElseGet(() -> ResponseEntity.notFound()
-                                                      .build());
+                       .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -169,8 +165,7 @@ public class ElementController implements ElementApi {
                        .map(element -> responses.element(applicationId, stageId, element,
                                screenshots.findIdByElementId(element.id()), false, authorization.canManageResources()))
                        .map(ResponseEntity::ok)
-                       .orElseGet(() -> ResponseEntity.notFound()
-                                                      .build());
+                       .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -181,15 +176,13 @@ public class ElementController implements ElementApi {
         TrailsScreenshotFile screenshot = uploads.from(file);
         if (elements.getElement(new ElementDatabaseService.ElementDetails(applicationId, stageId, elementId, false))
                     .isEmpty()) {
-            return ResponseEntity.notFound()
-                                 .build();
+            throw RestProblems.missing();
         }
         screenshots.setScreenshot(new ScreenshotDatabaseService.ElementScreenshot(elementId, screenshot));
         return screenshots.findIdByElementId(elementId)
                           .map(screenshotId -> ResponseEntity.ok(responses.screenshotArtifact(applicationId, stageId,
                                   elementId, screenshotId, screenshot)))
-                          .orElseGet(() -> ResponseEntity.internalServerError()
-                                                         .build());
+                          .orElseThrow(RestProblems::failed);
     }
 
     private ElementDefinition toDefinition(ElementDefinitionDTO request) {

@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api.rest.testrun;
 
+import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.model.PagedTestRunDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.PagedTestRunHistoryDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.PersistedTestRunResultDTO;
@@ -34,8 +35,7 @@ public class TestRunController implements TestrunApi {
                 new TestRunResultDatabaseService.TestRunResultDetails(applicationId, stageId, testRunId))
                        .map(responses::testRun)
                        .map(ResponseEntity::ok)
-                       .orElseGet(() -> ResponseEntity.notFound()
-                                                      .build());
+                       .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -44,8 +44,7 @@ public class TestRunController implements TestrunApi {
         return testRuns.listTestRuns(new TestRunResultDatabaseService.TestRunPage(applicationId, stageId, page, size))
                        .map(results -> responses.testRuns(applicationId, stageId, results))
                        .map(ResponseEntity::ok)
-                       .orElseGet(() -> ResponseEntity.notFound()
-                                                      .build());
+                       .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -56,8 +55,7 @@ public class TestRunController implements TestrunApi {
                 new TestRunResultDatabaseService.TestPlanStatistics(applicationId, stageId, testPlanId))
                        .map(responses::statistics)
                        .map(ResponseEntity::ok)
-                       .orElseGet(() -> ResponseEntity.notFound()
-                                                      .build());
+                       .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -68,8 +66,7 @@ public class TestRunController implements TestrunApi {
                 new TestRunResultDatabaseService.TestPlanHistory(applicationId, stageId, testPlanId, page, size))
                        .map(responses::history)
                        .map(ResponseEntity::ok)
-                       .orElseGet(() -> ResponseEntity.notFound()
-                                                      .build());
+                       .orElseThrow(RestProblems::missing);
     }
 
 }
