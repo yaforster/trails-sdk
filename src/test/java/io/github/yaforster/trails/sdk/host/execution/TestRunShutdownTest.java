@@ -40,10 +40,10 @@ class TestRunShutdownTest {
                 new TestPlanRunDefinition(7L, List.of(Browser.CHROME)), lifecycle);
         TestExecutionLimits limits = new TestExecutionLimits(1, 1, 1, Duration.ofMillis(100));
         try (TestRunExecutor executor = new TestRunExecutor(browser, plans, mock(), () -> 0L, results, limits)) {
-            executor.runTest(request);
+            executor.runTests(List.of(request));
             if (!running.await(5, TimeUnit.SECONDS))
                 throw new AssertionError("Run did not start");
-            executor.runTest(request);
+            executor.runTests(List.of(request));
         }
         assertThat(terminals).extracting(TestRunTerminalOutcome::status)
                              .containsExactly(TestRunTerminalStatus.FAILED, TestRunTerminalStatus.FAILED);

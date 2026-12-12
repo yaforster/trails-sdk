@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -111,8 +112,8 @@ class TestRunExecutorTest {
         when(results.storeTestRunResult(org.mockito.ArgumentMatchers.any())).thenReturn(persisted);
         AtomicReference<TestRunTerminalOutcome> terminal = new AtomicReference<>();
 
-        withExecutor(browser, testPlans, testSteps, time(), results, Runnable::run).runTest(
-                new TestService.TestRunExecution(definition(), lifecycle(terminal)));
+        withExecutor(browser, testPlans, testSteps, time(), results, Runnable::run).runTests(
+                List.of(new TestService.TestRunExecution(definition(), lifecycle(terminal))));
 
         ArgumentCaptor<TestRunResult> resultCaptor = ArgumentCaptor.forClass(TestRunResult.class);
         verify(results).storeTestRunResult(resultCaptor.capture());
@@ -130,8 +131,8 @@ class TestRunExecutorTest {
         when(results.storeTestRunResult(org.mockito.ArgumentMatchers.any())).thenReturn(persisted);
         AtomicReference<TestRunTerminalOutcome> terminal = new AtomicReference<>();
 
-        withExecutor(browser, testPlans, testSteps, time(), results, Runnable::run).runTest(
-                new TestService.TestRunExecution(definition(), lifecycle(terminal)));
+        withExecutor(browser, testPlans, testSteps, time(), results, Runnable::run).runTests(
+                List.of(new TestService.TestRunExecution(definition(), lifecycle(terminal))));
 
         ArgumentCaptor<TestRunResult> resultCaptor = ArgumentCaptor.forClass(TestRunResult.class);
         verify(results).storeTestRunResult(resultCaptor.capture());
@@ -141,7 +142,7 @@ class TestRunExecutorTest {
     }
 
     @Test
-    void shouldPersistSafeFailedResult_whenRunAdmissionIsRejected() {
+    void shouldRejectUnexpectedExecutorFailureAndReleaseAdmissionCapacity() {
         TestPlanDatabaseService testPlans = testPlans(plan());
         TestRunResultDatabaseService results = mock();
         PersistedTestRunResult persisted = persisted();
@@ -151,14 +152,11 @@ class TestRunExecutorTest {
             throw new RejectedExecutionException("queue is full");
         };
 
-        withExecutor(mock(), testPlans, mock(), time(), results, rejectingExecutor).runTest(
-                new TestService.TestRunExecution(definition(), lifecycle(terminal)));
-
-        ArgumentCaptor<TestRunResult> resultCaptor = ArgumentCaptor.forClass(TestRunResult.class);
-        verify(results).storeTestRunResult(resultCaptor.capture());
-        assertThat(resultCaptor.getValue()).extracting(TestRunResult::indicator, TestRunResult::testResults)
-                                           .containsExactly(ResultIndicator.FAILURE, List.of());
-        assertThat(terminal.get()).isEqualTo(new TestRunTerminalOutcome(persisted, TestRunTerminalStatus.FAILED));
+        TestRunExecutor executor = withExecutor(mock(), testPlans, mock(), time(), results, rejectingExecutor);
+        TestService.TestRunExecution request = new TestService.TestRunExecution(definition(), lifecycle(terminal));
+        assertThatThrownBy(() -> executor.runTests(List.of(request))).isInstanceOf(RejectedExecutionException.class);
+        assertThatThrownBy(() -> executor.runTests(List.of(request))).isInstanceOf(RejectedExecutionException.class);
+        verifyNoInteractions(results);
     }
 
     @Test
@@ -171,11 +169,53 @@ class TestRunExecutorTest {
         }, ignored -> {
         }, failure::set);
 
-        assertThatThrownBy(() -> withExecutor(mock(), testPlans, mock(), time(), results, Runnable::run).runTest(
-                new TestService.TestRunExecution(definition(), lifecycle))).isInstanceOf(EntityMissingException.class);
+        assertThatThrownBy(() -> withExecutor(mock(), testPlans, mock(), time(), results, Runnable::run).runTests(
+                List.of(new TestService.TestRunExecution(definition(), lifecycle)))).isInstanceOf(
+                        EntityMissingException.class);
 
-        assertThat(failure.get()).isInstanceOf(EntityMissingException.class);
+        assertThat(failure.get()).isNull();
         verifyNoInteractions(results);
+    }
+
+    @Test
+    void shouldValidateEveryPlanBeforeAdmittingAnyRun() {
+        TestPlanDatabaseService plans = mock();
+        when(plans.getExecutableTestPlan(1L)).thenReturn(Optional.of(plan()));
+        when(plans.getExecutableTestPlan(2L)).thenReturn(Optional.empty());
+        AtomicInteger scheduledRuns = new AtomicInteger();
+        Executor scheduler = ignored -> scheduledRuns.incrementAndGet();
+        TestRunExecutor executor = withExecutor(mock(), plans, mock(), time(), mock(), scheduler);
+
+        assertThatThrownBy(() -> executor.runTests(List.of(
+                new TestService.TestRunExecution(new TestPlanRunDefinition(1L, List.of(Browser.CHROME)),
+                        lifecycle(new AtomicReference<>())),
+                new TestService.TestRunExecution(new TestPlanRunDefinition(2L, List.of(Browser.CHROME)),
+                        lifecycle(new AtomicReference<>()))))).isInstanceOf(EntityMissingException.class);
+
+        assertThat(scheduledRuns).hasValue(0);
+    }
+
+    @Test
+    void shouldRejectOversizedBatchBeforeLoadingAnyPlan() {
+        TestPlanDatabaseService plans = mock();
+        AtomicInteger scheduledRuns = new AtomicInteger();
+        TestRunExecutor executor = withExecutor(mock(), plans, mock(), time(), mock(),
+                ignored -> scheduledRuns.incrementAndGet());
+        List<TestService.TestRunExecution> oversizedBatch = java.util.stream.IntStream.rangeClosed(1, 81)
+                                                                                      .mapToObj(
+                                                                                              id -> new TestService.TestRunExecution(
+                                                                                                      new TestPlanRunDefinition(
+                                                                                                              (long) id,
+                                                                                                              List.of(Browser.CHROME)),
+                                                                                                      lifecycle(
+                                                                                                              new AtomicReference<>())))
+                                                                                      .toList();
+
+        assertThatThrownBy(() -> executor.runTests(oversizedBatch)).isInstanceOfSatisfying(
+                TestRunCapacityException.class, exception -> assertThat(exception.exceedsMaximumCapacity()).isTrue());
+
+        verifyNoInteractions(plans);
+        assertThat(scheduledRuns).hasValue(0);
     }
 
     @Test
@@ -192,8 +232,8 @@ class TestRunExecutorTest {
         TestService.TestRunLifecycle lifecycle = new TestService.TestRunLifecycle(() -> {
         }, terminal::set, unpersistedFailure::set);
 
-        withExecutor(browser, testPlans, mock(), time(), results, Runnable::run).runTest(
-                new TestService.TestRunExecution(definition(), lifecycle));
+        withExecutor(browser, testPlans, mock(), time(), results, Runnable::run).runTests(
+                List.of(new TestService.TestRunExecution(definition(), lifecycle)));
 
         assertThat(unpersistedFailure.get()).isSameAs(persistenceFailure);
         assertThat(unpersistedFailure.get()

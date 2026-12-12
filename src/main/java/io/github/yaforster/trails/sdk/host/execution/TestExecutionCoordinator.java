@@ -9,6 +9,7 @@ import io.github.yaforster.trails.sdk.notification.TerminalRunNotification;
 import java.net.URI;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.List;
 
 /**
  * Coordinates lifecycle events and notification admission around SDK-owned test execution.
@@ -27,11 +28,17 @@ public final class TestExecutionCoordinator implements TestExecutionFacadeServic
     }
 
     @Override
-    public void executeTest(TestExecution execution) {
-        testService.runTest(new TestService.TestRunExecution(execution.runDefinition(),
+    public void executeTests(List<TestExecution> executions) {
+        testService.runTests(executions.stream()
+                                       .map(this::executionWithLifecycle)
+                                       .toList());
+    }
+
+    private TestService.TestRunExecution executionWithLifecycle(TestExecution execution) {
+        return new TestService.TestRunExecution(execution.runDefinition(),
                 new TestService.TestRunLifecycle(() -> eventPublisher.publishStarted(execution.executionId()),
                         outcome -> publishTerminalOutcome(execution, outcome),
-                        exception -> eventPublisher.publishUnpersistedFailure(execution.executionId()))));
+                        exception -> eventPublisher.publishUnpersistedFailure(execution.executionId())));
     }
 
     private void publishTerminalOutcome(TestExecution execution, TestRunTerminalOutcome outcome) {

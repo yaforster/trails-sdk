@@ -22,7 +22,8 @@ class TestExecutionRequestMapperTest {
                                                       .recipientEmails(
                                                               List.of("Alice@EXAMPLE.test", "bob@example.test"))));
 
-        assertThat(mapped.runDefinition()
+        assertThat(mapped.runDefinitions()
+                         .get(0)
                          .browsersToTest()).containsExactly(Browser.CHROME);
         assertThat(mapped.emailRecipients()).hasValueSatisfying(
                 recipients -> assertThat(recipients.values()).containsExactly("Alice@example.test",
@@ -97,11 +98,20 @@ class TestExecutionRequestMapperTest {
                         TestExecutionRequestValidationException.class,
                         exception -> assertThat(exception.violations()).extracting(violation -> violation.code())
                                                                        .containsExactly(
-                                                                               "TEST_EXECUTION_TEST_PLAN_ID_NULL"));
+                                                                               "TEST_EXECUTION_TEST_PLAN_IDS_EMPTY"));
+    }
+
+    @Test
+    void shouldRejectDuplicateOrNonPositivePlanIdsBeforeExecution() {
+        assertThatThrownBy(() -> mapper.map(request().testPlanIDs(List.of(42L, 42L, 0L)))).isInstanceOfSatisfying(
+                TestExecutionRequestValidationException.class,
+                exception -> assertThat(exception.violations()).extracting(violation -> violation.code())
+                                                               .containsExactly("TEST_EXECUTION_TEST_PLAN_ID_DUPLICATE",
+                                                                       "TEST_EXECUTION_TEST_PLAN_ID_INVALID"));
     }
 
     private TestPlanRunDefinitionDTO request() {
-        return new TestPlanRunDefinitionDTO().testPlanID(42L)
+        return new TestPlanRunDefinitionDTO().testPlanIDs(List.of(42L))
                                              .browsersToTest(List.of(BrowserDTO.CHROME));
     }
 

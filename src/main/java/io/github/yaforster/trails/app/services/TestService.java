@@ -4,11 +4,12 @@ import io.github.yaforster.trails.core.test.TestPlanRunDefinition;
 
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.List;
 
 @FunctionalInterface
 public interface TestService {
 
-    void runTest(TestRunExecution testRunExecution);
+    void runTests(List<TestRunExecution> testRunExecutions);
 
     record TestRunExecution(TestPlanRunDefinition runDefinition, TestRunLifecycle lifecycle) {
 

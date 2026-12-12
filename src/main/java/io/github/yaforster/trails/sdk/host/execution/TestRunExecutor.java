@@ -44,6 +44,7 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
     private final Executor runExecutor;
     private final ExecutorService testSetExecutor;
     private final ExecutorService testPathExecutor;
+    private final TestRunCapacity runCapacity;
     private final Runnable closeExecutors;
 
     public TestRunExecutor(WebdriverConfigurationFactory browser, TestPlanDatabaseService testPlans,
@@ -62,20 +63,20 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
             TestStepArrangementService testSteps, TimeSource time, TestRunResultDatabaseService results,
             TestExecutionExecutors executors) {
         this(browser, testPlans, testSteps, time, results, executors.runs(), executors.testSets(),
-                executors.testPaths(), executors::close);
+                executors.testPaths(), executors::close, executors.runCapacity());
     }
 
     TestRunExecutor(WebdriverConfigurationFactory browser, TestPlanDatabaseService testPlans,
             TestStepArrangementService testSteps, TimeSource time, TestRunResultDatabaseService results,
             Executor runExecutor, ExecutorService testSetExecutor, ExecutorService testPathExecutor) {
         this(browser, testPlans, testSteps, time, results, runExecutor, testSetExecutor, testPathExecutor, () -> {
-        });
+        }, new TestRunCapacity(16, 64));
     }
 
     private TestRunExecutor(WebdriverConfigurationFactory browser, TestPlanDatabaseService testPlans,
             TestStepArrangementService testSteps, TimeSource time, TestRunResultDatabaseService results,
             Executor runExecutor, ExecutorService testSetExecutor, ExecutorService testPathExecutor,
-            Runnable closeExecutors) {
+            Runnable closeExecutors, TestRunCapacity runCapacity) {
         this.browser = Objects.requireNonNull(browser, "Browser configuration factory is required");
         this.testPlans = Objects.requireNonNull(testPlans, "Test plan persistence is required");
         this.testSteps = Objects.requireNonNull(testSteps, "Test step arrangement is required");
@@ -84,13 +85,17 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
         this.runExecutor = Objects.requireNonNull(runExecutor, "Test run executor is required");
         this.testSetExecutor = Objects.requireNonNull(testSetExecutor, "Test set executor is required");
         this.testPathExecutor = Objects.requireNonNull(testPathExecutor, "Test path executor is required");
+        this.runCapacity = Objects.requireNonNull(runCapacity, "Test run capacity is required");
         this.closeExecutors = Objects.requireNonNull(closeExecutors, "Executor shutdown is required");
     }
 
     @Override
-    public void runTest(TestRunExecution execution) {
-        ExecutionTarget target = resolveExecutionTarget(execution);
-        admitExecution(execution, target);
+    public void runTests(List<TestRunExecution> executions) {
+        Objects.requireNonNull(executions, "Test executions are required");
+        runCapacity.ensureWithinMaximum(executions.size());
+        List<ExecutionTarget> targets = resolveAllExecutionTargets(executions);
+        runCapacity.reserve(executions.size());
+        admitAllExecutions(executions, targets);
     }
 
     @Override
@@ -109,18 +114,35 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
         return ResultIndicator.PARTIAL_SUCCESS;
     }
 
-    private ExecutionTarget resolveExecutionTarget(TestRunExecution execution) {
+    private List<ExecutionTarget> resolveAllExecutionTargets(List<TestRunExecution> executions) {
+        Objects.requireNonNull(executions, "Test executions are required");
+        if (executions.isEmpty()) {
+            throw new IllegalArgumentException("At least one test execution is required");
+        }
+        return executions.stream()
+                         .map(execution -> resolveExecutionTarget(execution.runDefinition()
+                                                                           .testPlanID()))
+                         .toList();
+    }
+
+    private ExecutionTarget resolveExecutionTarget(Long testPlanId) {
+        TestPlan testPlan = testPlans.getExecutableTestPlan(testPlanId)
+                                     .orElseThrow(() -> new EntityMissingException(
+                                             "Test plan with id " + testPlanId + " could not be found."));
+        return ExecutionTarget.from(testPlan);
+    }
+
+    private void admitAllExecutions(List<TestRunExecution> executions, List<ExecutionTarget> targets) {
+        int admittedCount = 0;
         try {
-            Long testPlanId = execution.runDefinition()
-                                       .testPlanID();
-            TestPlan testPlan = testPlans.getExecutableTestPlan(testPlanId)
-                                         .orElseThrow(() -> new EntityMissingException(
-                                                 "Test plan with id " + testPlanId + " could not be found."));
-            return ExecutionTarget.from(testPlan);
+            for (; admittedCount < executions.size(); admittedCount++) {
+                admitExecution(executions.get(admittedCount), targets.get(admittedCount));
+            }
         } catch (RuntimeException exception) {
-            execution.lifecycle()
-                     .onUnpersistedFailure()
-                     .accept(exception);
+            int notAdmittedCount = executions.size() - admittedCount;
+            for (int index = 0; index < notAdmittedCount; index++) {
+                runCapacity.release();
+            }
             throw exception;
         }
     }
@@ -128,12 +150,9 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
     private void admitExecution(TestRunExecution execution, ExecutionTarget target) {
         AdmittedTestRun admitted = new AdmittedTestRun(() -> executeAdmittedRun(execution, target),
                 () -> persistAndPublishFailure(execution, target,
-                        new RejectedExecutionException("Test execution cancelled before start during shutdown")));
-        try {
-            runExecutor.execute(admitted);
-        } catch (RejectedExecutionException exception) {
-            persistAndPublishFailure(execution, target, exception);
-        }
+                        new RejectedExecutionException("Test execution cancelled before start during shutdown")),
+                runCapacity::release);
+        runExecutor.execute(admitted);
     }
 
     private void executeAdmittedRun(TestRunExecution execution, ExecutionTarget target) {

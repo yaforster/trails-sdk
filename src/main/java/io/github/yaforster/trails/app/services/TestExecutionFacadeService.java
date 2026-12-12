@@ -6,11 +6,12 @@ import io.github.yaforster.trails.core.notification.EmailRecipients;
 import java.util.UUID;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.List;
 
 @FunctionalInterface
 public interface TestExecutionFacadeService {
 
-    void executeTest(TestExecution testExecution);
+    void executeTests(List<TestExecution> testExecutions);
 
     record TestExecution(UUID executionId, TestPlanRunDefinition runDefinition,
             Optional<EmailRecipients> emailRecipients) {

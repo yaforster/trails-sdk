@@ -24,13 +24,15 @@ final class TestExecutionExecutors implements AutoCloseable {
     private final ExecutorService runs;
     private final ExecutorService testSets;
     private final ExecutorService testPaths;
+    private final TestRunCapacity runCapacity;
     private final Duration shutdownTimeout;
 
     private TestExecutionExecutors(ExecutorService runs, ExecutorService testSets, ExecutorService testPaths,
-            Duration shutdownTimeout) {
+            TestRunCapacity runCapacity, Duration shutdownTimeout) {
         this.runs = runs;
         this.testSets = testSets;
         this.testPaths = testPaths;
+        this.runCapacity = runCapacity;
         this.shutdownTimeout = shutdownTimeout;
     }
 
@@ -48,7 +50,9 @@ final class TestExecutionExecutors implements AutoCloseable {
         int testPathQueueCapacity = Math.multiplyExact(limits.maximumConcurrentTestSets(), graphLimits.maximumPaths());
         ExecutorService testPaths = executor(limits.maximumConcurrentTestSets(), testPathQueueCapacity,
                 "trails-test-path-");
-        return new TestExecutionExecutors(runs, testSets, testPaths, limits.shutdownTimeout());
+        return new TestExecutionExecutors(runs, testSets, testPaths,
+                new TestRunCapacity(limits.maximumConcurrentRuns(), limits.runQueueCapacity()),
+                limits.shutdownTimeout());
     }
 
     ExecutorService runs() {
@@ -61,6 +65,10 @@ final class TestExecutionExecutors implements AutoCloseable {
 
     ExecutorService testPaths() {
         return testPaths;
+    }
+
+    TestRunCapacity runCapacity() {
+        return runCapacity;
     }
 
     @Override

@@ -30,11 +30,12 @@ import static org.mockito.Mockito.*;
 class TestExecutionCoordinatorTest {
 
     private static TestService.TestRunLifecycle capturedLifecycle(TestService testService) {
-        ArgumentCaptor<TestService.TestRunExecution> execution = ArgumentCaptor.forClass(
-                TestService.TestRunExecution.class);
-        verify(testService).runTest(execution.capture());
-        return execution.getValue()
-                        .lifecycle();
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<TestService.TestRunExecution>> executions = ArgumentCaptor.forClass(List.class);
+        verify(testService).runTests(executions.capture());
+        return executions.getValue()
+                         .get(0)
+                         .lifecycle();
     }
 
     private static TestRunTerminalOutcome outcome(TestRunTerminalStatus status) {
@@ -54,7 +55,7 @@ class TestExecutionCoordinatorTest {
                 new TestPlanRunDefinition(1L, List.of(Browser.CHROME)),
                 Optional.of(new EmailRecipients(List.of("alice@example.test"))));
 
-        coordinator.executeTest(execution);
+        coordinator.executeTests(List.of(execution));
         TestService.TestRunLifecycle lifecycle = capturedLifecycle(testService);
         TestRunTerminalOutcome outcome = outcome(TestRunTerminalStatus.COMPLETED);
         URI resultUri = URI.create("/api/testruns/1/2/99");
@@ -85,8 +86,8 @@ class TestExecutionCoordinatorTest {
         TestExecutionCoordinator coordinator = new TestExecutionCoordinator(testService, events, notifiers);
         UUID executionId = UUID.randomUUID();
 
-        coordinator.executeTest(new TestExecutionFacadeService.TestExecution(executionId,
-                new TestPlanRunDefinition(1L, List.of(Browser.CHROME))));
+        coordinator.executeTests(List.of(new TestExecutionFacadeService.TestExecution(executionId,
+                new TestPlanRunDefinition(1L, List.of(Browser.CHROME)))));
         capturedLifecycle(testService).onUnpersistedFailure()
                                       .accept(new IllegalStateException("database unavailable"));
 
@@ -102,8 +103,8 @@ class TestExecutionCoordinatorTest {
         TestExecutionCoordinator coordinator = new TestExecutionCoordinator(testService, events, notifiers);
         UUID executionId = UUID.randomUUID();
 
-        coordinator.executeTest(new TestExecutionFacadeService.TestExecution(executionId,
-                new TestPlanRunDefinition(1L, List.of(Browser.CHROME))));
+        coordinator.executeTests(List.of(new TestExecutionFacadeService.TestExecution(executionId,
+                new TestPlanRunDefinition(1L, List.of(Browser.CHROME)))));
         capturedLifecycle(testService).onTerminal()
                                       .accept(outcome(TestRunTerminalStatus.FAILED));
 
@@ -120,8 +121,8 @@ class TestExecutionCoordinatorTest {
         TestExecutionEventPublisher events = mock();
         NotifierDispatcher notifiers = mock();
         TestExecutionCoordinator coordinator = new TestExecutionCoordinator(testService, events, notifiers);
-        coordinator.executeTest(new TestExecutionFacadeService.TestExecution(UUID.randomUUID(),
-                new TestPlanRunDefinition(1L, List.of(Browser.CHROME))));
+        coordinator.executeTests(List.of(new TestExecutionFacadeService.TestExecution(UUID.randomUUID(),
+                new TestPlanRunDefinition(1L, List.of(Browser.CHROME)))));
         PersistedTestRunResult result = new PersistedTestRunResult(99L, 1L, 2L, 3L, new Timestamp(1L), indicator,
                 "Plan");
 

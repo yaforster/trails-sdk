@@ -23,7 +23,7 @@ class TestExecutionAuthorizationTest {
     private MockMvc http;
     @MockitoBean
     private TestService executions;
-    private static final String REQUEST = "{\"testPlanID\":7,\"browsersToTest\":[\"CHROME\"]}";
+    private static final String REQUEST = "{\"testPlanIDs\":[7],\"browsersToTest\":[\"CHROME\"]}";
 
     @Test
     void shouldDenyExecution_whenUserOnlyReportsDeployments() throws Exception {
@@ -41,6 +41,6 @@ class TestExecutionAuthorizationTest {
                                       .contentType("application/json")
                                       .content(REQUEST))
             .andExpect(status().isAccepted());
-        verify(executions).runTest(any());
+        verify(executions).runTests(anyList());
     }
 }

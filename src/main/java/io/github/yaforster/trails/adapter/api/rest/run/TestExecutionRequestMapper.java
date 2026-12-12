@@ -10,6 +10,8 @@ import io.github.yaforster.trails.core.notification.EmailRecipients;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Validates and maps the REST execution request before it can be admitted to the host.
@@ -22,7 +24,11 @@ public final class TestExecutionRequestMapper {
         if (!violations.isEmpty()) {
             throw new TestExecutionRequestValidationException(violations);
         }
-        return new MappedRequest(new TestPlanRunDefinition(request.getTestPlanID(), mapBrowsers(request)), recipients);
+        return new MappedRequest(request.getTestPlanIDs()
+                                        .stream()
+                                        .map(testPlanId -> new TestPlanRunDefinition(testPlanId, mapBrowsers(request)))
+                                        .toList(),
+                recipients);
     }
 
     private List<ValidationViolation> validateRequiredExecutionFields(TestPlanRunDefinitionDTO request) {
@@ -32,12 +38,19 @@ public final class TestExecutionRequestMapper {
                     violation("TEST_EXECUTION_DEFINITION_NULL", "Test execution definition must not be null.", "/"));
             return violations;
         }
-        if (request.getTestPlanID() == null) {
-            violations.add(
-                    violation("TEST_EXECUTION_TEST_PLAN_ID_NULL", "Test plan id must not be null.", "/testPlanID"));
+        List<Long> testPlanIds = request.getTestPlanIDs();
+        if (testPlanIds == null || testPlanIds.isEmpty()) {
+            violations.add(violation("TEST_EXECUTION_TEST_PLAN_IDS_EMPTY", "At least one test plan id is required.",
+                    "/testPlanIDs"));
+        } else {
+            validateTestPlanIds(testPlanIds, violations);
         }
         if (request.getBrowsersToTest() == null) {
             violations.add(violation("TEST_EXECUTION_BROWSERS_TO_TEST_NULL", "Browsers to test must not be null.",
+                    "/browsersToTest"));
+        } else if (request.getBrowsersToTest()
+                          .isEmpty()) {
+            violations.add(violation("TEST_EXECUTION_BROWSERS_TO_TEST_EMPTY", "At least one browser must be selected.",
                     "/browsersToTest"));
         } else if (request.getBrowsersToTest()
                           .stream()
@@ -45,6 +58,20 @@ public final class TestExecutionRequestMapper {
             violations.add(violation("TEST_EXECUTION_BROWSER_INVALID", "Browser must not be null.", "/browsersToTest"));
         }
         return violations;
+    }
+
+    private void validateTestPlanIds(List<Long> testPlanIds, List<ValidationViolation> violations) {
+        Set<Long> uniqueIds = new HashSet<>();
+        for (int index = 0; index < testPlanIds.size(); index++) {
+            Long id = testPlanIds.get(index);
+            if (id == null || id <= 0) {
+                violations.add(violation("TEST_EXECUTION_TEST_PLAN_ID_INVALID",
+                        "Test plan ids must be positive values.", "/testPlanIDs/" + index));
+            } else if (!uniqueIds.add(id)) {
+                violations.add(violation("TEST_EXECUTION_TEST_PLAN_ID_DUPLICATE", "Test plan ids must be unique.",
+                        "/testPlanIDs/" + index));
+            }
+        }
     }
 
     private Optional<EmailRecipients> mapRecipients(TestPlanRunDefinitionDTO request,
@@ -100,12 +127,16 @@ public final class TestExecutionRequestMapper {
     /**
      * Validated execution data ready for host admission.
      *
-     * @param runDefinition
+     * @param runDefinitions
      *            executable test-plan request
      * @param emailRecipients
      *            optional request-scoped notification recipients
      */
-    public record MappedRequest(TestPlanRunDefinition runDefinition, Optional<EmailRecipients> emailRecipients) {
+    public record MappedRequest(List<TestPlanRunDefinition> runDefinitions, Optional<EmailRecipients> emailRecipients) {
+
+        public MappedRequest {
+            runDefinitions = List.copyOf(runDefinitions);
+        }
 
     }
 

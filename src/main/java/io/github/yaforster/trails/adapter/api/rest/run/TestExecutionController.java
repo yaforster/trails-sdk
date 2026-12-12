@@ -1,11 +1,12 @@
 package io.github.yaforster.trails.adapter.api.rest.run;
 
 import io.github.yaforster.trails.adapter.api.TestExecutionEventHub;
-import io.github.yaforster.trails.adapter.api.rest.model.TestExecutionAcceptedDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.TestExecutionsAcceptedDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestPlanRunDefinitionDTO;
 import io.github.yaforster.trails.app.services.TestExecutionFacadeService;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.List;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -35,13 +36,18 @@ public class TestExecutionController {
 
     @PostMapping(value = "/api/test", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("@trailsAuthorization.canExecuteTests(authentication)")
-    public ResponseEntity<TestExecutionAcceptedDTO> runTest(@RequestBody TestPlanRunDefinitionDTO request) {
+    public ResponseEntity<TestExecutionsAcceptedDTO> runTest(@RequestBody TestPlanRunDefinitionDTO request) {
         TestExecutionRequestMapper.MappedRequest mappedRequest = requests.map(request);
-        UUID executionId = UUID.randomUUID();
-        executions.executeTest(new TestExecutionFacadeService.TestExecution(executionId, mappedRequest.runDefinition(),
-                mappedRequest.emailRecipients()));
+        List<TestExecutionFacadeService.TestExecution> acceptedExecutions = mappedRequest.runDefinitions()
+                                                                                         .stream()
+                                                                                         .map(runDefinition -> new TestExecutionFacadeService.TestExecution(
+                                                                                                 UUID.randomUUID(),
+                                                                                                 runDefinition,
+                                                                                                 mappedRequest.emailRecipients()))
+                                                                                         .toList();
+        executions.executeTests(acceptedExecutions);
         return ResponseEntity.accepted()
-                             .body(responses.acceptedResponse(executionId));
+                             .body(responses.acceptedResponse(acceptedExecutions));
     }
 
     @GetMapping(value = "/api/test/events/{executionId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)

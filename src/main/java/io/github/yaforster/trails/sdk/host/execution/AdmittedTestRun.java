@@ -7,22 +7,32 @@ final class AdmittedTestRun implements Runnable {
     private final AtomicBoolean claimed = new AtomicBoolean();
     private final Runnable execute;
     private final Runnable cancel;
+    private final Runnable releaseCapacity;
 
-    AdmittedTestRun(Runnable execute, Runnable cancel) {
+    AdmittedTestRun(Runnable execute, Runnable cancel, Runnable releaseCapacity) {
         this.execute = execute;
         this.cancel = cancel;
+        this.releaseCapacity = releaseCapacity;
     }
 
     @Override
     public void run() {
         if (claimed.compareAndSet(false, true)) {
-            execute.run();
+            try {
+                execute.run();
+            } finally {
+                releaseCapacity.run();
+            }
         }
     }
 
     void cancelBeforeStart() {
         if (claimed.compareAndSet(false, true)) {
-            cancel.run();
+            try {
+                cancel.run();
+            } finally {
+                releaseCapacity.run();
+            }
         }
     }
 }
