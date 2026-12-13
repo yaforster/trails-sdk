@@ -15,3 +15,7 @@ then reserves enough shared run capacity for the entire request before returning
 plan. A batch that exceeds configured active-plus-queued capacity is rejected with HTTP 400; temporary exhaustion
 returns HTTP 503 without starting any plan. Each accepted plan keeps its own result, event stream, and completion
 notification.
+
+Global tags are persisted by the required `TagDatabaseService` port. Custom persistence adapters must implement this
+port when upgrading to SDK `0.4.0`; accepted runs retain tag IDs, while result and print responses resolve current
+labels from those IDs.

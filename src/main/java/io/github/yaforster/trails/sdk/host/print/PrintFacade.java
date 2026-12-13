@@ -7,6 +7,7 @@ import io.github.yaforster.trails.app.services.PrintService;
 import io.github.yaforster.trails.app.services.TestPathResultQueryService;
 import io.github.yaforster.trails.app.services.TestRunResultDatabaseService;
 import io.github.yaforster.trails.app.services.TestSetResultQueryService;
+import io.github.yaforster.trails.app.services.TagDatabaseService;
 import io.github.yaforster.trails.core.GeneratedFile;
 import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.persisted.PersistedActionResult;
@@ -39,16 +40,18 @@ public final class PrintFacade implements PrintFacadeService {
     private final TestRunResultDatabaseService testRuns;
     private final PrintService printer;
     private final HierarchyValidationService hierarchies;
+    private final TagDatabaseService tags;
 
     public PrintFacade(TestSetResultQueryService testSets, TestPathResultQueryService paths,
             ActionResultQueryService actionResults, TestRunResultDatabaseService testRuns, PrintService printer,
-            HierarchyValidationService hierarchies) {
+            HierarchyValidationService hierarchies, TagDatabaseService tags) {
         this.testSets = Objects.requireNonNull(testSets, "Test set result query service is required");
         this.paths = Objects.requireNonNull(paths, "Test path result query service is required");
         this.actionResults = Objects.requireNonNull(actionResults, "Action result query service is required");
         this.testRuns = Objects.requireNonNull(testRuns, "Test run result database service is required");
         this.printer = Objects.requireNonNull(printer, "Print service is required");
         this.hierarchies = Objects.requireNonNull(hierarchies, "Hierarchy validation service is required");
+        this.tags = Objects.requireNonNull(tags, "Tag database service is required");
     }
 
     @Override
@@ -90,12 +93,18 @@ public final class PrintFacade implements PrintFacadeService {
         Optional<List<PersistedActionResult>> actionChain = actionResults.listActionResultChain(pathResultId);
         Optional<Browser> browser = testSets.getTestSetResult(testSetResultId)
                                             .flatMap(this::executedBrowser);
+        List<String> tagLabels = testSets.getTestSetResult(testSetResultId)
+                                         .flatMap(set -> testRuns.getTestRunResult(
+                                                 new TestRunResultDatabaseService.TestRunResultDetails(
+                                                         set.applicationId(), set.stageId(), set.testRunId())))
+                                         .map(this::tagLabels)
+                                         .orElse(List.of());
         if (actionChain.isEmpty() || browser.isEmpty()) {
             return Optional.empty();
         }
         PersistedTestPathResult selectedPath = pathResult.get();
         return Optional.of(new TestPathPrintContext(selectedPath.id(), selectedPath.testSetResultId(),
-                selectedPath.pathLabel(), browser.get(), actionChain.get()));
+                selectedPath.pathLabel(), browser.get(), tagLabels, actionChain.get()));
     }
 
     private Optional<TestSetPrintContext> testSetContext(PersistedTestSetResult testSet) {
@@ -113,9 +122,9 @@ public final class PrintFacade implements PrintFacadeService {
             return Optional.empty();
         }
         PersistedTestRunResult result = testRun.get();
-        return testSetContexts(testSetsForRun.get()).map(
-                contexts -> new TestRunPrintContext(result.id(), result.applicationId(), result.stageId(),
-                        result.testPlanId(), result.timestamp(), result.status(), result.label(), contexts));
+        return testSetContexts(testSetsForRun.get()).map(contexts -> new TestRunPrintContext(result.id(),
+                result.applicationId(), result.stageId(), result.testPlanId(), result.timestamp(), result.status(),
+                result.label(), tagLabels(result), contexts));
     }
 
     private Optional<List<TestSetPrintContext>> testSetContexts(List<PersistedTestSetResult> setResults) {
@@ -180,13 +189,28 @@ public final class PrintFacade implements PrintFacadeService {
             Map<Long, List<PersistedActionResult>> actionChains) {
         Browser browser = browsersBySetId.get(testSet.id());
         List<PersistedTestPathResult> pathsForSet = pathsBySet.getOrDefault(testSet.id(), List.of());
+        List<String> tagLabels = tagLabelsForRun(testSet);
         List<TestPathPrintContext> pathContexts = pathsForSet.stream()
                                                              .map(path -> new TestPathPrintContext(path.id(),
                                                                      path.testSetResultId(), path.pathLabel(), browser,
-                                                                     actionChains.get(path.id())))
+                                                                     tagLabels, actionChains.get(path.id())))
                                                              .toList();
         return new TestSetPrintContext(testSet.id(), testSet.testRunId(), testSet.applicationId(), testSet.stageId(),
-                browser, pathContexts);
+                browser, tagLabels, pathContexts);
+    }
+
+    private List<String> tagLabelsForRun(PersistedTestSetResult testSet) {
+        return testRuns.getTestRunResult(new TestRunResultDatabaseService.TestRunResultDetails(testSet.applicationId(),
+                testSet.stageId(), testSet.testRunId()))
+                       .map(this::tagLabels)
+                       .orElse(List.of());
+    }
+
+    private List<String> tagLabels(PersistedTestRunResult result) {
+        return tags.findTagReferences(result.tagIds())
+                   .stream()
+                   .map(reference -> reference.label())
+                   .toList();
     }
 
     private Optional<List<PersistedTestPathResult>> pathResults(Collection<Long> testSetResultIds) {

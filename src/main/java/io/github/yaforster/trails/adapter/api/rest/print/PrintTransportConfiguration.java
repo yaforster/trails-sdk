@@ -27,7 +27,8 @@ public class PrintTransportConfiguration {
                            .testRunResultDatabaseService(),
                 composition.printing()
                            .printService(),
-                hierarchies);
+                hierarchies, persistence.ports()
+                                        .tagDatabaseService());
     }
 
     @Bean

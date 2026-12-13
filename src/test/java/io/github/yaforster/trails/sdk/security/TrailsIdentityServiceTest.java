@@ -41,7 +41,8 @@ class TrailsIdentityServiceTest {
     private TrailsComposition composition(Optional<TrailsAuthenticationRegistration> authentication) {
         TrailsPersistenceRegistration persistence = new TrailsPersistenceRegistration(new AdapterId("persistence"),
                 new TrailsPersistenceRegistration.Ports(mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(),
-                        mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock()));
+                        mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(),
+                        mock()));
         return new TrailsComposition(persistence, new TrailsBrowserRegistration(new AdapterId("browser"), mock()),
                 new TrailsPrintingRegistration(new AdapterId("printer"), mock()), authentication, java.util.List.of());
     }

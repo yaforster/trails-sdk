@@ -12,6 +12,7 @@ import io.github.yaforster.trails.app.services.ElementDatabaseService;
 import io.github.yaforster.trails.app.services.ScreenshotDatabaseService;
 import io.github.yaforster.trails.app.services.StageDatabaseService;
 import io.github.yaforster.trails.app.services.TestDataDatabaseService;
+import io.github.yaforster.trails.app.services.TagDatabaseService;
 import io.github.yaforster.trails.app.services.TestPathResultPersistence;
 import io.github.yaforster.trails.app.services.TestPathResultQueryService;
 import io.github.yaforster.trails.app.services.TestPlanDatabaseService;
@@ -45,7 +46,7 @@ public record TrailsPersistenceRegistration(AdapterId adapterId, Ports ports) {
             ActionResultQueryService actionResultQueryService, ActionResultPersistence actionResultPersistence,
             ActionResultScreenshotQueryService actionResultScreenshotQueryService,
             ArtifactQueryService artifactQueryService, DownloadedFilePersistence downloadedFilePersistence,
-            UserProfileService userProfileService) {
+            UserProfileService userProfileService, TagDatabaseService tagDatabaseService) {
 
         public Ports {
             requirePort(applicationDatabaseService, "Application database service");
@@ -67,6 +68,7 @@ public record TrailsPersistenceRegistration(AdapterId adapterId, Ports ports) {
             requirePort(artifactQueryService, "Artifact query service");
             requirePort(downloadedFilePersistence, "Downloaded file persistence");
             requirePort(userProfileService, "User profile service");
+            requirePort(tagDatabaseService, "Tag database service");
         }
 
         private static void requirePort(Object port, String portName) {

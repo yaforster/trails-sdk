@@ -13,11 +13,14 @@ import io.github.yaforster.trails.adapter.api.rest.testdata.TestDataController;
 import io.github.yaforster.trails.adapter.api.rest.testpath.TestPathController;
 import io.github.yaforster.trails.adapter.api.rest.testplan.ActionDetailsValidationException;
 import io.github.yaforster.trails.adapter.api.rest.testplan.TestPlanController;
+import io.github.yaforster.trails.adapter.api.rest.tag.TagController;
 import io.github.yaforster.trails.adapter.api.rest.testrun.TestRunController;
 import io.github.yaforster.trails.adapter.api.rest.testset.TestSetController;
 import io.github.yaforster.trails.adapter.api.rest.user.UserProfileController;
 import io.github.yaforster.trails.core.ErrorClassification;
 import io.github.yaforster.trails.core.TrailsException;
+import io.github.yaforster.trails.core.TagAssignmentException;
+import io.github.yaforster.trails.core.TagLabelConflictException;
 import io.github.yaforster.trails.core.ValidationViolation;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -43,7 +46,8 @@ import java.util.Map;
 @RestControllerAdvice(assignableTypes = {ApplicationController.class, ActionController.class, ElementController.class,
         StageController.class, TestDataController.class, DeploymentController.class, TestPlanController.class,
         TestRunController.class, TestSetController.class, TestPathController.class, ActionResultController.class,
-        ArtifactController.class, PrintController.class, UserProfileController.class, CapabilitiesController.class})
+        ArtifactController.class, PrintController.class, UserProfileController.class, CapabilitiesController.class,
+        TagController.class})
 public final class ResourceExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ResourceExceptionHandler.class);
@@ -51,6 +55,18 @@ public final class ResourceExceptionHandler {
     @ExceptionHandler(ApiRequestValidationException.class)
     ResponseEntity<Map<String, Object>> handleValidation(ApiRequestValidationException exception) {
         return RestProblems.response(HttpStatus.BAD_REQUEST, exception.violations());
+    }
+
+    @ExceptionHandler(TagLabelConflictException.class)
+    ResponseEntity<Map<String, Object>> handleTagLabelConflict() {
+        return RestProblems.response(HttpStatus.CONFLICT, List.of(new ValidationViolation("TAG_LABEL_CONFLICT",
+                "A tag with this label already exists, including retired tags.", "/label")));
+    }
+
+    @ExceptionHandler(TagAssignmentException.class)
+    ResponseEntity<Map<String, Object>> handleTagAssignmentConflict() {
+        return RestProblems.response(HttpStatus.CONFLICT, List.of(new ValidationViolation("TAG_ASSIGNMENT_INVALID",
+                "Every selected tag must still exist and be active; no assignments were changed.", "/tagIds")));
     }
 
     @ExceptionHandler(ActionDetailsValidationException.class)

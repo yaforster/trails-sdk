@@ -12,6 +12,7 @@ import io.github.yaforster.trails.adapter.api.rest.deployment.DeploymentTranspor
 import io.github.yaforster.trails.adapter.api.rest.element.ElementTransportConfiguration;
 import io.github.yaforster.trails.adapter.api.rest.print.PrintTransportConfiguration;
 import io.github.yaforster.trails.adapter.api.rest.stage.StageTransportConfiguration;
+import io.github.yaforster.trails.adapter.api.rest.tag.TagTransportConfiguration;
 import io.github.yaforster.trails.adapter.api.rest.testdata.TestDataTransportConfiguration;
 import io.github.yaforster.trails.adapter.api.rest.testplan.TestPlanTransportConfiguration;
 import io.github.yaforster.trails.adapter.api.rest.testpath.TestPathTransportConfiguration;
@@ -40,7 +41,7 @@ import org.springframework.context.annotation.Import;
         TestDataTransportConfiguration.class, DeploymentTransportConfiguration.class,
         TestPlanTransportConfiguration.class, TestRunTransportConfiguration.class, TestSetTransportConfiguration.class,
         TestPathTransportConfiguration.class, PrintTransportConfiguration.class,
-        UserProfileTransportConfiguration.class})
+        UserProfileTransportConfiguration.class, TagTransportConfiguration.class})
 class TrailsTransportConfiguration {
 
     @Bean

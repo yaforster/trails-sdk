@@ -26,7 +26,12 @@ final class TestPlanRequestMapper {
                                                                                          .map(action -> actions.fromDefinitionDTO(
                                                                                                  action, elements))
                                                                                          .toList(),
-                groups(request.getGroups()));
+                groups(request.getGroups()), request.getTagIds() == null
+                        ? List.of()
+                        : request.getTagIds()
+                                 .stream()
+                                 .sorted()
+                                 .toList());
     }
 
     private List<TestPlanGroup> groups(List<TestPlanGroupDTO> groups) {

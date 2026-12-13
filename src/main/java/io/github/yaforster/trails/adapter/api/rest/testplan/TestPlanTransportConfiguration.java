@@ -47,6 +47,9 @@ public class TestPlanTransportConfiguration {
                                                  .testPlanDatabaseService(),
                 composition.persistence()
                            .ports()
+                           .tagDatabaseService(),
+                composition.persistence()
+                           .ports()
                            .stageDatabaseService(),
                 elementReferences, authorization, validator, requestMapper, responses);
     }

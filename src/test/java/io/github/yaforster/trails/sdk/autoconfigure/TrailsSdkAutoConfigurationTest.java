@@ -294,7 +294,8 @@ class TrailsSdkAutoConfigurationTest {
     private static TrailsPersistenceRegistration persistenceRegistration(String adapterId) {
         return new TrailsPersistenceRegistration(new AdapterId(adapterId),
                 new TrailsPersistenceRegistration.Ports(mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(),
-                        mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock()));
+                        mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(),
+                        mock()));
     }
 
     private static TrailsBrowserRegistration browserRegistration(String adapterId) {

@@ -16,7 +16,8 @@ class TestPlanResponseAssemblerTest {
         TestPlanResponseAssembler.TestPlanPermissions permissions = new TestPlanResponseAssembler.TestPlanPermissions(
                 false, true);
 
-        Map<String, LinkDTO> links = assembler.persistedTestPlan(1L, 2L, plan, false, false, permissions)
+        Map<String, LinkDTO> links = assembler.persistedTestPlan(1L, 2L, plan, false, false, permissions,
+                java.util.List.of())
                                               .getLinks();
 
         assertThat(links).containsKey("execute")
@@ -30,7 +31,8 @@ class TestPlanResponseAssemblerTest {
         TestPlanResponseAssembler.TestPlanPermissions permissions = new TestPlanResponseAssembler.TestPlanPermissions(
                 true, false);
 
-        Map<String, LinkDTO> links = assembler.persistedTestPlan(1L, 2L, plan, false, false, permissions)
+        Map<String, LinkDTO> links = assembler.persistedTestPlan(1L, 2L, plan, false, false, permissions,
+                java.util.List.of())
                                               .getLinks();
 
         assertThat(links).containsKey("delete")

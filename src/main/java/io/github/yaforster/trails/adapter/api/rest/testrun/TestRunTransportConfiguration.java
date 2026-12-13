@@ -24,6 +24,9 @@ public class TestRunTransportConfiguration {
         return new TestRunController(composition.persistence()
                                                 .ports()
                                                 .testRunResultDatabaseService(),
+                composition.persistence()
+                           .ports()
+                           .tagDatabaseService(),
                 validator, responses);
     }
 

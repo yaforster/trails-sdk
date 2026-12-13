@@ -17,9 +17,15 @@ public class TestPlan {
     private String label;
     private List<Action> actions;
     private List<TestPlanGroup> groups;
+    private List<Long> tagIds;
 
     public TestPlan(Long id, Long applicationID, Long stageID, String label, List<Action> actions) {
-        this(id, applicationID, stageID, label, actions, List.of());
+        this(id, applicationID, stageID, label, actions, List.of(), List.of());
+    }
+
+    public TestPlan(Long id, Long applicationID, Long stageID, String label, List<Action> actions,
+            List<TestPlanGroup> groups) {
+        this(id, applicationID, stageID, label, actions, groups, List.of());
     }
 
 }

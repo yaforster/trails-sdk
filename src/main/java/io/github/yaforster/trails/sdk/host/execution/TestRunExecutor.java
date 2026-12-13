@@ -193,13 +193,13 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
         target.requireMatching(executionData);
         List<TestSetResult> testSetResults = executeTestSets(executionData);
         TestRunResult result = new TestRunResult(testSetResults, timestamp(), determineResultIndicator(testSetResults),
-                target.applicationId(), target.stageId(), target.testPlanId(), target.label());
+                target.applicationId(), target.stageId(), target.testPlanId(), target.label(), target.tagIds());
         return new TestRunTerminalOutcome(results.storeTestRunResult(result), TestRunTerminalStatus.COMPLETED);
     }
 
     private TestRunTerminalOutcome failedOutcome(ExecutionTarget target) {
         TestRunResult result = new TestRunResult(List.of(), timestamp(), ResultIndicator.FAILURE,
-                target.applicationId(), target.stageId(), target.testPlanId(), target.label());
+                target.applicationId(), target.stageId(), target.testPlanId(), target.label(), target.tagIds());
         return new TestRunTerminalOutcome(results.storeTestRunResult(result), TestRunTerminalStatus.FAILED);
     }
 

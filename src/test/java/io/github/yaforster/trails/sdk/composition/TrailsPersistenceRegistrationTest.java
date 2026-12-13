@@ -9,9 +9,9 @@ class TrailsPersistenceRegistrationTest {
 
     @Test
     void shouldRejectAnIncompletePersistencePortSet() {
-        assertThatNullPointerException().isThrownBy(
-                () -> new TrailsPersistenceRegistration.Ports(mock(), mock(), mock(), mock(), mock(), mock(), mock(),
-                        mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), null));
+        assertThatNullPointerException().isThrownBy(() -> new TrailsPersistenceRegistration.Ports(mock(), mock(),
+                mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock(),
+                mock(), mock(), mock(), mock(), null));
     }
 
 }

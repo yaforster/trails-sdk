@@ -7,6 +7,7 @@ import io.github.yaforster.trails.app.services.PrintService;
 import io.github.yaforster.trails.app.services.TestPathResultQueryService;
 import io.github.yaforster.trails.app.services.TestRunResultDatabaseService;
 import io.github.yaforster.trails.app.services.TestSetResultQueryService;
+import io.github.yaforster.trails.app.services.TagDatabaseService;
 import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.persisted.PersistedTestPathResult;
 import io.github.yaforster.trails.core.persisted.PersistedTestSetResult;
@@ -80,6 +81,6 @@ class PrintFacadeTest {
         HierarchyValidationService hierarchies = mock(HierarchyValidationService.class);
         when(hierarchies.testSetBelongsToRun(any(HierarchyValidationService.TestSetHierarchy.class))).thenReturn(true);
         return new PrintFacade(sets, paths, actions, mock(TestRunResultDatabaseService.class), mock(PrintService.class),
-                hierarchies);
+                hierarchies, mock(TagDatabaseService.class));
     }
 }

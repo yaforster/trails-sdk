@@ -149,7 +149,7 @@ class TrailsSecurityTestApplication {
                         testDataDatabaseService, testPlanDatabaseService, actionQueryService,
                         testRunResultDatabaseService, testSetResultQueryService, mock(), testPathResultQueryService,
                         mock(), actionResultQueryService, mock(), actionResultScreenshotQueryService,
-                        artifactQueryService, mock(), userProfileService));
+                        artifactQueryService, mock(), userProfileService, mock()));
     }
 
     @Bean
