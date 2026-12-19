@@ -21,17 +21,16 @@ public abstract class Action {
 
     public abstract Result execute(TestExecutionContext context);
 
-    protected TechnicalFailure generateTechnicalFailureResult(Exception e, String message,
+    protected TechnicalFailure generateTechnicalFailureResult(Exception exception, String message,
             TestExecutionContext context) {
-        TechnicalFailure.TechnicalFailureBuilder<?, ?> builder = TechnicalFailure.builder()
-                                                                                 .actionID(actionID)
-                                                                                 .resultMessage(message)
-                                                                                 .label(getLabel())
-                                                                                 .exceptionMessageFromAction(
-                                                                                         e.getMessage())
-                                                                                 .base64Screenshot(
-                                                                                         captureScreenshotIfAvailable(
-                                                                                                 context));
+        String exceptionMessage = exception.getMessage();
+        String screenshot = captureScreenshotIfAvailable(context);
+        TechnicalFailure.TechnicalFailureBuilder<?, ?> builder = TechnicalFailure.builder();
+        builder.actionID(actionID)
+               .resultMessage(message)
+               .label(getLabel())
+               .exceptionMessageFromAction(exceptionMessage)
+               .base64Screenshot(screenshot);
         return builder.build();
     }
 

@@ -4,8 +4,10 @@ import io.github.yaforster.trails.core.timing.ExecutionTiming;
 import java.net.URL;
 import java.sql.Timestamp;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -61,10 +63,15 @@ public class TestCase {
 
     private List<TestPathResult> executePaths(DriverProvider webdriverProvider, Browser browser) {
         List<List<TestStep>> executionPaths = startStep.getTestPathsFromThisStep();
-        return IntStream.range(0, executionPaths.size())
-                        .mapToObj(index -> ExecutionTiming.inPath(browser, index + 1,
-                                () -> runTestsUntilFailure(webdriverProvider, executionPaths.get(index))))
-                        .toList();
+        List<TestPathResult> results = new ArrayList<>(executionPaths.size());
+        for (int index = 0; index < executionPaths.size(); index++) {
+            int pathPosition = index + 1;
+            List<TestStep> steps = executionPaths.get(index);
+            TestPathResult result = ExecutionTiming.inPath(browser, pathPosition,
+                    () -> runTestsUntilFailure(webdriverProvider, steps));
+            results.add(result);
+        }
+        return List.copyOf(results);
     }
 
     private List<TestPathResult> executePaths(DriverProvider webdriverProvider, Browser browser,
@@ -72,21 +79,23 @@ public class TestCase {
         List<List<TestStep>> paths = startStep.getTestPathsFromThisStep();
         var context = ExecutionTiming.capture();
         List<Callable<TestPathResult>> pathTasks = IntStream.range(0, paths.size())
-                                                            .<Callable<TestPathResult>>mapToObj(
-                                                                    index -> () -> ExecutionTiming.inContext(context,
-                                                                            () -> ExecutionTiming.inPath(browser,
-                                                                                    index + 1,
-                                                                                    () -> runTestsUntilFailure(
-                                                                                            webdriverProvider,
-                                                                                            paths.get(index)))))
+                                                            .mapToObj(index -> pathTask(webdriverProvider, browser,
+                                                                    paths.get(index), index + 1, context))
                                                             .toList();
         try {
-            return pathResultsInExecutionOrder(pathExecutor.invokeAll(pathTasks));
+            List<Future<TestPathResult>> completedPaths = pathExecutor.invokeAll(pathTasks);
+            return pathResultsInExecutionOrder(completedPaths);
         } catch (InterruptedException exception) {
             Thread.currentThread()
                   .interrupt();
             throw new IllegalStateException("Parallel test path execution was interrupted", exception);
         }
+    }
+
+    private Callable<TestPathResult> pathTask(DriverProvider webdriverProvider, Browser browser, List<TestStep> steps,
+            int position, Optional<ExecutionTiming.Context> context) {
+        return () -> ExecutionTiming.inContext(context,
+                () -> ExecutionTiming.inPath(browser, position, () -> runTestsUntilFailure(webdriverProvider, steps)));
     }
 
     private List<TestPathResult> pathResultsInExecutionOrder(List<Future<TestPathResult>> completedPaths) {

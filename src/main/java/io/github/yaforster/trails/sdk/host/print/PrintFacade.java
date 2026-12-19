@@ -59,9 +59,14 @@ public final class PrintFacade implements PrintFacadeService {
         if (!pathBelongsToHierarchy(request)) {
             return Optional.empty();
         }
-        return pathContext(request.pathResultId(), request.testSetResultId()).map(context -> new GeneratedFile(
-                "test-path-" + request.pathResultId() + ".pdf",
-                outputStream -> printer.renderTestPathPdf(new PrintService.TestPathPdf(context, outputStream))));
+        Optional<TestPathPrintContext> context = pathContext(request.pathResultId(), request.testSetResultId());
+        return context.map(path -> {
+            String filename = "test-path-" + request.pathResultId() + ".pdf";
+            return new GeneratedFile(filename, outputStream -> {
+                PrintService.TestPathPdf document = new PrintService.TestPathPdf(path, outputStream);
+                printer.renderTestPathPdf(document);
+            });
+        });
     }
 
     @Override
@@ -78,9 +83,15 @@ public final class PrintFacade implements PrintFacadeService {
 
     @Override
     public Optional<GeneratedFile> printTestRun(TestRunPrintData request) {
-        return testRunContext(request.applicationId(), request.stageId(), request.testRunId()).map(
-                context -> new GeneratedFile("test-run-" + request.testRunId() + ".pdf",
-                        outputStream -> printer.renderTestRunPdf(new PrintService.TestRunPdf(context, outputStream))));
+        Optional<TestRunPrintContext> context = testRunContext(request.applicationId(), request.stageId(),
+                request.testRunId());
+        return context.map(run -> {
+            String filename = "test-run-" + request.testRunId() + ".pdf";
+            return new GeneratedFile(filename, outputStream -> {
+                PrintService.TestRunPdf document = new PrintService.TestRunPdf(run, outputStream);
+                printer.renderTestRunPdf(document);
+            });
+        });
     }
 
     private Optional<TestPathPrintContext> pathContext(Long pathResultId, Long testSetResultId) {

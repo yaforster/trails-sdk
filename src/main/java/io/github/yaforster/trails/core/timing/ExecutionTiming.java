@@ -28,8 +28,8 @@ public final class ExecutionTiming {
 
     /** Restores the previous context even when a worker fails or is reused. */
     public static <T> T inContext(Optional<Context> context, Supplier<T> action) {
-        Context previous = CURRENT.get();
-        setContext(context.orElse(null));
+        Optional<Context> previous = capture();
+        setContext(context);
         try {
             return ExecutionLogContext.inContext(context, action);
         } finally {
@@ -100,31 +100,27 @@ public final class ExecutionTiming {
     }
 
     private static void record(TimedOperation operation, long nanos, boolean completed) {
-        Context context = CURRENT.get();
-        if (context != null && operation.includeInRunSummary()) {
-            context.measurements()
-                   .add(operation, nanos);
+        Optional<Context> context = capture();
+        if (operation.includeInRunSummary()) {
+            context.map(Context::measurements)
+                   .ifPresent(measurements -> measurements.add(operation, nanos));
         }
         long millis = TimeUnit.NANOSECONDS.toMillis(nanos);
-        String executionId = context == null
-                ? "unavailable"
-                : context.executionId()
-                         .toString();
-        String browser = context == null
-                ? "unavailable"
-                : context.browser()
-                         .map(Enum::name)
-                         .orElse("unavailable");
-        String path = context == null || context.path()
-                                                .isEmpty()
-                                                        ? "unavailable"
-                                                        : Integer.toString(context.path()
-                                                                                  .getAsInt());
-        String action = context == null || context.action()
-                                                  .isEmpty()
-                                                          ? "unavailable"
-                                                          : Integer.toString(context.action()
-                                                                                    .getAsInt());
+        if (millis < SLOW_OPERATION_MILLIS && !LOGGER.isDebugEnabled()) {
+            return;
+        }
+        String executionId = context.map(Context::executionId)
+                                    .map(UUID::toString)
+                                    .orElse("unavailable");
+        String browser = context.flatMap(Context::browser)
+                                .map(Enum::name)
+                                .orElse("unavailable");
+        String path = context.map(Context::path)
+                             .map(ExecutionTiming::positionForLog)
+                             .orElse("unavailable");
+        String action = context.map(Context::action)
+                               .map(ExecutionTiming::positionForLog)
+                               .orElse("unavailable");
         if (millis >= SLOW_OPERATION_MILLIS) {
             LOGGER.warn(
                     "Execution timing executionId={} browser={} path={} action={} operation={} durationMs={} returnedNormally={}",
@@ -136,16 +132,19 @@ public final class ExecutionTiming {
         }
     }
 
+    private static String positionForLog(OptionalInt position) {
+        if (position.isEmpty()) {
+            return "unavailable";
+        }
+        return Integer.toString(position.getAsInt());
+    }
+
     private static long elapsedMillis(long start) {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
     }
 
-    private static void setContext(Context context) {
-        if (context == null) {
-            CURRENT.remove();
-        } else {
-            CURRENT.set(context);
-        }
+    private static void setContext(Optional<Context> context) {
+        context.ifPresentOrElse(CURRENT::set, CURRENT::remove);
     }
 
     /** An opaque, transferable context for work belonging to an execution. */

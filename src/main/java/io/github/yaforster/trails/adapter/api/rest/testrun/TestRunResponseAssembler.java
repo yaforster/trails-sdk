@@ -19,8 +19,10 @@ import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.springframework.http.HttpMethod;
 
 /** Maps persisted test-run outcomes to contract DTOs and SDK-owned navigation links. */
@@ -30,39 +32,52 @@ final class TestRunResponseAssembler {
     private static final int DEFAULT_PAGE_SIZE = 20;
     private static final int HISTORY_PAGE_SIZE = 50;
 
-    PersistedTestRunResultDTO testRun(PersistedTestRunResult result, java.util.List<TagReferenceDTO> tags) {
+    PersistedTestRunResultDTO testRun(PersistedTestRunResult result, List<TagReferenceDTO> tags) {
         Objects.requireNonNull(result, "Persisted test run is required");
+        OffsetDateTime timestamp = toOffsetDateTime(result.timestamp());
+        String status = result.status()
+                              .name();
+        ResultIndicatorDTO indicator = ResultIndicatorDTO.fromValue(status);
+        Map<String, LinkDTO> links = testRunLinks(result);
         return new PersistedTestRunResultDTO().id(result.id())
-                                              .timestamp(toOffsetDateTime(result.timestamp()))
-                                              .indicator(ResultIndicatorDTO.fromValue(result.status()
-                                                                                            .name()))
+                                              .timestamp(timestamp)
+                                              .indicator(indicator)
                                               .applicationId(result.applicationId())
                                               .stageId(result.stageId())
                                               .label(result.label())
                                               .tags(tags)
-                                              .links(testRunLinks(result));
+                                              .links(links);
     }
 
     PagedTestRunDTO testRuns(Long applicationId, Long stageId, PagedResult<PersistedTestRunResult> page,
             TagFilter tagFilter, Map<Long, TagReference> tags) {
         Objects.requireNonNull(page, "Test run page is required");
+        List<PersistedTestRunResultDTO> runs = page.items()
+                                                   .stream()
+                                                   .map(result -> testRunWithTags(result, tags))
+                                                   .toList();
         PagedTestRunDTO response = new PagedTestRunDTO().page(page.page())
                                                         .size(page.size())
                                                         .totalElements(Math.toIntExact(page.totalItems()))
                                                         .totalPages(page.totalPages())
-                                                        .items(page.items()
-                                                                   .stream()
-                                                                   .map(result -> testRun(result, result.tagIds()
-                                                                                                        .stream()
-                                                                                                        .map(tags::get)
-                                                                                                        .filter(Objects::nonNull)
-                                                                                                        .map(tag -> new TagReferenceDTO().id(
-                                                                                                                tag.id())
-                                                                                                                                         .label(tag.label()))
-                                                                                                        .toList()))
-                                                                   .toList());
+                                                        .items(runs);
         response.setLinks(pagingLinks(applicationId, stageId, page, tagFilter));
         return response;
+    }
+
+    private PersistedTestRunResultDTO testRunWithTags(PersistedTestRunResult result, Map<Long, TagReference> tags) {
+        List<TagReferenceDTO> references = result.tagIds()
+                                                 .stream()
+                                                 .map(tags::get)
+                                                 .filter(Objects::nonNull)
+                                                 .map(this::tagReference)
+                                                 .toList();
+        return testRun(result, references);
+    }
+
+    private TagReferenceDTO tagReference(TagReference tag) {
+        return new TagReferenceDTO().id(tag.id())
+                                    .label(tag.label());
     }
 
     TestRunStatisticsDTO statistics(PersistedTestRunStatistics statistics) {
@@ -160,10 +175,10 @@ final class TestRunResponseAssembler {
     }
 
     private OffsetDateTime toOffsetDateTime(Timestamp timestamp) {
-        return java.util.Optional.ofNullable(timestamp)
-                                 .map(value -> value.toInstant()
-                                                    .atOffset(ZoneOffset.UTC))
-                                 .orElse(null);
+        Optional<Timestamp> recordedTime = Optional.ofNullable(timestamp);
+        return recordedTime.map(Timestamp::toInstant)
+                           .map(instant -> instant.atOffset(ZoneOffset.UTC))
+                           .orElse(null);
     }
 
     private String testRunsUri(Long applicationId, Long stageId, int page, int size) {

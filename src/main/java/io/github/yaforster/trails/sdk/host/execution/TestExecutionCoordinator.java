@@ -37,21 +37,29 @@ public final class TestExecutionCoordinator implements TestExecutionFacadeServic
     }
 
     private TestService.TestRunExecution executionWithLifecycle(TestExecution execution) {
-        return new TestService.TestRunExecution(execution.executionId(), execution.runDefinition(),
-                new TestService.TestRunLifecycle(() -> eventPublisher.publishStarted(execution.executionId()),
-                        outcome -> publishTerminalOutcome(execution, outcome),
-                        exception -> eventPublisher.publishUnpersistedFailure(execution.executionId())));
+        TestService.TestRunLifecycle lifecycle = new TestService.TestRunLifecycle(
+                () -> eventPublisher.publishStarted(execution.executionId()),
+                outcome -> publishTerminalOutcome(execution, outcome),
+                exception -> eventPublisher.publishUnpersistedFailure(execution.executionId()));
+        return new TestService.TestRunExecution(execution.executionId(), execution.runDefinition(), lifecycle);
     }
 
     private void publishTerminalOutcome(TestExecution execution, TestRunTerminalOutcome outcome) {
         Optional<URI> resultUri = ExecutionTiming.measure(TimedOperation.TERMINAL_PUBLICATION,
                 () -> eventPublisher.publishTerminal(execution.executionId(), outcome));
         ExecutionTiming.measure(TimedOperation.NOTIFICATION_DISPATCH,
-                () -> notifiers.dispatch(new TerminalRunNotification(execution.executionId(), outcome.result()
-                                                                                                     .id(),
-                        outcome.status(), outcome.result()
-                                                 .status(),
-                        resultUri, execution.emailRecipients())));
+                () -> dispatchNotification(execution, outcome, resultUri));
+    }
+
+    private void dispatchNotification(TestExecution execution, TestRunTerminalOutcome outcome,
+            Optional<URI> resultUri) {
+        Long resultId = outcome.result()
+                               .id();
+        var resultIndicator = outcome.result()
+                                     .status();
+        TerminalRunNotification notification = new TerminalRunNotification(execution.executionId(), resultId,
+                outcome.status(), resultIndicator, resultUri, execution.emailRecipients());
+        notifiers.dispatch(notification);
     }
 
 }
