@@ -14,15 +14,15 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Delivers terminal notifications asynchronously without allowing one notifier to affect another.
  */
 public final class NotifierDispatcher implements AutoCloseable {
 
-    private static final Logger LOGGER = Logger.getLogger(NotifierDispatcher.class.getName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(NotifierDispatcher.class);
     private final List<Notifier> notifiers;
     private final ThreadPoolExecutor executor;
     private final Duration shutdownTimeout;
@@ -104,11 +104,11 @@ public final class NotifierDispatcher implements AutoCloseable {
     }
 
     private static void log(TerminalRunNotification notification, Notifier notifier, RuntimeException exception) {
-        LOGGER.log(Level.WARNING, "Terminal notifier failed: executionId={0}, testRunId={1}, notifier={2}, failure={3}",
-                new Object[]{notification.executionId(), notification.testRunId(), notifier.adapterId()
-                                                                                           .value(),
-                        exception.getClass()
-                                 .getName()});
+        LOGGER.warn("Terminal notifier failed: executionId={}, testRunId={}, notifier={}, failure={}",
+                notification.executionId(), notification.testRunId(), notifier.adapterId()
+                                                                              .value(),
+                exception.getClass()
+                         .getName());
     }
 
     private static final class NotifierThreadFactory implements ThreadFactory {

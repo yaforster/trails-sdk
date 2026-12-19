@@ -60,6 +60,20 @@ logging:
     io.github.yaforster.trails.core.timing.ExecutionTiming: DEBUG
 ```
 
+Execution logs carry SLF4J MDC fields `executionId`, `applicationId`, `stageId`, `testPlanId`, `browser`, `path` and
+`action` when available. They follow execution work into path and notification workers and are cleared or restored when
+the work ends. Path and action values are positions within the run. The wrapper controls log formatting. For example,
+include the fields in the Spring Boot console pattern:
+
+```yaml
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [exec=%X{executionId:-} app=%X{applicationId:-} stage=%X{stageId:-} plan=%X{testPlanId:-} browser=%X{browser:-} path=%X{path:-} action=%X{action:-}] %logger{36} - %msg%n"
+```
+
+This correlates logs in the application JVM, including adapter logs on scoped workers. It does not propagate MDC to
+Selenium Grid, browser processes or arbitrary custom asynchronous work. No action inputs or URLs are added to MDC.
+
 With role-based authentication, all four `trails.security.roles` values are required. Use the exact granted
 authority names supplied by your identity provider. No role settings are needed for unrestricted access.
 

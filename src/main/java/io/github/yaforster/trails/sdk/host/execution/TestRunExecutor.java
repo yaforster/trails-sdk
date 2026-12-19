@@ -152,14 +152,18 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
 
     private void admitExecution(TestRunExecution execution, ExecutionTarget target) {
         AdmittedTestRun admitted = new AdmittedTestRun(() -> executeAdmittedRun(execution, target),
-                () -> persistAndPublishFailure(execution, target,
-                        new RejectedExecutionException("Test execution cancelled before start during shutdown")),
+                () -> ExecutionTiming.run(execution.executionId(), target.applicationId(), target.stageId(),
+                        target.testPlanId(),
+                        () -> persistAndPublishFailure(execution, target,
+                                new RejectedExecutionException(
+                                        "Test execution cancelled before start during shutdown"))),
                 runCapacity::release);
         runExecutor.execute(admitted);
     }
 
     private void executeAdmittedRun(TestRunExecution execution, ExecutionTarget target) {
-        ExecutionTiming.run(execution.executionId(), target.testPlanId(), () -> executeTimedRun(execution, target));
+        ExecutionTiming.run(execution.executionId(), target.applicationId(), target.stageId(), target.testPlanId(),
+                () -> executeTimedRun(execution, target));
     }
 
     private void executeTimedRun(TestRunExecution execution, ExecutionTarget target) {

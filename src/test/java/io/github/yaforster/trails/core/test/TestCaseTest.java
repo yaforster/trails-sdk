@@ -26,6 +26,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.mockito.InOrder;
+import org.slf4j.MDC;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -40,9 +41,11 @@ class TestCaseTest {
         TestCase testCase = new TestCase(new URL("https://example.test"), root);
         CyclicBarrier overlap = new CyclicBarrier(2);
         var contexts = new ConcurrentLinkedQueue<ExecutionTiming.Context>();
+        var logContexts = new ConcurrentLinkedQueue<java.util.Map<String, String>>();
         DriverProvider provider = () -> {
             contexts.add(ExecutionTiming.capture()
                                         .orElseThrow());
+            logContexts.add(MDC.getCopyOfContextMap());
             try {
                 overlap.await(5, TimeUnit.SECONDS);
             } catch (Exception exception) {
@@ -53,7 +56,7 @@ class TestCaseTest {
         };
         UUID executionId = UUID.randomUUID();
         try (var workers = Executors.newFixedThreadPool(2)) {
-            ExecutionTiming.run(executionId, 42L, () -> testCase.run(provider, Browser.FIREFOX, workers));
+            ExecutionTiming.run(executionId, 10L, 20L, 42L, () -> testCase.run(provider, Browser.FIREFOX, workers));
         }
         assertEquals(2, contexts.size());
         assertTrue(contexts.stream()
@@ -66,6 +69,12 @@ class TestCaseTest {
                                                                    .orElseThrow())
                                             .sorted()
                                             .toList());
+        assertTrue(logContexts.stream()
+                              .allMatch(values -> executionId.toString()
+                                                             .equals(values.get("executionId"))
+                                      && "10".equals(values.get("applicationId")) && "20".equals(values.get("stageId"))
+                                      && "42".equals(values.get("testPlanId"))
+                                      && "FIREFOX".equals(values.get("browser")) && values.containsKey("path")));
     }
 
     @Test

@@ -31,7 +31,7 @@ public final class ExecutionTiming {
         Context previous = CURRENT.get();
         setContext(context.orElse(null));
         try {
-            return action.get();
+            return ExecutionLogContext.inContext(context, action);
         } finally {
             setContext(previous);
         }
@@ -39,32 +39,40 @@ public final class ExecutionTiming {
 
     /** Owns the summary for one run, including failed runs. */
     public static void run(UUID executionId, Long testPlanId, Runnable action) {
+        run(executionId, null, null, testPlanId, action);
+    }
+
+    /** Owns the summary and log identity for one admitted run. */
+    public static void run(UUID executionId, Long applicationId, Long stageId, Long testPlanId, Runnable action) {
         RunMeasurements measurements = new RunMeasurements();
-        Context context = new Context(executionId, Optional.empty(), OptionalInt.empty(), OptionalInt.empty(),
+        Context context = new Context(executionId, Optional.ofNullable(applicationId), Optional.ofNullable(stageId),
+                Optional.ofNullable(testPlanId), Optional.empty(), OptionalInt.empty(), OptionalInt.empty(),
                 measurements);
         long start = System.nanoTime();
-        try {
-            inContext(Optional.of(context), () -> {
+        inContext(Optional.of(context), () -> {
+            try {
                 action.run();
                 return null;
-            });
-        } finally {
-            LOGGER.info("Execution timing executionId={} testPlanId={} wallMs={} inclusiveOperationTotalsMs={}",
-                    executionId, testPlanId, elapsedMillis(start), measurements.totals());
-        }
+            } finally {
+                LOGGER.info("Execution timing executionId={} testPlanId={} wallMs={} inclusiveOperationTotalsMs={}",
+                        executionId, testPlanId, elapsedMillis(start), measurements.totals());
+            }
+        });
     }
 
     /** Adds the browser and path identity while preserving the run context. */
     public static <T> T inPath(Browser browser, int path, Supplier<T> action) {
-        Optional<Context> context = capture().map(current -> new Context(current.executionId(), Optional.of(browser),
-                OptionalInt.of(path), OptionalInt.empty(), current.measurements()));
+        Optional<Context> context = capture().map(current -> new Context(current.executionId(), current.applicationId(),
+                current.stageId(), current.testPlanId(), Optional.of(browser), OptionalInt.of(path),
+                OptionalInt.empty(), current.measurements()));
         return inContext(context, action);
     }
 
     /** Identifies an action by its position without logging its label or input. */
     public static <T> T inAction(int position, Supplier<T> action) {
-        Optional<Context> context = capture().map(current -> new Context(current.executionId(), current.browser(),
-                current.path(), OptionalInt.of(position), current.measurements()));
+        Optional<Context> context = capture().map(current -> new Context(current.executionId(), current.applicationId(),
+                current.stageId(), current.testPlanId(), current.browser(), current.path(), OptionalInt.of(position),
+                current.measurements()));
         return inContext(context, action);
     }
 
@@ -141,8 +149,15 @@ public final class ExecutionTiming {
     }
 
     /** An opaque, transferable context for work belonging to an execution. */
-    public record Context(UUID executionId, Optional<Browser> browser, OptionalInt path, OptionalInt action,
+    public record Context(UUID executionId, Optional<Long> applicationId, Optional<Long> stageId,
+            Optional<Long> testPlanId, Optional<Browser> browser, OptionalInt path, OptionalInt action,
             RunMeasurements measurements) {
+        /** Creates a context without application, stage, or plan metadata. */
+        public Context(UUID executionId, Optional<Browser> browser, OptionalInt path, OptionalInt action,
+                RunMeasurements measurements) {
+            this(executionId, Optional.empty(), Optional.empty(), Optional.empty(), browser, path, action,
+                    measurements);
+        }
     }
 
     /** Thread-safe totals are accumulated work and may exceed the run's wall time. */
