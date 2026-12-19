@@ -5,6 +5,7 @@ import io.github.yaforster.trails.core.deletion.DeletionFailure;
 import io.github.yaforster.trails.core.deletion.DeletionNotFound;
 import io.github.yaforster.trails.core.deletion.DeletionSuccess;
 import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,17 +22,47 @@ class DeletionResponseMapperTest {
                          .templated(false));
 
     @Test
-    void shouldMapSuccessfulDeletionWithoutRecoveryLinks() {
+    @DisplayName("Successful deletion returns success flag")
+    void shouldReturnSuccessFlagForSuccessfulDeletion() {
         var response = DeletionResponseMapper.toDto(new DeletionSuccess(12L), NOT_FOUND_LINKS);
 
         assertTrue(response.getDeletionResult());
+    }
+
+    @Test
+    @DisplayName("Successful deletion returns requested identifier")
+    void shouldReturnRequestedIdentifierForSuccessfulDeletion() {
+        var response = DeletionResponseMapper.toDto(new DeletionSuccess(12L), NOT_FOUND_LINKS);
+
         assertEquals(12L, response.getDeletionRequestedForID());
+    }
+
+    @Test
+    @DisplayName("Successful deletion returns message")
+    void shouldReturnMessageForSuccessfulDeletion() {
+        var response = DeletionResponseMapper.toDto(new DeletionSuccess(12L), NOT_FOUND_LINKS);
+
         assertEquals("Database entry was successfully deleted.", response.getMessage());
+    }
+
+    @Test
+    @DisplayName("Successful deletion returns no recovery links")
+    void shouldReturnNoRecoveryLinksForSuccessfulDeletion() {
+        var response = DeletionResponseMapper.toDto(new DeletionSuccess(12L), NOT_FOUND_LINKS);
+
         assertTrue(response.getLinks()
                            .isEmpty());
+    }
+
+    @Test
+    @DisplayName("Successful deletion returns HTTP status")
+    void shouldReturnHTTPStatusForSuccessfulDeletion() {
+        var response = DeletionResponseMapper.toDto(new DeletionSuccess(12L), NOT_FOUND_LINKS);
+
         assertEquals(HttpStatus.OK, DeletionResponseMapper.status(new DeletionSuccess(12L)));
     }
 
+    @DisplayName("Should raise not found instead of sending deletion DTO when resource is missing")
     @Test
     void shouldRaiseNotFoundInsteadOfSendingDeletionDtoWhenResourceIsMissing() {
         assertThatThrownBy(() -> DeletionResponseMapper.status(new DeletionNotFound(12L))).isInstanceOfSatisfying(
@@ -40,6 +71,7 @@ class DeletionResponseMapperTest {
                                                                                  .value()));
     }
 
+    @DisplayName("Should raise non actionable conflict instead of sending failure message")
     @Test
     void shouldRaiseNonActionableConflictInsteadOfSendingFailureMessage() {
         assertThatThrownBy(
@@ -49,6 +81,7 @@ class DeletionResponseMapperTest {
                                                                                         .value()));
     }
 
+    @DisplayName("Should raise safe server failure when deletion fails technically")
     @Test
     void shouldRaiseSafeServerFailureWhenDeletionFailsTechnically() {
         assertThatThrownBy(() -> DeletionResponseMapper.status(

@@ -6,6 +6,7 @@ import io.github.yaforster.trails.adapter.api.rest.model.ElementTypeDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.LocatorTypeDTO;
 import io.github.yaforster.trails.app.services.ElementDatabaseService;
 import io.github.yaforster.trails.core.ValidationViolation;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -17,6 +18,7 @@ import static org.mockito.Mockito.when;
 
 class ElementRequestValidatorTest {
 
+    @DisplayName("Should reject every missing create value")
     @Test
     void shouldRejectEveryMissingCreateValue() {
         ElementRequestValidator validator = new ElementRequestValidator(mock(ElementDatabaseService.class));
@@ -38,6 +40,7 @@ class ElementRequestValidatorTest {
                                       "Element locator type must not be null.", "/locatorType")));
     }
 
+    @DisplayName("Should reject duplicate locator when creating element")
     @Test
     void shouldRejectDuplicateLocatorWhenCreatingElement() {
         ElementDatabaseService elements = mock(ElementDatabaseService.class);
@@ -52,6 +55,7 @@ class ElementRequestValidatorTest {
                                       "Element locator string must be unique within the stage.", "/locatorString")));
     }
 
+    @DisplayName("Should reject promotion to source stage")
     @Test
     void shouldRejectPromotionToSourceStage() {
         ElementRequestValidator validator = new ElementRequestValidator(mock(ElementDatabaseService.class));
@@ -63,6 +67,7 @@ class ElementRequestValidatorTest {
                             "Target stage must be different from source stage.", "/targetStageId")));
     }
 
+    @DisplayName("Should accept complete create request with unique values")
     @Test
     void shouldAcceptCompleteCreateRequestWithUniqueValues() {
         ElementRequestValidator validator = new ElementRequestValidator(mock(ElementDatabaseService.class));

@@ -9,6 +9,7 @@ import io.github.yaforster.trails.sdk.composition.TrailsPrintingRegistration;
 import io.github.yaforster.trails.sdk.composition.TrailsUserIdentity;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,6 +19,7 @@ import static org.mockito.Mockito.mock;
 
 class TrailsIdentityServiceTest {
 
+    @DisplayName("Should return empty identity without authenticated principal")
     @Test
     void shouldReturnEmptyIdentityWithoutAuthenticatedPrincipal() {
         SecurityContextHolder.clearContext();
@@ -26,6 +28,7 @@ class TrailsIdentityServiceTest {
         assertThat(identities.currentIdentity()).isEmpty();
     }
 
+    @DisplayName("Should resolve authenticated identity through the authentication adapter")
     @Test
     void shouldResolveAuthenticatedIdentityThroughTheAuthenticationAdapter() {
         UUID userId = UUID.randomUUID();

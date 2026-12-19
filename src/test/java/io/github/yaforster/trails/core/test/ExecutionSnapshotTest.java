@@ -4,15 +4,18 @@ import io.github.yaforster.trails.core.persisted.PersistedArtifactFile;
 import io.github.yaforster.trails.core.test.action.element.ClickAction;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.*;
 
 class ExecutionSnapshotTest {
+    @DisplayName("Should represent unavailable artifact content as empty bytes")
     @Test
     void shouldRepresentUnavailableArtifactContent_asEmptyBytes() {
         PersistedArtifactFile artifact = new PersistedArtifactFile(1L, "missing.png", "image/png", null);
         assertThat(artifact.content()).isEmpty();
     }
+    @DisplayName("Should keep file bytes stable when caller mutates input and accessed content")
     @Test
     void shouldKeepFileBytesStable_whenCallerMutatesInputAndAccessedContent() {
         byte[] bytes = {1, 2};
@@ -25,6 +28,7 @@ class ExecutionSnapshotTest {
                 content -> assertThat(content).containsExactly(1, 2));
     }
 
+    @DisplayName("Should retain execution actions and edges when adapter mutates source lists")
     @Test
     void shouldRetainExecutionActionsAndEdges_whenAdapterMutatesSourceLists() {
         List<Long> edges = new ArrayList<>(List.of(2L));
@@ -40,6 +44,7 @@ class ExecutionSnapshotTest {
                                       .satisfies(retained -> assertThat(retained.getNextActions()).containsExactly(2L));
     }
 
+    @DisplayName("Should protect execution timestamp when caller mutates it")
     @Test
     void shouldProtectExecutionTimestamp_whenCallerMutatesIt() {
         java.sql.Timestamp timestamp = java.sql.Timestamp.valueOf("2026-10-31 12:00:00.123456789");

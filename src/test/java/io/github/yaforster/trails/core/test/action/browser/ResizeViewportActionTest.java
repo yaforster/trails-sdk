@@ -6,6 +6,7 @@ import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDime
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportResizeOutcome;
 import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import io.github.yaforster.trails.core.test.result.Success;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -16,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class ResizeViewportActionTest {
 
+    @DisplayName("Execute returns success after exact viewport resize and captures full page proof")
     @Test
     void execute_returnsSuccessAfterExactViewportResizeAndCapturesFullPageProof() {
         ViewportDimensions dimensions = new ViewportDimensions(800, 600);
@@ -31,6 +33,7 @@ class ResizeViewportActionTest {
         assertEquals("proof", success.getBase64Screenshot());
     }
 
+    @DisplayName("Execute returns technical failure with requested measured and cause")
     @Test
     void execute_returnsTechnicalFailureWithRequestedMeasuredAndCause() {
         ViewportDimensions requested = new ViewportDimensions(800, 600);
@@ -46,6 +49,7 @@ class ResizeViewportActionTest {
                 failure.getExceptionMessageFromAction());
     }
 
+    @DisplayName("Execute reports unavailable measurement for typed failure")
     @Test
     void execute_reportsUnavailableMeasurementForTypedFailure() {
         ViewportDimensions requested = new ViewportDimensions(800, 600);
@@ -64,6 +68,7 @@ class ResizeViewportActionTest {
         assertNull(failure.getBase64Screenshot());
     }
 
+    @DisplayName("Execute reports requested viewport when browser port throws")
     @Test
     void execute_reportsRequestedViewportWhenBrowserPortThrows() {
         TechnicalFailure failure = assertInstanceOf(TechnicalFailure.class,

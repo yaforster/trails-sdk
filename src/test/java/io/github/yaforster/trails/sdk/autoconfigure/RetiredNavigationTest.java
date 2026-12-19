@@ -4,6 +4,7 @@ import io.github.yaforster.trails.app.services.*;
 import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.persisted.*;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,6 +29,7 @@ class RetiredNavigationTest {
     @MockitoBean
     private TestPlanDatabaseService testPlans;
 
+    @DisplayName("Should retain retirement scope when navigating application pages")
     @Test
     void shouldRetainRetirementScope_whenNavigatingApplicationPages() throws Exception {
         when(applications.getApplications(new ApplicationDatabaseService.ApplicationPage(0, 1, true))).thenReturn(
@@ -38,20 +40,38 @@ class RetiredNavigationTest {
             .andExpect(jsonPath("$.items[0]._links.self.href").value("/api/applications/1?includeRetired=true"));
     }
 
+    @DisplayName("Retain retirement scope in the next stage page")
     @Test
-    void shouldRetainRetirementScope_whenNavigatingStagePages() throws Exception {
+    void shouldRetainRetirementScopeInNextStagePage() throws Exception {
         when(stages.getStages(new StageDatabaseService.StagePage(1L, 0, 1, true))).thenReturn(
                 new PagedResult<>(List.of(new PersistedStage(2L, 1L, "Old", "https://example.test", true)), 0, 1, 2));
         http.perform(get("/api/applications/1/stages?page=0&size=1&includeRetired=true"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$._links.next.href").value(
-                    "/api/applications/1/stages?page=1&size=1&includeRetired=true"))
+                    "/api/applications/1/stages?page=1&size=1&includeRetired=true"));
+    }
+
+    @Test
+    @DisplayName("Retain retirement scope in the stage link")
+    void shouldRetainRetirementScopeInStageLink() throws Exception {
+        when(stages.getStages(new StageDatabaseService.StagePage(1L, 0, 1, true))).thenReturn(
+                new PagedResult<>(List.of(new PersistedStage(2L, 1L, "Old", "https://example.test", true)), 0, 1, 2));
+        http.perform(get("/api/applications/1/stages?page=0&size=1&includeRetired=true"))
             .andExpect(
-                    jsonPath("$.items[0]._links.self.href").value("/api/applications/1/stages/2?includeRetired=true"))
+                    jsonPath("$.items[0]._links.self.href").value("/api/applications/1/stages/2?includeRetired=true"));
+    }
+
+    @Test
+    @DisplayName("Retain retirement scope in the stage test plan link")
+    void shouldRetainRetirementScopeInStageTestPlanLink() throws Exception {
+        when(stages.getStages(new StageDatabaseService.StagePage(1L, 0, 1, true))).thenReturn(
+                new PagedResult<>(List.of(new PersistedStage(2L, 1L, "Old", "https://example.test", true)), 0, 1, 2));
+        http.perform(get("/api/applications/1/stages?page=0&size=1&includeRetired=true"))
             .andExpect(jsonPath("$.items[0]._links.testPlans.href").value(
                     "/api/applications/1/stages/2/testPlans?page=0&size=20&includeRetired=true"));
     }
 
+    @DisplayName("Should retain retirement scope when navigating element pages")
     @Test
     void shouldRetainRetirementScope_whenNavigatingElementPages() throws Exception {
         PersistedElement retiredElement = new PersistedElement(3L, "old",
@@ -68,6 +88,7 @@ class RetiredNavigationTest {
                     "/api/applications/1/stages/2/elements/3?includeRetired=true"));
     }
 
+    @DisplayName("Should retain retirement scope when navigating test plan pages")
     @Test
     void shouldRetainRetirementScope_whenNavigatingTestPlanPages() throws Exception {
         PersistedTestPlan retiredPlan = new PersistedTestPlan(4L, 1L, 2L, "old", true, List.of());

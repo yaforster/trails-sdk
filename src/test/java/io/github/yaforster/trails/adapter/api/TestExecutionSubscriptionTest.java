@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.api;
 
+import org.junit.jupiter.api.DisplayName;
 import java.io.IOException;
 import java.util.UUID;
 import java.util.concurrent.*;
@@ -9,6 +10,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import static org.assertj.core.api.Assertions.*;
 
 class TestExecutionSubscriptionTest {
+    @DisplayName("Should deliver terminal exactly once when subscription races with completion")
     @Test
     void shouldDeliverTerminalExactlyOnce_whenSubscriptionRacesWithCompletion() throws Exception {
         TestExecutionEventHub hub = new TestExecutionEventHub(() -> 0L);
@@ -32,6 +34,7 @@ class TestExecutionSubscriptionTest {
         }
     }
 
+    @DisplayName("Should allow terminal replay when an existing subscriber blocks delivery")
     @Test
     void shouldAllowTerminalReplay_whenAnExistingSubscriberBlocksDelivery() throws Exception {
         TestExecutionEventHub hub = new TestExecutionEventHub(() -> 0L);

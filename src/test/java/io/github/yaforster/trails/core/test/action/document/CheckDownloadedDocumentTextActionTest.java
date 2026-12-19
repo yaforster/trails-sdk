@@ -5,6 +5,7 @@ import io.github.yaforster.trails.core.test.Result;
 import io.github.yaforster.trails.core.test.TestExecutionContexts;
 import io.github.yaforster.trails.core.test.result.ValidationFailure;
 import io.github.yaforster.trails.core.test.result.Success;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -14,60 +15,77 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CheckDownloadedDocumentTextActionTest {
 
-    private static CheckDownloadedDocumentTextAction action(String fileName, String expectedText) {
-        return CheckDownloadedDocumentTextAction.builder()
-                                                .actionID(1L)
-                                                .label("document")
-                                                .fileName(fileName)
-                                                .expectedText(expectedText)
-                                                .caseSensitive(false)
-                                                .build();
-    }
-
-    private static FileData file(String name) {
-        return new FileData("content".getBytes(StandardCharsets.UTF_8), name);
-    }
-
+    @DisplayName("Execute returns success and renders plain text proof when expected text exists")
     @Test
     void execute_returnsSuccessAndRendersPlainTextProof_whenExpectedTextExists() {
+        CheckDownloadedDocumentTextAction action = CheckDownloadedDocumentTextAction.builder()
+                                                                                    .actionID(1L)
+                                                                                    .label("document")
+                                                                                    .fileName("report.txt")
+                                                                                    .expectedText("report approved")
+                                                                                    .caseSensitive(false)
+                                                                                    .build();
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession().downloadedFiles(
-                List.of(file("report.txt")));
+                List.of(new FileData("content".getBytes(StandardCharsets.UTF_8), "report.txt")));
         TestExecutionContexts.FakeDocumentExecution documents = new TestExecutionContexts.FakeDocumentExecution().extracted(
                 new ExtractedDocumentContent("report.txt", "Quarterly Report Approved", "Plain text"));
 
-        Result result = action("report.txt", "report approved").execute(
-                TestExecutionContexts.withBrowser(browser, documents));
+        Result result = action.execute(TestExecutionContexts.withBrowser(browser, documents));
 
         assertInstanceOf(Success.class, result);
     }
 
+    @DisplayName("Execute escapes and highlights the matched plain text proof")
     @Test
     void execute_escapesAndHighlightsTheMatchedPlainTextProof() {
+        CheckDownloadedDocumentTextAction action = CheckDownloadedDocumentTextAction.builder()
+                                                                                    .actionID(1L)
+                                                                                    .label("document")
+                                                                                    .fileName("report.txt")
+                                                                                    .expectedText("Report Approved")
+                                                                                    .caseSensitive(false)
+                                                                                    .build();
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession().downloadedFiles(
-                List.of(file("report.txt")));
+                List.of(new FileData("content".getBytes(StandardCharsets.UTF_8), "report.txt")));
         TestExecutionContexts.FakeDocumentExecution documents = new TestExecutionContexts.FakeDocumentExecution().extracted(
                 new ExtractedDocumentContent("report.txt", "<Report Approved>", "Plain text"));
 
-        action("report.txt", "Report Approved").execute(TestExecutionContexts.withBrowser(browser, documents));
+        action.execute(TestExecutionContexts.withBrowser(browser, documents));
 
         assertTrue(browser.renderedHtml()
                           .contains("&lt;<mark>Report Approved</mark>&gt;"));
     }
 
+    @DisplayName("Execute returns validation failure and proof when downloaded file is missing")
     @Test
     void execute_returnsValidationFailureAndProof_whenDownloadedFileIsMissing() {
+        CheckDownloadedDocumentTextAction action = CheckDownloadedDocumentTextAction.builder()
+                                                                                    .actionID(1L)
+                                                                                    .label("document")
+                                                                                    .fileName("report.txt")
+                                                                                    .expectedText("expected")
+                                                                                    .caseSensitive(false)
+                                                                                    .build();
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession().downloadedFiles(
-                List.of(file("other.txt")));
+                List.of(new FileData("content".getBytes(StandardCharsets.UTF_8), "other.txt")));
 
-        Result result = action("report.txt", "expected").execute(TestExecutionContexts.withBrowser(browser));
+        Result result = action.execute(TestExecutionContexts.withBrowser(browser));
 
         assertInstanceOf(ValidationFailure.class, result);
     }
 
+    @DisplayName("Execute returns validation failure when PDF proof does not contain expected text")
     @Test
     void execute_returnsValidationFailure_whenPdfProofDoesNotContainExpectedText() {
+        CheckDownloadedDocumentTextAction action = CheckDownloadedDocumentTextAction.builder()
+                                                                                    .actionID(1L)
+                                                                                    .label("document")
+                                                                                    .fileName("report.pdf")
+                                                                                    .expectedText("expected")
+                                                                                    .caseSensitive(false)
+                                                                                    .build();
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession().downloadedFiles(
-                List.of(file("report.pdf")));
+                List.of(new FileData("content".getBytes(StandardCharsets.UTF_8), "report.pdf")));
         TestExecutionContexts.FakeDocumentExecution documents = new TestExecutionContexts.FakeDocumentExecution().pdf(
                 true)
                                                                                                                  .extracted(
@@ -76,15 +94,23 @@ class CheckDownloadedDocumentTextActionTest {
                                                                                                                                  "Actual content",
                                                                                                                                  "PDF"));
 
-        Result result = action("report.pdf", "expected").execute(TestExecutionContexts.withBrowser(browser, documents));
+        Result result = action.execute(TestExecutionContexts.withBrowser(browser, documents));
 
         assertInstanceOf(ValidationFailure.class, result);
     }
 
+    @DisplayName("Execute renders PDF proof at provided scroll position")
     @Test
     void execute_rendersPdfProofAtProvidedScrollPosition() {
+        CheckDownloadedDocumentTextAction action = CheckDownloadedDocumentTextAction.builder()
+                                                                                    .actionID(1L)
+                                                                                    .label("document")
+                                                                                    .fileName("report.pdf")
+                                                                                    .expectedText("expected")
+                                                                                    .caseSensitive(false)
+                                                                                    .build();
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession().downloadedFiles(
-                List.of(file("report.pdf")));
+                List.of(new FileData("content".getBytes(StandardCharsets.UTF_8), "report.pdf")));
         TestExecutionContexts.FakeDocumentExecution documents = new TestExecutionContexts.FakeDocumentExecution().pdf(
                 true)
                                                                                                                  .pdfProof(
@@ -97,27 +123,43 @@ class CheckDownloadedDocumentTextActionTest {
                                                                                                                                  1200,
                                                                                                                                  "png"));
 
-        action("report.pdf", "expected").execute(TestExecutionContexts.withBrowser(browser, documents));
+        action.execute(TestExecutionContexts.withBrowser(browser, documents));
 
         assertEquals(240, browser.renderedScrollTop());
     }
 
+    @DisplayName("Execute returns validation failure when document port cannot read file")
     @Test
     void execute_returnsValidationFailure_whenDocumentPortCannotReadFile() {
+        CheckDownloadedDocumentTextAction action = CheckDownloadedDocumentTextAction.builder()
+                                                                                    .actionID(1L)
+                                                                                    .label("document")
+                                                                                    .fileName("report.txt")
+                                                                                    .expectedText("expected")
+                                                                                    .caseSensitive(false)
+                                                                                    .build();
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession().downloadedFiles(
-                List.of(file("report.txt")));
+                List.of(new FileData("content".getBytes(StandardCharsets.UTF_8), "report.txt")));
         TestExecutionContexts.FakeDocumentExecution documents = new TestExecutionContexts.FakeDocumentExecution().failure(
                 new DocumentTextExtractionException("corrupt"));
 
-        Result result = action("report.txt", "expected").execute(TestExecutionContexts.withBrowser(browser, documents));
+        Result result = action.execute(TestExecutionContexts.withBrowser(browser, documents));
 
         assertInstanceOf(ValidationFailure.class, result);
     }
 
+    @DisplayName("Should preserve document validation failure when proof and screenshot rendering fail")
     @Test
     void shouldPreserveDocumentValidationFailure_whenProofAndScreenshotRenderingFail() {
+        CheckDownloadedDocumentTextAction action = CheckDownloadedDocumentTextAction.builder()
+                                                                                    .actionID(1L)
+                                                                                    .label("document")
+                                                                                    .fileName("report.txt")
+                                                                                    .expectedText("expected")
+                                                                                    .caseSensitive(false)
+                                                                                    .build();
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession().downloadedFiles(
-                List.of(file("report.txt")))
+                List.of(new FileData("content".getBytes(StandardCharsets.UTF_8), "report.txt")))
                                                                                                          .operationFailure(
                                                                                                                  new IllegalStateException(
                                                                                                                          "renderer unavailable"))
@@ -127,7 +169,7 @@ class CheckDownloadedDocumentTextActionTest {
         TestExecutionContexts.FakeDocumentExecution documents = new TestExecutionContexts.FakeDocumentExecution().failure(
                 new DocumentTextExtractionException("corrupt"));
 
-        Result result = action("report.txt", "expected").execute(TestExecutionContexts.withBrowser(browser, documents));
+        Result result = action.execute(TestExecutionContexts.withBrowser(browser, documents));
 
         assertInstanceOf(ValidationFailure.class, result);
     }

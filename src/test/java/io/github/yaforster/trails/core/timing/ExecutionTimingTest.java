@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.core.timing;
 
+import org.junit.jupiter.api.DisplayName;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -23,7 +24,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ExecutionTimingTest {
 
     @Test
-    void recordsFailuresWithoutChangingTheExceptionOrLoggingItsMessage() {
+    @DisplayName("Timing preserves the original failure")
+    void shouldPreserveOriginalFailure() {
         RuntimeException failure = new IllegalStateException("private-sentinel");
         AtomicLong nanos = new AtomicLong(Long.MAX_VALUE - 500_000);
         try (LogCapture logs = new LogCapture()) {
@@ -31,20 +33,99 @@ class ExecutionTimingTest {
                 nanos.addAndGet(6_000_000_000L);
                 throw failure;
             }, nanos::get)).isSameAs(failure);
-
-            assertThat(logs.events).anySatisfy(event -> {
-                assertThat(event.getLevel()).isEqualTo(Level.WARN);
-                assertThat(event.getFormattedMessage())
-                                                       .contains("NAVIGATION", "durationMs=6000",
-                                                               "returnedNormally=false")
-                                                       .doesNotContain("private-sentinel");
-                assertThat(event.getThrowableProxy()).isNull();
-            });
         }
     }
 
     @Test
-    void propagatesPathsAndRestoresReusedWorkersAcrossRuns() throws Exception {
+    @DisplayName("Timing warns for slow failure")
+    void shouldWarnForSlowFailure() {
+        AtomicLong nanos = new AtomicLong();
+        try (LogCapture logs = new LogCapture()) {
+            assertThatThrownBy(() -> ExecutionTiming.measure(TimedOperation.NAVIGATION, () -> {
+                nanos.addAndGet(6_000_000_000L);
+                throw new IllegalStateException("private-sentinel");
+            }, nanos::get)).isInstanceOf(IllegalStateException.class);
+
+            assertThat(logs.events).anyMatch(event -> event.getLevel() == Level.WARN);
+        }
+    }
+
+    @Test
+    @DisplayName("Timing records the operation name")
+    void shouldRecordOperationName() {
+        AtomicLong nanos = new AtomicLong();
+        try (LogCapture logs = new LogCapture()) {
+            assertThatThrownBy(() -> ExecutionTiming.measure(TimedOperation.NAVIGATION, () -> {
+                nanos.addAndGet(6_000_000_000L);
+                throw new IllegalStateException("private-sentinel");
+            }, nanos::get)).isInstanceOf(IllegalStateException.class);
+
+            assertThat(logs.events).anySatisfy(event -> assertThat(event.getFormattedMessage()).contains("NAVIGATION"));
+        }
+    }
+
+    @Test
+    @DisplayName("Timing records operation duration in milliseconds")
+    void shouldRecordOperationDuration() {
+        AtomicLong nanos = new AtomicLong();
+        try (LogCapture logs = new LogCapture()) {
+            assertThatThrownBy(() -> ExecutionTiming.measure(TimedOperation.NAVIGATION, () -> {
+                nanos.addAndGet(6_000_000_000L);
+                throw new IllegalStateException("private-sentinel");
+            }, nanos::get)).isInstanceOf(IllegalStateException.class);
+
+            assertThat(logs.events).anySatisfy(
+                    event -> assertThat(event.getFormattedMessage()).contains("durationMs=6000"));
+        }
+    }
+
+    @Test
+    @DisplayName("Timing records abnormal return")
+    void shouldRecordAbnormalReturn() {
+        AtomicLong nanos = new AtomicLong();
+        try (LogCapture logs = new LogCapture()) {
+            assertThatThrownBy(() -> ExecutionTiming.measure(TimedOperation.NAVIGATION, () -> {
+                nanos.addAndGet(6_000_000_000L);
+                throw new IllegalStateException("private-sentinel");
+            }, nanos::get)).isInstanceOf(IllegalStateException.class);
+
+            assertThat(logs.events).anySatisfy(
+                    event -> assertThat(event.getFormattedMessage()).contains("returnedNormally=false"));
+        }
+    }
+
+    @Test
+    @DisplayName("Timing omits the private failure message")
+    void shouldOmitPrivateFailureMessage() {
+        AtomicLong nanos = new AtomicLong();
+        try (LogCapture logs = new LogCapture()) {
+            assertThatThrownBy(() -> ExecutionTiming.measure(TimedOperation.NAVIGATION, () -> {
+                nanos.addAndGet(6_000_000_000L);
+                throw new IllegalStateException("private-sentinel");
+            }, nanos::get)).isInstanceOf(IllegalStateException.class);
+
+            assertThat(logs.events).anySatisfy(
+                    event -> assertThat(event.getFormattedMessage()).doesNotContain("private-sentinel"));
+        }
+    }
+
+    @Test
+    @DisplayName("Timing omits the failure throwable")
+    void shouldOmitFailureThrowable() {
+        AtomicLong nanos = new AtomicLong();
+        try (LogCapture logs = new LogCapture()) {
+            assertThatThrownBy(() -> ExecutionTiming.measure(TimedOperation.NAVIGATION, () -> {
+                nanos.addAndGet(6_000_000_000L);
+                throw new IllegalStateException("private-sentinel");
+            }, nanos::get)).isInstanceOf(IllegalStateException.class);
+
+            assertThat(logs.events).anySatisfy(event -> assertThat(event.getThrowableProxy()).isNull());
+        }
+    }
+
+    @Test
+    @DisplayName("Timing propagates run identity to worker")
+    void shouldPropagateRunIdentityToWorker() throws Exception {
         UUID first = UUID.randomUUID();
         UUID second = UUID.randomUUID();
         ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -65,9 +146,71 @@ class ExecutionTimingTest {
                                             return null;
                                         }))))
                               .get();
+                    } catch (Exception exception) {
+                        throw new AssertionError(exception);
+                    }
+                });
+            }
+            assertThat(completed).hasValue(2);
+        } finally {
+            worker.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("Timing restores reused worker context")
+    void shouldRestoreReusedWorkerContext() throws Exception {
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        ExecutorService worker = Executors.newSingleThreadExecutor();
+        AtomicInteger completed = new AtomicInteger();
+        try (LogCapture logs = new LogCapture()) {
+            for (UUID id : List.of(first, second)) {
+                ExecutionTiming.run(id, 12L, () -> {
+                    var context = ExecutionTiming.capture();
+                    try {
+                        worker.submit(
+                                () -> ExecutionTiming.inContext(context, () -> ExecutionTiming.inPath(Browser.FIREFOX,
+                                        2, () -> ExecutionTiming.inAction(3, () -> {
+                                            ExecutionTiming.measure(TimedOperation.SCREENSHOT,
+                                                    completed::incrementAndGet);
+                                            return null;
+                                        }))))
+                              .get();
                         assertThat(worker.submit(() -> ExecutionTiming.capture()
                                                                       .isEmpty())
                                          .get()).isTrue();
+                    } catch (Exception exception) {
+                        throw new AssertionError(exception);
+                    }
+                });
+            }
+            assertThat(completed).hasValue(2);
+        } finally {
+            worker.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("Timing records separate run summaries")
+    void shouldRecordSeparateRunSummaries() throws Exception {
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        ExecutorService worker = Executors.newSingleThreadExecutor();
+        AtomicInteger completed = new AtomicInteger();
+        try (LogCapture logs = new LogCapture()) {
+            for (UUID id : List.of(first, second)) {
+                ExecutionTiming.run(id, 12L, () -> {
+                    var context = ExecutionTiming.capture();
+                    try {
+                        worker.submit(
+                                () -> ExecutionTiming.inContext(context, () -> ExecutionTiming.inPath(Browser.FIREFOX,
+                                        2, () -> ExecutionTiming.inAction(3, () -> {
+                                            ExecutionTiming.measure(TimedOperation.SCREENSHOT,
+                                                    completed::incrementAndGet);
+                                            return null;
+                                        }))))
+                              .get();
                     } catch (Exception exception) {
                         throw new AssertionError(exception);
                     }
@@ -82,6 +225,39 @@ class ExecutionTimingTest {
                                       .toList()).singleElement()
                                                 .asString()
                                                 .contains("wallMs=", "SCREENSHOT", "count=1");
+            }
+        } finally {
+            worker.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("Timing logs action path identity")
+    void shouldLogActionPathIdentity() throws Exception {
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        ExecutorService worker = Executors.newSingleThreadExecutor();
+        AtomicInteger completed = new AtomicInteger();
+        try (LogCapture logs = new LogCapture()) {
+            for (UUID id : List.of(first, second)) {
+                ExecutionTiming.run(id, 12L, () -> {
+                    var context = ExecutionTiming.capture();
+                    try {
+                        worker.submit(
+                                () -> ExecutionTiming.inContext(context, () -> ExecutionTiming.inPath(Browser.FIREFOX,
+                                        2, () -> ExecutionTiming.inAction(3, () -> {
+                                            ExecutionTiming.measure(TimedOperation.SCREENSHOT,
+                                                    completed::incrementAndGet);
+                                            return null;
+                                        }))))
+                              .get();
+                    } catch (Exception exception) {
+                        throw new AssertionError(exception);
+                    }
+                });
+            }
+            assertThat(completed).hasValue(2);
+            for (UUID id : List.of(first, second)) {
                 assertThat(logs.events.stream()
                                       .map(ILoggingEvent::getFormattedMessage)
                                       .filter(message -> message.contains(id.toString()))
@@ -92,9 +268,41 @@ class ExecutionTimingTest {
         } finally {
             worker.shutdownNow();
         }
+    }
+
+    @Test
+    @DisplayName("Timing clears caller context after run")
+    void shouldClearCallerContextAfterRun() throws Exception {
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        ExecutorService worker = Executors.newSingleThreadExecutor();
+        AtomicInteger completed = new AtomicInteger();
+        try (LogCapture logs = new LogCapture()) {
+            for (UUID id : List.of(first, second)) {
+                ExecutionTiming.run(id, 12L, () -> {
+                    var context = ExecutionTiming.capture();
+                    try {
+                        worker.submit(
+                                () -> ExecutionTiming.inContext(context, () -> ExecutionTiming.inPath(Browser.FIREFOX,
+                                        2, () -> ExecutionTiming.inAction(3, () -> {
+                                            ExecutionTiming.measure(TimedOperation.SCREENSHOT,
+                                                    completed::incrementAndGet);
+                                            return null;
+                                        }))))
+                              .get();
+                    } catch (Exception exception) {
+                        throw new AssertionError(exception);
+                    }
+                });
+            }
+            assertThat(completed).hasValue(2);
+        } finally {
+            worker.shutdownNow();
+        }
         assertThat(ExecutionTiming.capture()).isEmpty();
     }
 
+    @DisplayName("Isolates overlapping runs and their path totals")
     @Test
     void isolatesOverlappingRunsAndTheirPathTotals() throws Exception {
         UUID first = UUID.randomUUID();
@@ -131,6 +339,7 @@ class ExecutionTimingTest {
         }
     }
 
+    @DisplayName("Restores context when nested work throws")
     @Test
     void restoresContextWhenNestedWorkThrows() {
         ExecutionTiming.run(UUID.randomUUID(), 1L, () -> {

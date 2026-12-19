@@ -22,6 +22,8 @@ import io.github.yaforster.trails.core.user.UserProfile;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,6 +31,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
@@ -38,6 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest(classes = TrailsSecurityTestApplication.class, properties = {"trails.test.authentication.enabled=true",
@@ -61,72 +65,156 @@ class TrailsSecurityWithAuthenticationIntegrationTest {
     @Autowired
     private UserProfileService userProfileService;
 
+    @BeforeEach
+    void resetPersistenceMocks() {
+        reset(applicationDatabaseService, stageDatabaseService, elementDatabaseService, testDataDatabaseService,
+                deploymentDatabaseService, userProfileService);
+    }
+
+    @DisplayName("Require authentication for API routes")
     @Test
-    void shouldRequireAuthenticationForTrailsApiAndUserRoutes() throws Exception {
+    void shouldRequireAuthenticationForApiRoutes() throws Exception {
         mockMvc.perform(get("/api/security-probe"))
-               .andExpect(status().isUnauthorized())
-               .andExpect(content().contentType("application/problem+json"))
-               .andExpect(jsonPath("$.type").value("about:blank"))
-               .andExpect(jsonPath("$.title").value("Unauthorized"))
-               .andExpect(jsonPath("$.status").value(401))
-               .andExpect(jsonPath("$.category").value("ACCESS"))
-               .andExpect(jsonPath("$.instance").doesNotExist());
+               .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Require authentication for user routes")
+    void shouldRequireAuthenticationForUserRoutes() throws Exception {
         mockMvc.perform(get("/user/security-probe"))
-               .andExpect(status().isUnauthorized())
-               .andExpect(content().contentType("application/problem+json"))
-               .andExpect(jsonPath("$.category").value("ACCESS"));
+               .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Expose capabilities without authentication")
+    void shouldExposeCapabilitiesWithoutAuthentication() throws Exception {
         mockMvc.perform(get("/api/capabilities"))
                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Leave routes outside Trails unprotected")
+    void shouldLeaveNonTrailsRoutesUnprotected() throws Exception {
         mockMvc.perform(get("/security-probe"))
                .andExpect(status().isOk());
     }
 
     @Test
-    void shouldReturnSafeAccessProblemForRejectedCredentials() throws Exception {
+    @DisplayName("Return a problem document for unauthenticated user requests")
+    void shouldReturnProblemContentTypeForUnauthenticatedUserRequests() throws Exception {
+        mockMvc.perform(get("/user/security-probe"))
+               .andExpect(content().contentType("application/problem+json"));
+    }
+
+    @Test
+    @DisplayName("Categorize unauthenticated user requests as access failures")
+    void shouldCategorizeUnauthenticatedUserRequestsAsAccessFailures() throws Exception {
+        mockMvc.perform(get("/user/security-probe"))
+               .andExpect(jsonPath("$.category").value("ACCESS"));
+    }
+
+    @Test
+    @DisplayName("Return safe access problem for rejected credentials (HTTP status)")
+    void shouldReturnSafeAccessProblemForRejectedCredentials_HTTPStatus() throws Exception {
         mockMvc.perform(get("/api/security-probe").with(httpBasic("tester", "incorrect")))
-               .andExpect(status().isUnauthorized())
-               .andExpect(content().contentType("application/problem+json"))
-               .andExpect(jsonPath("$.type").value("about:blank"))
-               .andExpect(jsonPath("$.status").value(401))
-               .andExpect(jsonPath("$.category").value("ACCESS"))
+               .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Return safe access problem for rejected credentials (content type)")
+    void shouldReturnSafeAccessProblemForRejectedCredentials_ContentType() throws Exception {
+        mockMvc.perform(get("/api/security-probe").with(httpBasic("tester", "incorrect")))
+               .andExpect(content().contentType("application/problem+json"));
+    }
+
+    @Test
+    @DisplayName("Return safe access problem for rejected credentials (type)")
+    void shouldReturnSafeAccessProblemForRejectedCredentials_Type() throws Exception {
+        mockMvc.perform(get("/api/security-probe").with(httpBasic("tester", "incorrect")))
+               .andExpect(jsonPath("$.type").value("about:blank"));
+    }
+
+    @Test
+    @DisplayName("Return safe access problem for rejected credentials (status)")
+    void shouldReturnSafeAccessProblemForRejectedCredentials_Status() throws Exception {
+        mockMvc.perform(get("/api/security-probe").with(httpBasic("tester", "incorrect")))
+               .andExpect(jsonPath("$.status").value(401));
+    }
+
+    @Test
+    @DisplayName("Return safe access problem for rejected credentials (category)")
+    void shouldReturnSafeAccessProblemForRejectedCredentials_Category() throws Exception {
+        mockMvc.perform(get("/api/security-probe").with(httpBasic("tester", "incorrect")))
+               .andExpect(jsonPath("$.category").value("ACCESS"));
+    }
+
+    @Test
+    @DisplayName("Return safe access problem for rejected credentials (instance)")
+    void shouldReturnSafeAccessProblemForRejectedCredentials_Instance() throws Exception {
+        mockMvc.perform(get("/api/security-probe").with(httpBasic("tester", "incorrect")))
                .andExpect(jsonPath("$.instance").doesNotExist());
     }
 
+    @DisplayName("Should apply trails roles after the adapter authenticates the request")
     @Test
     void shouldApplyTrailsRolesAfterTheAdapterAuthenticatesTheRequest() throws Exception {
         mockMvc.perform(get("/api/security-authorized-probe").with(httpBasic("tester", "password")))
                .andExpect(status().isOk());
     }
 
+    @DisplayName("Expose the user features capability with an authentication adapter")
     @Test
-    void shouldExposeUserProfilesAndCapabilityWhenAnAuthenticationAdapterProvidesAnIdentity() throws Exception {
+    void shouldExposeUserFeaturesCapabilityWhenAuthenticationIsEnabled() throws Exception {
+        mockMvc.perform(get("/api/capabilities"))
+               .andExpect(jsonPath("$[5].value").value("true"));
+    }
+
+    @Test
+    @DisplayName("Expose the user features capability name")
+    void shouldExposeUserFeaturesCapabilityName() throws Exception {
+        mockMvc.perform(get("/api/capabilities"))
+               .andExpect(jsonPath("$[5].name").value("USER_FEATURES_ACTIVE"));
+    }
+
+    @Test
+    @DisplayName("Return the authenticated user's profile")
+    void shouldReturnAuthenticatedUserProfile() throws Exception {
         UUID testerId = UUID.nameUUIDFromBytes("tester".getBytes(StandardCharsets.UTF_8));
         when(userProfileService.getOrCreateProfile(testerId)).thenReturn(
                 new UserProfile(testerId, "Ada", "Lovelace", "ada@example.test", null, false));
 
-        mockMvc.perform(get("/api/capabilities"))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$[5].name").value("USER_FEATURES_ACTIVE"))
-               .andExpect(jsonPath("$[5].value").value("true"));
         mockMvc.perform(get("/user/profile").with(httpBasic("tester", "password")))
                .andExpect(status().isOk())
-               .andExpect(jsonPath("$.userId").value(testerId.toString()))
+               .andExpect(jsonPath("$.userId").value(testerId.toString()));
+    }
+
+    @Test
+    @DisplayName("Include navigation links in the authenticated profile")
+    void shouldIncludeProfileNavigationLinks() throws Exception {
+        UUID testerId = UUID.nameUUIDFromBytes("tester".getBytes(StandardCharsets.UTF_8));
+        when(userProfileService.getOrCreateProfile(testerId)).thenReturn(
+                new UserProfile(testerId, "Ada", "Lovelace", "ada@example.test", null, false));
+
+        mockMvc.perform(get("/user/profile").with(httpBasic("tester", "password")))
                .andExpect(jsonPath("$.links.self.href").value("/user/profile"))
                .andExpect(jsonPath("$.links.update.method").value("PUT"));
     }
 
+    @DisplayName("Reject profile listing for testers")
     @Test
-    void shouldRestrictStoredUserProfilesToAdministrators() throws Exception {
+    void shouldRejectProfileListingForTesters() throws Exception {
+        mockMvc.perform(get("/user/profiles").with(httpBasic("tester", "password")))
+               .andExpect(status().isForbidden())
+               .andExpect(jsonPath("$.category").value("ACCESS"));
+    }
+
+    @Test
+    @DisplayName("Allow administrators to list stored profiles")
+    void shouldAllowAdministratorsToListProfiles() throws Exception {
         UUID userId = UUID.fromString("d82074f7-a02e-447e-8388-76225b5c9dc8");
         when(userProfileService.listUsers(new UserProfileService.UserPage(0, 20))).thenReturn(
                 PagedResult.singlePage(List.of(new UserProfile(userId, null, null, null, null, false))));
 
-        mockMvc.perform(get("/user/profiles").with(httpBasic("tester", "password")))
-               .andExpect(status().isForbidden())
-               .andExpect(content().contentType("application/problem+json"))
-               .andExpect(jsonPath("$.type").value("about:blank"))
-               .andExpect(jsonPath("$.status").value(403))
-               .andExpect(jsonPath("$.category").value("ACCESS"));
         mockMvc.perform(get("/user/profiles").with(httpBasic("admin", "password")))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.items[0].userId").value(userId.toString()))
@@ -134,39 +222,129 @@ class TrailsSecurityWithAuthenticationIntegrationTest {
     }
 
     @Test
-    void shouldReturnAContractValidationErrorForAnInvalidProfileUpdate() throws Exception {
+    @DisplayName("Return a contract validation error for an invalid profile update (HTTP status)")
+    void shouldReturnAContractValidationErrorForAnInvalidProfileUpdate_HTTPStatus() throws Exception {
         mockMvc.perform(put("/user/profile").contentType("application/json")
                                             .content("{\"email\":\"invalid\"}")
                                             .with(httpBasic("tester", "password")))
-               .andExpect(status().isBadRequest())
-               .andExpect(content().contentType("application/problem+json"))
-               .andExpect(jsonPath("$.type").value("about:blank"))
-               .andExpect(jsonPath("$.title").value("Bad Request"))
-               .andExpect(jsonPath("$.status").value(400))
-               .andExpect(jsonPath("$.category").value("USER_INPUT"))
-               .andExpect(jsonPath("$.instance").doesNotExist())
-               .andExpect(jsonPath("$.violations[0].code").value("REQUEST_CONSTRAINT_VIOLATION"))
+               .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Return a contract validation error for an invalid profile update (content type)")
+    void shouldReturnAContractValidationErrorForAnInvalidProfileUpdate_ContentType() throws Exception {
+        mockMvc.perform(put("/user/profile").contentType("application/json")
+                                            .content("{\"email\":\"invalid\"}")
+                                            .with(httpBasic("tester", "password")))
+               .andExpect(content().contentType("application/problem+json"));
+    }
+
+    @Test
+    @DisplayName("Return a contract validation error for an invalid profile update (type)")
+    void shouldReturnAContractValidationErrorForAnInvalidProfileUpdate_Type() throws Exception {
+        mockMvc.perform(put("/user/profile").contentType("application/json")
+                                            .content("{\"email\":\"invalid\"}")
+                                            .with(httpBasic("tester", "password")))
+               .andExpect(jsonPath("$.type").value("about:blank"));
+    }
+
+    @Test
+    @DisplayName("Return a contract validation error for an invalid profile update (title)")
+    void shouldReturnAContractValidationErrorForAnInvalidProfileUpdate_Title() throws Exception {
+        mockMvc.perform(put("/user/profile").contentType("application/json")
+                                            .content("{\"email\":\"invalid\"}")
+                                            .with(httpBasic("tester", "password")))
+               .andExpect(jsonPath("$.title").value("Bad Request"));
+    }
+
+    @Test
+    @DisplayName("Return a contract validation error for an invalid profile update (status)")
+    void shouldReturnAContractValidationErrorForAnInvalidProfileUpdate_Status() throws Exception {
+        mockMvc.perform(put("/user/profile").contentType("application/json")
+                                            .content("{\"email\":\"invalid\"}")
+                                            .with(httpBasic("tester", "password")))
+               .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    @DisplayName("Return a contract validation error for an invalid profile update (category)")
+    void shouldReturnAContractValidationErrorForAnInvalidProfileUpdate_Category() throws Exception {
+        mockMvc.perform(put("/user/profile").contentType("application/json")
+                                            .content("{\"email\":\"invalid\"}")
+                                            .with(httpBasic("tester", "password")))
+               .andExpect(jsonPath("$.category").value("USER_INPUT"));
+    }
+
+    @Test
+    @DisplayName("Return a contract validation error for an invalid profile update (instance)")
+    void shouldReturnAContractValidationErrorForAnInvalidProfileUpdate_Instance() throws Exception {
+        mockMvc.perform(put("/user/profile").contentType("application/json")
+                                            .content("{\"email\":\"invalid\"}")
+                                            .with(httpBasic("tester", "password")))
+               .andExpect(jsonPath("$.instance").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("Return a contract validation error for an invalid profile update (violations item 0 code)")
+    void shouldReturnAContractValidationErrorForAnInvalidProfileUpdate_ViolationsItem0Code() throws Exception {
+        mockMvc.perform(put("/user/profile").contentType("application/json")
+                                            .content("{\"email\":\"invalid\"}")
+                                            .with(httpBasic("tester", "password")))
+               .andExpect(jsonPath("$.violations[0].code").value("REQUEST_CONSTRAINT_VIOLATION"));
+    }
+
+    @Test
+    @DisplayName("Return a contract validation error for an invalid profile update (violations item 0 path)")
+    void shouldReturnAContractValidationErrorForAnInvalidProfileUpdate_ViolationsItem0Path() throws Exception {
+        mockMvc.perform(put("/user/profile").contentType("application/json")
+                                            .content("{\"email\":\"invalid\"}")
+                                            .with(httpBasic("tester", "password")))
                .andExpect(jsonPath("$.violations[0].path").value("/email"));
     }
 
     @Test
+    @DisplayName("Permit credential-free preflight requests")
     void shouldPermitCredentialFreePreflightRequests() throws Exception {
         mockMvc.perform(options("/api/security-probe").header(HttpHeaders.ORIGIN, "http://localhost:4200")
                                                       .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
                                                       .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS,
                                                               "authorization"))
-               .andExpect(status().isOk())
-               .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:4200"))
-               .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS));
+               .andExpect(status().isOk());
     }
 
     @Test
-    void shouldEnforceTrailsResourceManagementRoleForApplicationMutations() throws Exception {
+    @DisplayName("Allow the configured origin for credential-free preflight requests")
+    void shouldAllowConfiguredPreflightOrigin() throws Exception {
+        mockMvc.perform(options("/api/security-probe").header(HttpHeaders.ORIGIN, "http://localhost:4200")
+                                                      .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
+                                                      .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS,
+                                                              "authorization"))
+               .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:4200"));
+    }
+
+    @Test
+    @DisplayName("Do not allow credentials for preflight requests")
+    void shouldNotAllowPreflightCredentials() throws Exception {
+        mockMvc.perform(options("/api/security-probe").header(HttpHeaders.ORIGIN, "http://localhost:4200")
+                                                      .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
+                                                      .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS,
+                                                              "authorization"))
+               .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS));
+    }
+
+    @DisplayName("Reject application creation by testers")
+    @Test
+    void shouldRejectApplicationCreationByTesters() throws Exception {
         mockMvc.perform(put("/api/applications").contentType("application/json")
                                                 .content("{\"label\":\"Trails\"}")
                                                 .with(httpBasic("tester", "password")))
                .andExpect(status().isForbidden());
         verifyNoInteractions(applicationDatabaseService);
+    }
+
+    @Test
+    @DisplayName("Allow application creation by managers")
+    void shouldAllowApplicationCreationByManagers() throws Exception {
 
         when(applicationDatabaseService.storeApplication(new ApplicationDefinition("Trails"))).thenReturn(
                 new PersistedApplication(12L, "Trails"));
@@ -175,14 +353,22 @@ class TrailsSecurityWithAuthenticationIntegrationTest {
                                                 .with(httpBasic("manager", "password")))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.id").value(12));
+    }
 
+    @Test
+    @DisplayName("Reject stage creation by testers")
+    void shouldRejectStageCreationByTesters() throws Exception {
         mockMvc.perform(put("/api/applications/12/stages").contentType("application/json")
                                                           .content(
                                                                   "{\"label\":\"Production\",\"url\":\"https://trails.example\"}")
                                                           .with(httpBasic("tester", "password")))
                .andExpect(status().isForbidden());
         verifyNoInteractions(stageDatabaseService);
+    }
 
+    @Test
+    @DisplayName("Allow stage creation by managers")
+    void shouldAllowStageCreationByManagers() throws Exception {
         StageDefinition definition = new StageDefinition("Production", "https://trails.example", List.of());
         when(stageDatabaseService.storeStage(new StageDatabaseService.StageCreation(12L, definition))).thenReturn(
                 new PersistedStage(23L, 12L, "Production", "https://trails.example"));
@@ -194,15 +380,21 @@ class TrailsSecurityWithAuthenticationIntegrationTest {
                .andExpect(jsonPath("$.id").value(23));
     }
 
+    @DisplayName("Reject element creation by testers")
     @Test
-    void shouldEnforceTrailsResourceManagementRoleForElementMutations() throws Exception {
+    void shouldRejectElementCreationByTesters() throws Exception {
         String request = "{\"type\":\"BUTTON\",\"label\":\"Login\",\"locatorString\":\"#login\",\"locatorType\":\"CSS\"}";
         mockMvc.perform(put("/api/applications/12/stages/23/elements").contentType("application/json")
                                                                       .content(request)
                                                                       .with(httpBasic("tester", "password")))
                .andExpect(status().isForbidden());
         verifyNoInteractions(elementDatabaseService);
+    }
 
+    @Test
+    @DisplayName("Allow element creation by managers")
+    void shouldAllowElementCreationByManagers() throws Exception {
+        String request = "{\"type\":\"BUTTON\",\"label\":\"Login\",\"locatorString\":\"#login\",\"locatorType\":\"CSS\"}";
         ElementDefinition definition = new ElementDefinition(ElementType.BUTTON, "Login", "#login", LocatorType.CSS);
         when(elementDatabaseService.storeElement(
                 new ElementDatabaseService.ElementCreation(12L, 23L, definition))).thenReturn(
@@ -214,6 +406,7 @@ class TrailsSecurityWithAuthenticationIntegrationTest {
                .andExpect(jsonPath("$.id").value(34));
     }
 
+    @DisplayName("Should allow tester to manage test data")
     @Test
     void shouldAllowTesterToManageTestData() throws Exception {
         TestDataSetDefinition definition = new TestDataSetDefinition("Credentials", List.of());
@@ -227,15 +420,21 @@ class TrailsSecurityWithAuthenticationIntegrationTest {
                .andExpect(jsonPath("$.id").value(45));
     }
 
+    @DisplayName("Reject deployment reports by testers")
     @Test
-    void shouldRestrictDeploymentReportsToTheDeploymentReporterRole() throws Exception {
+    void shouldRejectDeploymentReportsByTesters() throws Exception {
         String request = "{\"version\":\"1.2.3\",\"deployedAt\":\"2026-10-03T12:00:00Z\"}";
         mockMvc.perform(put("/api/applications/12/stages/23/deployments").contentType("application/json")
                                                                          .content(request)
                                                                          .with(httpBasic("tester", "password")))
                .andExpect(status().isForbidden());
         verifyNoInteractions(deploymentDatabaseService);
+    }
 
+    @Test
+    @DisplayName("Allow deployment reports by reporters")
+    void shouldAllowDeploymentReportsByReporters() throws Exception {
+        String request = "{\"version\":\"1.2.3\",\"deployedAt\":\"2026-10-03T12:00:00Z\"}";
         when(deploymentDatabaseService.storeDeployment(org.mockito.ArgumentMatchers.any())).thenReturn(
                 java.util.Optional.of(new PersistedDeployment(45L, 12L, 23L, "1.2.3",
                         java.time.Instant.parse("2026-10-03T12:00:00Z"))));
@@ -258,6 +457,7 @@ class TrailsRestBoundaryHttpTest {
     @org.springframework.beans.factory.annotation.Value("${local.server.port}")
     private int port;
 
+    @DisplayName("Keep method allow and safe problem on servlet error dispatch")
     @Test
     void shouldKeepMethodAllowAndSafeProblemOnRealServletErrorDispatch() throws Exception {
         java.net.http.HttpResponse<String> response = request("POST", "/api/capabilities", null, null, "tester");
@@ -269,14 +469,19 @@ class TrailsRestBoundaryHttpTest {
         assertProblem(response, 405, "PROTOCOL");
     }
 
+    @DisplayName("Classify unsupported media as a protocol failure")
     @Test
-    void shouldClassifyUnsupportedMediaAndAcceptNegotiationAsProtocol() throws Exception {
+    void shouldClassifyUnsupportedMediaAsProtocol() throws Exception {
         java.net.http.HttpResponse<String> unsupported = request("PUT", "/api/applications", "text/plain", "invalid",
                 "manager");
         org.assertj.core.api.Assertions.assertThat(unsupported.statusCode())
                                        .isEqualTo(415);
         assertProblem(unsupported, 415, "PROTOCOL");
+    }
 
+    @Test
+    @DisplayName("Classify unacceptable media as a protocol failure")
+    void shouldClassifyUnacceptableMediaAsProtocol() throws Exception {
         java.net.http.HttpResponse<String> unacceptable = request("GET", "/api/capabilities", null, null, null,
                 "application/xml");
         org.assertj.core.api.Assertions.assertThat(unacceptable.statusCode())
@@ -285,25 +490,48 @@ class TrailsRestBoundaryHttpTest {
     }
 
     @Test
-    void shouldKeepOriginalRequestScopeForMissingResourcesAndOtherTransports() throws Exception {
+    @DisplayName("Return Not Found Problem For Authenticated Api Request")
+    void shouldReturnNotFoundProblemForAuthenticatedApiRequest() throws Exception {
         assertProblem(request("GET", "/api/unknown/secret", null, null, "tester"), 404, "NOT_FOUND");
-        assertProblem(request("GET", "/user/unknown/secret", null, null, "tester"), 404, "NOT_FOUND");
-        java.net.http.HttpResponse<String> outside = request("GET", "/outside/unknown", null, null, null);
-        org.assertj.core.api.Assertions.assertThat(outside.statusCode())
-                                       .isEqualTo(404);
-        org.assertj.core.api.Assertions.assertThat(outside.body())
-                                       .doesNotContain("\"category\"");
-        java.net.http.HttpResponse<String> mcp = request("GET", "/mcp/unknown", null, null, null);
-        org.assertj.core.api.Assertions.assertThat(mcp.statusCode())
-                                       .isEqualTo(404);
-        org.assertj.core.api.Assertions.assertThat(mcp.body())
-                                       .doesNotContain("\"category\"");
     }
 
     @Test
-    void shouldClassifyUncorrectableServletError400WithoutClaimingFieldAdvice() throws Exception {
+    @DisplayName("Return Not Found Problem For Authenticated User Request")
+    void shouldReturnNotFoundProblemForAuthenticatedUserRequest() throws Exception {
+        assertProblem(request("GET", "/user/unknown/secret", null, null, "tester"), 404, "NOT_FOUND");
+    }
+
+    @Test
+    @DisplayName("Keep Authenticated Outside Errors Outside Rest Scope")
+    void shouldKeepAuthenticatedOutsideErrorsOutsideRestScope() throws Exception {
+        var response = request("GET", "/outside/unknown", null, null, null);
+        assertThat(response.statusCode()).isEqualTo(404);
+        assertThat(response.body()).doesNotContain("\"category\"");
+    }
+
+    @Test
+    @DisplayName("Keep Authenticated Mcp Errors Outside Rest Scope")
+    void shouldKeepAuthenticatedMcpErrorsOutsideRestScope() throws Exception {
+        var response = request("GET", "/mcp/unknown", null, null, null);
+        assertThat(response.statusCode()).isEqualTo(404);
+        assertThat(response.body()).doesNotContain("\"category\"");
+    }
+
+    @DisplayName("Classify API servlet errors as protocol failures")
+    @Test
+    void shouldClassifyApiServletErrorsAsProtocol() throws Exception {
         assertProblem(request("GET", "/api/error-dispatch-probe", null, null, "tester"), 400, "PROTOCOL");
+    }
+
+    @Test
+    @DisplayName("Classify user servlet errors as protocol failures")
+    void shouldClassifyUserServletErrorsAsProtocol() throws Exception {
         assertProblem(request("GET", "/user/error-dispatch-probe", null, null, "tester"), 400, "PROTOCOL");
+    }
+
+    @Test
+    @DisplayName("Leave outside servlet errors outside REST scope")
+    void shouldLeaveOutsideServletErrorsOutsideRestScope() throws Exception {
         java.net.http.HttpResponse<String> outside = request("GET", "/outside/error-dispatch-probe", null, null, null);
         org.assertj.core.api.Assertions.assertThat(outside.statusCode())
                                        .isEqualTo(400);

@@ -10,6 +10,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,6 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 
 class NotifierDispatcherTest {
 
+    @DisplayName("Should dispatch in stable notifier identifier order")
     @Test
     void shouldDispatchInStableNotifierIdentifierOrder() throws InterruptedException {
         List<String> invocations = new CopyOnWriteArrayList<>();
@@ -34,6 +36,7 @@ class NotifierDispatcherTest {
         assertThat(invocations).containsExactly("alpha", "zulu");
     }
 
+    @DisplayName("Should continue with other notifiers when one notifier fails")
     @Test
     void shouldContinueWithOtherNotifiers_whenOneNotifierFails() throws InterruptedException {
         CountDownLatch completed = new CountDownLatch(1);
@@ -46,6 +49,7 @@ class NotifierDispatcherTest {
         }
     }
 
+    @DisplayName("Should reject only the task that exceeds the bounded queue")
     @Test
     void shouldRejectOnlyTheTaskThatExceedsTheBoundedQueue() throws InterruptedException {
         CountDownLatch started = new CountDownLatch(1);
@@ -60,6 +64,7 @@ class NotifierDispatcherTest {
         }
     }
 
+    @DisplayName("Should reject non positive dispatch limits")
     @Test
     void shouldRejectNonPositiveDispatchLimits() {
         assertThatIllegalArgumentException().isThrownBy(() -> new NotifierDispatchLimits(0, 1, Duration.ofSeconds(1)));

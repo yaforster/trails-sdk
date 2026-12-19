@@ -4,6 +4,7 @@ import io.github.yaforster.trails.adapter.api.rest.ApiRequestValidationException
 import io.github.yaforster.trails.adapter.api.rest.model.TestDataEntryDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestDataSetDefinitionDTO;
 import io.github.yaforster.trails.core.TrailsTest;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -16,6 +17,7 @@ class TestDataRequestValidatorTest extends TrailsTest {
 
     private final TestDataRequestValidator validator = new TestDataRequestValidator();
 
+    @DisplayName("Should report all invalid definition fields in stable order")
     @Test
     void shouldReportAllInvalidDefinitionFieldsInStableOrder() {
         TestDataSetDefinitionDTO request = new TestDataSetDefinitionDTO(" ", List.of(new TestDataEntryDTO().key(" ")
@@ -33,6 +35,7 @@ class TestDataRequestValidatorTest extends TrailsTest {
                                                                        "TEST_DATA_KEY_DUPLICATE"));
     }
 
+    @DisplayName("Should reject null entries before mapping them to domain values")
     @Test
     void shouldRejectNullEntriesBeforeMappingThemToDomainValues() {
         TestDataSetDefinitionDTO request = new TestDataSetDefinitionDTO("Credentials", List.of());
@@ -49,6 +52,7 @@ class TestDataRequestValidatorTest extends TrailsTest {
                                                                        }));
     }
 
+    @DisplayName("Should reject an invalid page before invoking persistence")
     @Test
     void shouldRejectAnInvalidPageBeforeInvokingPersistence() {
         assertThatThrownBy(() -> validator.validatePage(-1, 101)).isInstanceOfSatisfying(

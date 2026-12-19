@@ -5,6 +5,7 @@ import io.github.yaforster.trails.app.services.CapabilityContributor;
 import io.github.yaforster.trails.core.Capability;
 import io.github.yaforster.trails.core.CapabilityLabel;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -12,6 +13,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 class SdkCapabilitiesServiceTest {
 
+    @DisplayName("Should use canonical label order when contributors use another order")
     @Test
     void shouldUseCanonicalLabelOrder_whenContributorsUseAnotherOrder() {
         SdkCapabilitiesService service = new SdkCapabilitiesService(
@@ -38,6 +40,7 @@ class SdkCapabilitiesServiceTest {
                 new Capability(CapabilityLabel.TEST_PLAN_MAXIMUM_ACTION_OCCURRENCES, "30"));
     }
 
+    @DisplayName("Should reject missing capability labels")
     @Test
     void shouldRejectMissingCapabilityLabels() {
         CapabilityContributor incomplete = () -> List.of(
@@ -47,6 +50,7 @@ class SdkCapabilitiesServiceTest {
                                          .withMessageContaining("Missing capability labels");
     }
 
+    @DisplayName("Should reject duplicate capability labels")
     @Test
     void shouldRejectDuplicateCapabilityLabels() {
         CapabilityContributor first = () -> List.of(

@@ -11,6 +11,7 @@ import io.github.yaforster.trails.core.test.action.element.ClickAction;
 import io.github.yaforster.trails.core.test.action.element.Locator;
 import io.github.yaforster.trails.core.test.action.element.LocatorType;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,6 +22,7 @@ import static org.mockito.Mockito.when;
 
 class ActionElementReferenceResolverTest {
 
+    @DisplayName("Should resolve repeated page locators once within stage")
     @Test
     void shouldResolveRepeatedPageLocatorsOnceWithinStage() {
         ElementDatabaseService elements = mock(ElementDatabaseService.class);
@@ -43,6 +45,7 @@ class ActionElementReferenceResolverTest {
         verifyNoMoreInteractions(elements);
     }
 
+    @DisplayName("Should resolve referenced definition elements once and ignore other variants")
     @Test
     void shouldResolveReferencedDefinitionElementsOnceAndIgnoreOtherVariants() {
         ElementDatabaseService elements = mock(ElementDatabaseService.class);

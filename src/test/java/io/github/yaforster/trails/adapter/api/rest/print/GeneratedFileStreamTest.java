@@ -5,10 +5,12 @@ import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.*;
 
 class GeneratedFileStreamTest {
+    @DisplayName("Should read successfully when reader starts before rendering")
     @Test
     void shouldReadSuccessfully_whenReaderStartsBeforeRendering() throws Exception {
         CountDownLatch release = new CountDownLatch(1);
@@ -30,6 +32,7 @@ class GeneratedFileStreamTest {
         }
     }
 
+    @DisplayName("Should report rendering failure instead of successful end of stream")
     @Test
     void shouldReportRenderingFailure_insteadOfSuccessfulEndOfStream() throws Exception {
         GeneratedFile file = new GeneratedFile("test.pdf", output -> {
@@ -42,6 +45,7 @@ class GeneratedFileStreamTest {
         }
     }
 
+    @DisplayName("Should interrupt producer when client closes stream")
     @Test
     void shouldInterruptProducer_whenClientClosesStream() throws Exception {
         CountDownLatch started = new CountDownLatch(1);

@@ -4,6 +4,7 @@ import io.github.yaforster.trails.core.test.Result;
 import io.github.yaforster.trails.core.test.TestExecutionContexts;
 import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import io.github.yaforster.trails.core.test.result.Success;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,6 +19,7 @@ class CoordinateClickActionTest {
                                     .build();
     }
 
+    @DisplayName("Execute clicks coordinates and captures full page proof")
     @Test
     void execute_clicksCoordinatesAndCapturesFullPageProof() {
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession().screenshot(
@@ -32,6 +34,7 @@ class CoordinateClickActionTest {
         assertEquals("Viewport coordinates (12, 34) were successfully clicked.", success.getResultMessage());
     }
 
+    @DisplayName("Execute returns success when proof capture fails")
     @Test
     void execute_returnsSuccessWhenProofCaptureFails() {
         Result result = action().execute(
@@ -42,6 +45,7 @@ class CoordinateClickActionTest {
         assertNull(success.getBase64Screenshot());
     }
 
+    @DisplayName("Execute returns technical failure when browser click fails")
     @Test
     void execute_returnsTechnicalFailureWhenBrowserClickFails() {
         Result result = action().execute(
@@ -52,6 +56,7 @@ class CoordinateClickActionTest {
         assertEquals("Could not click viewport coordinates (12, 34).", failure.getResultMessage());
     }
 
+    @DisplayName("Execute returns technical failure when click and proof capture fail")
     @Test
     void execute_returnsTechnicalFailureWhenClickAndProofCaptureFail() {
         Result result = action().execute(TestExecutionContexts.withBrowser(

@@ -15,6 +15,7 @@ import io.github.yaforster.trails.core.test.Browser;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,6 +24,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class PrintFacadeTest {
+    @DisplayName("Should return no document when path inventory is unavailable")
     @Test
     void shouldReturnNoDocument_whenPathInventoryIsUnavailable() {
         TestSetResultQueryService sets = mock(TestSetResultQueryService.class);
@@ -33,6 +35,7 @@ class PrintFacadeTest {
         assertThat(facade.printTestSet(new PrintFacadeService.TestSetPrintData(1L, 2L, 3L, 11L))).isEmpty();
     }
 
+    @DisplayName("Should return no document when chain inventory contains unexpected path")
     @Test
     void shouldReturnNoDocument_whenChainInventoryContainsUnexpectedPath() {
         TestSetResultQueryService sets = mock(TestSetResultQueryService.class);
@@ -48,6 +51,7 @@ class PrintFacadeTest {
         assertThat(facade.printTestSet(new PrintFacadeService.TestSetPrintData(1L, 2L, 3L, 11L))).isEmpty();
     }
 
+    @DisplayName("Should allow empty path inventory when browser set has no paths")
     @Test
     void shouldAllowEmptyPathInventory_whenBrowserSetHasNoPaths() {
         TestSetResultQueryService sets = mock(TestSetResultQueryService.class);
@@ -60,6 +64,7 @@ class PrintFacadeTest {
         assertThat(facade.printTestSet(new PrintFacadeService.TestSetPrintData(1L, 2L, 3L, 11L))).isPresent();
     }
 
+    @DisplayName("Should return no document when path inventory includes another browser set")
     @Test
     void shouldReturnNoDocument_whenPathInventoryIncludesAnotherBrowserSet() {
         TestSetResultQueryService sets = mock(TestSetResultQueryService.class);

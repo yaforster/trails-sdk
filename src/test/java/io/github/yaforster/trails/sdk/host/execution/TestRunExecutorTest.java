@@ -9,6 +9,7 @@ import io.github.yaforster.trails.core.persisted.PersistedTestRunResult;
 import io.github.yaforster.trails.core.test.*;
 import io.github.yaforster.trails.core.test.result.ValidationFailure;
 import io.github.yaforster.trails.core.test.result.Success;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -99,6 +100,7 @@ class TestRunExecutorTest {
         });
     }
 
+    @DisplayName("Should persist completed result and publish it when browser execution completes")
     @Test
     void shouldPersistCompletedResultAndPublishIt_whenBrowserExecutionCompletes() {
         TestPlanDatabaseService testPlans = testPlans(plan());
@@ -120,6 +122,7 @@ class TestRunExecutorTest {
         assertThat(terminal.get()).isEqualTo(new TestRunTerminalOutcome(persisted, TestRunTerminalStatus.COMPLETED));
     }
 
+    @DisplayName("Should persist safe failed result and publish it when browser setup fails")
     @Test
     void shouldPersistSafeFailedResultAndPublishIt_whenBrowserSetupFails() {
         TestPlanDatabaseService testPlans = testPlans(plan());
@@ -141,6 +144,7 @@ class TestRunExecutorTest {
         assertThat(terminal.get()).isEqualTo(new TestRunTerminalOutcome(persisted, TestRunTerminalStatus.FAILED));
     }
 
+    @DisplayName("Should reject unexpected executor failure and release admission capacity")
     @Test
     void shouldRejectUnexpectedExecutorFailureAndReleaseAdmissionCapacity() {
         TestPlanDatabaseService testPlans = testPlans(plan());
@@ -159,6 +163,7 @@ class TestRunExecutorTest {
         verifyNoInteractions(results);
     }
 
+    @DisplayName("Should report unpersisted failure when test plan does not exist before admission")
     @Test
     void shouldReportUnpersistedFailure_whenTestPlanDoesNotExistBeforeAdmission() {
         TestPlanDatabaseService testPlans = mock();
@@ -177,6 +182,7 @@ class TestRunExecutorTest {
         verifyNoInteractions(results);
     }
 
+    @DisplayName("Should validate every plan before admitting any run")
     @Test
     void shouldValidateEveryPlanBeforeAdmittingAnyRun() {
         TestPlanDatabaseService plans = mock();
@@ -195,6 +201,7 @@ class TestRunExecutorTest {
         assertThat(scheduledRuns).hasValue(0);
     }
 
+    @DisplayName("Should reject oversized batch before loading any plan")
     @Test
     void shouldRejectOversizedBatchBeforeLoadingAnyPlan() {
         TestPlanDatabaseService plans = mock();
@@ -218,6 +225,7 @@ class TestRunExecutorTest {
         assertThat(scheduledRuns).hasValue(0);
     }
 
+    @DisplayName("Should report unpersisted failure when safe failure result cannot be stored")
     @Test
     void shouldReportUnpersistedFailure_whenSafeFailureResultCannotBeStored() {
         TestPlanDatabaseService testPlans = testPlans(plan());
@@ -241,6 +249,7 @@ class TestRunExecutorTest {
         assertThat(terminal.get()).isNull();
     }
 
+    @DisplayName("Should classify mixed action results as partial success")
     @Test
     void shouldClassifyMixedActionResultsAsPartialSuccess() {
         TestSetResult result = testSetResult(success(), failure());
@@ -249,6 +258,7 @@ class TestRunExecutorTest {
                 ResultIndicator.PARTIAL_SUCCESS);
     }
 
+    @DisplayName("Should classify absent action results as failure")
     @Test
     void shouldClassifyAbsentActionResultsAsFailure() {
         TestSetResult result = testSetResult();

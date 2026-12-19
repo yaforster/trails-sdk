@@ -1,109 +1,58 @@
 package io.github.yaforster.trails.core.test;
 
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.Collections;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
 
 class TestStepTest {
 
-    /**
-     * Tests the behavior of the getTestPathsFromThisStep method for a single isolated TestStep without any child steps.
-     */
     @Test
-    void getTestPathsFromThisStep_singleStep() {
-        TestStep singleStep = new TestStep(null, Collections.emptyList());
+    @DisplayName("A single step forms one path")
+    void shouldReturnOnePathForASingleStep() {
+        TestStep step = new TestStep(mock(Action.class), List.of());
 
-        List<List<TestStep>> result = singleStep.getTestPathsFromThisStep();
+        List<List<TestStep>> paths = step.getTestPathsFromThisStep();
 
-        assertEquals(1, result.size());
-        assertEquals(1, result.get(0)
-                              .size());
-        assertEquals(singleStep, result.get(0)
-                                       .get(0));
+        assertEquals(List.of(List.of(step)), paths);
     }
 
-    /**
-     * Tests the getTestPathsFromThisStep method for a chain of TestSteps.
-     */
     @Test
-    void getTestPathsFromThisStep_stepChain() {
-        TestStep step3 = new TestStep(null, Collections.emptyList());
-        TestStep step2 = new TestStep(null, List.of(step3));
-        TestStep step1 = new TestStep(null, List.of(step2));
+    @DisplayName("A chain keeps its steps in execution order")
+    void shouldReturnChainInExecutionOrder() {
+        TestStep last = new TestStep(mock(Action.class), List.of());
+        TestStep middle = new TestStep(mock(Action.class), List.of(last));
+        TestStep first = new TestStep(mock(Action.class), List.of(middle));
 
-        List<List<TestStep>> result = step1.getTestPathsFromThisStep();
+        List<List<TestStep>> paths = first.getTestPathsFromThisStep();
 
-        assertEquals(1, result.size());
-        assertEquals(3, result.get(0)
-                              .size());
-        assertEquals(step1, result.get(0)
-                                  .get(0));
-        assertEquals(step2, result.get(0)
-                                  .get(1));
-        assertEquals(step3, result.get(0)
-                                  .get(2));
+        assertEquals(List.of(List.of(first, middle, last)), paths);
     }
 
-    /**
-     * Tests the getTestPathsFromThisStep method for a TestStep with multiple child TestSteps.
-     */
     @Test
-    void getTestPathsFromThisStep_multipleChildSteps() {
-        TestStep leafStep1 = new TestStep(null, Collections.emptyList());
-        TestStep leafStep2 = new TestStep(null, Collections.emptyList());
-        TestStep parentStep = new TestStep(null, List.of(leafStep1, leafStep2));
+    @DisplayName("A branch produces a path for each child")
+    void shouldReturnOnePathForEachChild() {
+        TestStep firstChild = new TestStep(mock(Action.class), List.of());
+        TestStep secondChild = new TestStep(mock(Action.class), List.of());
+        TestStep parent = new TestStep(mock(Action.class), List.of(firstChild, secondChild));
 
-        List<List<TestStep>> result = parentStep.getTestPathsFromThisStep();
+        List<List<TestStep>> paths = parent.getTestPathsFromThisStep();
 
-        assertEquals(2, result.size());
-
-        assertEquals(2, result.get(0)
-                              .size());
-        assertEquals(parentStep, result.get(0)
-                                       .get(0));
-        assertEquals(leafStep1, result.get(0)
-                                      .get(1));
-
-        assertEquals(2, result.get(1)
-                              .size());
-        assertEquals(parentStep, result.get(1)
-                                       .get(0));
-        assertEquals(leafStep2, result.get(1)
-                                      .get(1));
+        assertEquals(List.of(List.of(parent, firstChild), List.of(parent, secondChild)), paths);
     }
 
-    /**
-     * Tests the getTestPathsFromThisStep method for a TestStep with a complex branching structure.
-     */
     @Test
-    void getTestPathsFromThisStep_complexStructure() {
-        TestStep leafStep1 = new TestStep(null, Collections.emptyList());
-        TestStep leafStep2 = new TestStep(null, Collections.emptyList());
-        TestStep intermediateStep = new TestStep(null, List.of(leafStep1));
-        TestStep rootStep = new TestStep(null, List.of(intermediateStep, leafStep2));
+    @DisplayName("Nested branches preserve each path and its order")
+    void shouldReturnPathsForNestedBranches() {
+        TestStep firstLeaf = new TestStep(mock(Action.class), List.of());
+        TestStep secondLeaf = new TestStep(mock(Action.class), List.of());
+        TestStep intermediate = new TestStep(mock(Action.class), List.of(firstLeaf));
+        TestStep root = new TestStep(mock(Action.class), List.of(intermediate, secondLeaf));
 
-        List<List<TestStep>> result = rootStep.getTestPathsFromThisStep();
+        List<List<TestStep>> paths = root.getTestPathsFromThisStep();
 
-        assertEquals(2, result.size());
-
-        assertEquals(3, result.get(0)
-                              .size());
-        assertEquals(rootStep, result.get(0)
-                                     .get(0));
-        assertEquals(intermediateStep, result.get(0)
-                                             .get(1));
-        assertEquals(leafStep1, result.get(0)
-                                      .get(2));
-
-        assertEquals(2, result.get(1)
-                              .size());
-        assertEquals(rootStep, result.get(1)
-                                     .get(0));
-        assertEquals(leafStep2, result.get(1)
-                                      .get(1));
+        assertEquals(List.of(List.of(root, intermediate, firstLeaf), List.of(root, secondLeaf)), paths);
     }
-
 }

@@ -8,6 +8,7 @@ import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMove
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMoveUnit;
 import io.github.yaforster.trails.core.test.action.value.FixedValueInstruction;
 import io.github.yaforster.trails.core.test.result.TechnicalFailure;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 class BrowserActionsTest {
 
+    @DisplayName("Explicit wait returns configured result and screenshot")
     @Test
     void explicitWait_returnsConfiguredResultAndScreenshot() {
         Result result = ExplicitWaitAction.builder()
@@ -30,6 +32,7 @@ class BrowserActionsTest {
         assertEquals("shot", result.getBase64Screenshot());
     }
 
+    @DisplayName("Switch website opens computed URL through browser port")
     @Test
     void switchWebsite_opensComputedUrlThroughBrowserPort() {
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession();
@@ -45,6 +48,7 @@ class BrowserActionsTest {
         assertEquals(List.of("https://example.test"), browser.openedUrls());
     }
 
+    @DisplayName("Switch website returns technical failure when navigation fails")
     @Test
     void switchWebsite_returnsTechnicalFailure_whenNavigationFails() {
         Result result = SwitchWebsiteAction.builder()
@@ -60,6 +64,7 @@ class BrowserActionsTest {
         assertInstanceOf(TechnicalFailure.class, result);
     }
 
+    @DisplayName("Move viewport normalizes negative amount before delegating")
     @Test
     void moveViewport_normalizesNegativeAmountBeforeDelegating() {
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession();
@@ -80,6 +85,7 @@ class BrowserActionsTest {
                                 .amount());
     }
 
+    @DisplayName("Move viewport returns technical failure when browser port fails")
     @Test
     void moveViewport_returnsTechnicalFailure_whenBrowserPortFails() {
         Result result = MoveViewportAction.builder()

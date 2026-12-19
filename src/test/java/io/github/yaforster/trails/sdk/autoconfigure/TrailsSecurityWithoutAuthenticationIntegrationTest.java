@@ -49,6 +49,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,6 +69,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -106,16 +109,36 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
     @Autowired
     private PrintService printer;
 
+    @BeforeEach
+    void resetPersistenceMocks() {
+        reset(applicationDatabaseService, actionQueryService, stageDatabaseService, elementDatabaseService,
+                screenshotDatabaseService, testDataDatabaseService, testPlanDatabaseService,
+                testRunResultDatabaseService, testSetResultQueryService, testPathResultQueryService,
+                actionResultQueryService, actionResultScreenshotQueryService, artifactQueryService, printer);
+    }
+
+    @DisplayName("Permit API reads when authentication is not registered")
     @Test
-    void shouldPermitTrailsAndNonTrailsRequestsWhenAuthenticationIsNotRegistered() throws Exception {
+    void shouldPermitApiReadsWithoutAuthentication() throws Exception {
         mockMvc.perform(get("/api/security-probe"))
                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Permit user route reads when authentication is not registered")
+    void shouldPermitUserReadsWithoutAuthentication() throws Exception {
         mockMvc.perform(get("/user/security-probe"))
                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Permit API writes when authentication is not registered")
+    void shouldPermitApiWritesWithoutAuthentication() throws Exception {
         mockMvc.perform(post("/api/security-probe"))
                .andExpect(status().isOk());
     }
 
+    @DisplayName("Should not expose identity bound user profiles without an authentication adapter")
     @Test
     void shouldNotExposeIdentityBoundUserProfilesWithoutAnAuthenticationAdapter() throws Exception {
         mockMvc.perform(get("/user/profile"))
@@ -123,17 +146,55 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
     }
 
     @Test
-    void shouldExposeCompleteCapabilityMetadataWithoutAuthenticationAdapter() throws Exception {
+    @DisplayName("Expose complete capability metadata without authentication adapter (HTTP status)")
+    void shouldExposeCompleteCapabilityMetadataWithoutAuthenticationAdapter_HTTPStatus() throws Exception {
         mockMvc.perform(get("/api/capabilities"))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$[0].name").value("USER_IMAGE_MAX_HEIGHT"))
-               .andExpect(jsonPath("$[0].value").value("1920"))
-               .andExpect(jsonPath("$[4].name").value("FILE_DOWNLOAD_TIMEOUT_MILLIS"))
-               .andExpect(jsonPath("$[4].value").value("30000"))
-               .andExpect(jsonPath("$[5].name").value("USER_FEATURES_ACTIVE"))
+               .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Expose complete capability metadata without authentication adapter (item 0 name)")
+    void shouldExposeCompleteCapabilityMetadataWithoutAuthenticationAdapter_Item0Name() throws Exception {
+        mockMvc.perform(get("/api/capabilities"))
+               .andExpect(jsonPath("$[0].name").value("USER_IMAGE_MAX_HEIGHT"));
+    }
+
+    @Test
+    @DisplayName("Expose complete capability metadata without authentication adapter (item 0 value)")
+    void shouldExposeCompleteCapabilityMetadataWithoutAuthenticationAdapter_Item0Value() throws Exception {
+        mockMvc.perform(get("/api/capabilities"))
+               .andExpect(jsonPath("$[0].value").value("1920"));
+    }
+
+    @Test
+    @DisplayName("Expose complete capability metadata without authentication adapter (item 4 name)")
+    void shouldExposeCompleteCapabilityMetadataWithoutAuthenticationAdapter_Item4Name() throws Exception {
+        mockMvc.perform(get("/api/capabilities"))
+               .andExpect(jsonPath("$[4].name").value("FILE_DOWNLOAD_TIMEOUT_MILLIS"));
+    }
+
+    @Test
+    @DisplayName("Expose complete capability metadata without authentication adapter (item 4 value)")
+    void shouldExposeCompleteCapabilityMetadataWithoutAuthenticationAdapter_Item4Value() throws Exception {
+        mockMvc.perform(get("/api/capabilities"))
+               .andExpect(jsonPath("$[4].value").value("30000"));
+    }
+
+    @Test
+    @DisplayName("Expose complete capability metadata without authentication adapter (item 5 name)")
+    void shouldExposeCompleteCapabilityMetadataWithoutAuthenticationAdapter_Item5Name() throws Exception {
+        mockMvc.perform(get("/api/capabilities"))
+               .andExpect(jsonPath("$[5].name").value("USER_FEATURES_ACTIVE"));
+    }
+
+    @Test
+    @DisplayName("Expose complete capability metadata without authentication adapter (item 5 value)")
+    void shouldExposeCompleteCapabilityMetadataWithoutAuthenticationAdapter_Item5Value() throws Exception {
+        mockMvc.perform(get("/api/capabilities"))
                .andExpect(jsonPath("$[5].value").value("false"));
     }
 
+    @DisplayName("Should expose application resource without authentication adapter")
     @Test
     void shouldExposeApplicationResourceWithoutAuthenticationAdapter() throws Exception {
         when(applicationDatabaseService.getApplications(
@@ -149,7 +210,9 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
     }
 
     @Test
-    void shouldKeepRetiredApplicationPageLinksAndChildNavigationScopedToTheRequestedCollection() throws Exception {
+    @DisplayName("Keep retired application page links and child navigation scoped to the requested collection (HTTP status)")
+    void shouldKeepRetiredApplicationPageLinksAndChildNavigationScopedToTheRequestedCollection_HTTPStatus()
+            throws Exception {
         PersistedApplication retired = new PersistedApplication(12L, "Archived", true);
         when(applicationDatabaseService.getApplications(
                 new ApplicationDatabaseService.ApplicationPage(1, 1, true))).thenReturn(
@@ -158,19 +221,117 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
                 new StageDatabaseService.ApplicationsWithStages(List.of(12L)))).thenReturn(Set.of(12L));
 
         mockMvc.perform(get("/api/applications?page=1&size=1&includeRetired=true"))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.page").value(1))
-               .andExpect(jsonPath("$.totalPages").value(3))
-               .andExpect(jsonPath("$.items[0].retired").value(true))
+               .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Keep retired application page links and child navigation scoped to the requested collection (page)")
+    void shouldKeepRetiredApplicationPageLinksAndChildNavigationScopedToTheRequestedCollection_Page() throws Exception {
+        PersistedApplication retired = new PersistedApplication(12L, "Archived", true);
+        when(applicationDatabaseService.getApplications(
+                new ApplicationDatabaseService.ApplicationPage(1, 1, true))).thenReturn(
+                        new PagedResult<>(List.of(retired), 1, 1, 3));
+        when(stageDatabaseService.findApplicationIdsWithStages(
+                new StageDatabaseService.ApplicationsWithStages(List.of(12L)))).thenReturn(Set.of(12L));
+
+        mockMvc.perform(get("/api/applications?page=1&size=1&includeRetired=true"))
+               .andExpect(jsonPath("$.page").value(1));
+    }
+
+    @Test
+    @DisplayName("Keep retired application page links and child navigation scoped to the requested collection (totalPages)")
+    void shouldKeepRetiredApplicationPageLinksAndChildNavigationScopedToTheRequestedCollection_TotalPages()
+            throws Exception {
+        PersistedApplication retired = new PersistedApplication(12L, "Archived", true);
+        when(applicationDatabaseService.getApplications(
+                new ApplicationDatabaseService.ApplicationPage(1, 1, true))).thenReturn(
+                        new PagedResult<>(List.of(retired), 1, 1, 3));
+        when(stageDatabaseService.findApplicationIdsWithStages(
+                new StageDatabaseService.ApplicationsWithStages(List.of(12L)))).thenReturn(Set.of(12L));
+
+        mockMvc.perform(get("/api/applications?page=1&size=1&includeRetired=true"))
+               .andExpect(jsonPath("$.totalPages").value(3));
+    }
+
+    @Test
+    @DisplayName("Keep retired application page links and child navigation scoped to the requested collection (items item 0 retired)")
+    void shouldKeepRetiredApplicationPageLinksAndChildNavigationScopedToTheRequestedCollection_ItemsItem0Retired()
+            throws Exception {
+        PersistedApplication retired = new PersistedApplication(12L, "Archived", true);
+        when(applicationDatabaseService.getApplications(
+                new ApplicationDatabaseService.ApplicationPage(1, 1, true))).thenReturn(
+                        new PagedResult<>(List.of(retired), 1, 1, 3));
+        when(stageDatabaseService.findApplicationIdsWithStages(
+                new StageDatabaseService.ApplicationsWithStages(List.of(12L)))).thenReturn(Set.of(12L));
+
+        mockMvc.perform(get("/api/applications?page=1&size=1&includeRetired=true"))
+               .andExpect(jsonPath("$.items[0].retired").value(true));
+    }
+
+    @Test
+    @DisplayName("Keep retired application page links and child navigation scoped to the requested collection (items item 0 links stages href)")
+    void shouldKeepRetiredApplicationPageLinksAndChildNavigationScopedToTheRequestedCollection_ItemsItem0LinksStagesHref()
+            throws Exception {
+        PersistedApplication retired = new PersistedApplication(12L, "Archived", true);
+        when(applicationDatabaseService.getApplications(
+                new ApplicationDatabaseService.ApplicationPage(1, 1, true))).thenReturn(
+                        new PagedResult<>(List.of(retired), 1, 1, 3));
+        when(stageDatabaseService.findApplicationIdsWithStages(
+                new StageDatabaseService.ApplicationsWithStages(List.of(12L)))).thenReturn(Set.of(12L));
+
+        mockMvc.perform(get("/api/applications?page=1&size=1&includeRetired=true"))
                .andExpect(jsonPath("$.items[0]._links.stages.href").value(
-                       "/api/applications/12/stages?page=0&size=20&includeRetired=true"))
-               .andExpect(jsonPath("$.items[0]._links.restore.href").value("/api/applications/12/restore"))
-               .andExpect(jsonPath("$._links.next.href").value("/api/applications?page=2&size=1&includeRetired=true"))
+                       "/api/applications/12/stages?page=0&size=20&includeRetired=true"));
+    }
+
+    @Test
+    @DisplayName("Keep retired application page links and child navigation scoped to the requested collection (items item 0 links restore href)")
+    void shouldKeepRetiredApplicationPageLinksAndChildNavigationScopedToTheRequestedCollection_ItemsItem0LinksRestoreHref()
+            throws Exception {
+        PersistedApplication retired = new PersistedApplication(12L, "Archived", true);
+        when(applicationDatabaseService.getApplications(
+                new ApplicationDatabaseService.ApplicationPage(1, 1, true))).thenReturn(
+                        new PagedResult<>(List.of(retired), 1, 1, 3));
+        when(stageDatabaseService.findApplicationIdsWithStages(
+                new StageDatabaseService.ApplicationsWithStages(List.of(12L)))).thenReturn(Set.of(12L));
+
+        mockMvc.perform(get("/api/applications?page=1&size=1&includeRetired=true"))
+               .andExpect(jsonPath("$.items[0]._links.restore.href").value("/api/applications/12/restore"));
+    }
+
+    @Test
+    @DisplayName("Keep retired application page links and child navigation scoped to the requested collection (links next href)")
+    void shouldKeepRetiredApplicationPageLinksAndChildNavigationScopedToTheRequestedCollection_LinksNextHref()
+            throws Exception {
+        PersistedApplication retired = new PersistedApplication(12L, "Archived", true);
+        when(applicationDatabaseService.getApplications(
+                new ApplicationDatabaseService.ApplicationPage(1, 1, true))).thenReturn(
+                        new PagedResult<>(List.of(retired), 1, 1, 3));
+        when(stageDatabaseService.findApplicationIdsWithStages(
+                new StageDatabaseService.ApplicationsWithStages(List.of(12L)))).thenReturn(Set.of(12L));
+
+        mockMvc.perform(get("/api/applications?page=1&size=1&includeRetired=true"))
+               .andExpect(jsonPath("$._links.next.href").value("/api/applications?page=2&size=1&includeRetired=true"));
+    }
+
+    @Test
+    @DisplayName("Keep retired application page links and child navigation scoped to the requested collection (links prev href)")
+    void shouldKeepRetiredApplicationPageLinksAndChildNavigationScopedToTheRequestedCollection_LinksPrevHref()
+            throws Exception {
+        PersistedApplication retired = new PersistedApplication(12L, "Archived", true);
+        when(applicationDatabaseService.getApplications(
+                new ApplicationDatabaseService.ApplicationPage(1, 1, true))).thenReturn(
+                        new PagedResult<>(List.of(retired), 1, 1, 3));
+        when(stageDatabaseService.findApplicationIdsWithStages(
+                new StageDatabaseService.ApplicationsWithStages(List.of(12L)))).thenReturn(Set.of(12L));
+
+        mockMvc.perform(get("/api/applications?page=1&size=1&includeRetired=true"))
                .andExpect(jsonPath("$._links.prev.href").value("/api/applications?page=0&size=1&includeRetired=true"));
     }
 
     @Test
-    void shouldExposeClosedActionCatalogueThroughTheAtomicPersistenceComposition() throws Exception {
+    @DisplayName("Expose closed action catalogue through the atomic persistence composition (HTTP status)")
+    void shouldExposeClosedActionCatalogueThroughTheAtomicPersistenceComposition_HTTPStatus() throws Exception {
         PersistedAction action = new PersistedAction(45L, 34L, 56L, SwitchWebsiteAction.builder()
                                                                                        .actionID(45L)
                                                                                        .label("Open checkout")
@@ -186,35 +347,220 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
                 java.util.Optional.of(PagedResult.singlePage(List.of(action))));
 
         mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions"))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.items[0].actionID").value(45))
-               .andExpect(jsonPath("$.items[0].referenceID").value(56))
-               .andExpect(jsonPath("$.items[0].details.detailsType").value("SWITCH_WEBSITE"))
-               .andExpect(jsonPath("$.items[0].details.valueComputation.computation").value("FIXED"))
+               .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Expose closed action catalogue through the atomic persistence composition (items item 0 actionID)")
+    void shouldExposeClosedActionCatalogueThroughTheAtomicPersistenceComposition_ItemsItem0ActionID() throws Exception {
+        PersistedAction action = new PersistedAction(45L, 34L, 56L, SwitchWebsiteAction.builder()
+                                                                                       .actionID(45L)
+                                                                                       .label("Open checkout")
+                                                                                       .nextActions(List.of())
+                                                                                       .position(new Position(
+                                                                                               BigDecimal.ONE,
+                                                                                               BigDecimal.TEN))
+                                                                                       .computationInstruction(
+                                                                                               new FixedValueInstruction(
+                                                                                                       "https://trails.example/checkout"))
+                                                                                       .build());
+        when(actionQueryService.listActions(new ActionQueryService.ActionPage(12L, 23L, 34L, 0, 20))).thenReturn(
+                java.util.Optional.of(PagedResult.singlePage(List.of(action))));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions"))
+               .andExpect(jsonPath("$.items[0].actionID").value(45));
+    }
+
+    @Test
+    @DisplayName("Expose closed action catalogue through the atomic persistence composition (items item 0 referenceID)")
+    void shouldExposeClosedActionCatalogueThroughTheAtomicPersistenceComposition_ItemsItem0ReferenceID()
+            throws Exception {
+        PersistedAction action = new PersistedAction(45L, 34L, 56L, SwitchWebsiteAction.builder()
+                                                                                       .actionID(45L)
+                                                                                       .label("Open checkout")
+                                                                                       .nextActions(List.of())
+                                                                                       .position(new Position(
+                                                                                               BigDecimal.ONE,
+                                                                                               BigDecimal.TEN))
+                                                                                       .computationInstruction(
+                                                                                               new FixedValueInstruction(
+                                                                                                       "https://trails.example/checkout"))
+                                                                                       .build());
+        when(actionQueryService.listActions(new ActionQueryService.ActionPage(12L, 23L, 34L, 0, 20))).thenReturn(
+                java.util.Optional.of(PagedResult.singlePage(List.of(action))));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions"))
+               .andExpect(jsonPath("$.items[0].referenceID").value(56));
+    }
+
+    @Test
+    @DisplayName("Expose closed action catalogue through the atomic persistence composition (items item 0 details detailsType)")
+    void shouldExposeClosedActionCatalogueThroughTheAtomicPersistenceComposition_ItemsItem0DetailsDetailsType()
+            throws Exception {
+        PersistedAction action = new PersistedAction(45L, 34L, 56L, SwitchWebsiteAction.builder()
+                                                                                       .actionID(45L)
+                                                                                       .label("Open checkout")
+                                                                                       .nextActions(List.of())
+                                                                                       .position(new Position(
+                                                                                               BigDecimal.ONE,
+                                                                                               BigDecimal.TEN))
+                                                                                       .computationInstruction(
+                                                                                               new FixedValueInstruction(
+                                                                                                       "https://trails.example/checkout"))
+                                                                                       .build());
+        when(actionQueryService.listActions(new ActionQueryService.ActionPage(12L, 23L, 34L, 0, 20))).thenReturn(
+                java.util.Optional.of(PagedResult.singlePage(List.of(action))));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions"))
+               .andExpect(jsonPath("$.items[0].details.detailsType").value("SWITCH_WEBSITE"));
+    }
+
+    @Test
+    @DisplayName("Expose closed action catalogue through the atomic persistence composition (items item 0 details valueComputation computation)")
+    void shouldExposeClosedActionCatalogueThroughTheAtomicPersistenceComposition_ItemsItem0DetailsValueComputationComputation()
+            throws Exception {
+        PersistedAction action = new PersistedAction(45L, 34L, 56L, SwitchWebsiteAction.builder()
+                                                                                       .actionID(45L)
+                                                                                       .label("Open checkout")
+                                                                                       .nextActions(List.of())
+                                                                                       .position(new Position(
+                                                                                               BigDecimal.ONE,
+                                                                                               BigDecimal.TEN))
+                                                                                       .computationInstruction(
+                                                                                               new FixedValueInstruction(
+                                                                                                       "https://trails.example/checkout"))
+                                                                                       .build());
+        when(actionQueryService.listActions(new ActionQueryService.ActionPage(12L, 23L, 34L, 0, 20))).thenReturn(
+                java.util.Optional.of(PagedResult.singlePage(List.of(action))));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions"))
+               .andExpect(jsonPath("$.items[0].details.valueComputation.computation").value("FIXED"));
+    }
+
+    @Test
+    @DisplayName("Expose closed action catalogue through the atomic persistence composition (links self href)")
+    void shouldExposeClosedActionCatalogueThroughTheAtomicPersistenceComposition_LinksSelfHref() throws Exception {
+        PersistedAction action = new PersistedAction(45L, 34L, 56L, SwitchWebsiteAction.builder()
+                                                                                       .actionID(45L)
+                                                                                       .label("Open checkout")
+                                                                                       .nextActions(List.of())
+                                                                                       .position(new Position(
+                                                                                               BigDecimal.ONE,
+                                                                                               BigDecimal.TEN))
+                                                                                       .computationInstruction(
+                                                                                               new FixedValueInstruction(
+                                                                                                       "https://trails.example/checkout"))
+                                                                                       .build());
+        when(actionQueryService.listActions(new ActionQueryService.ActionPage(12L, 23L, 34L, 0, 20))).thenReturn(
+                java.util.Optional.of(PagedResult.singlePage(List.of(action))));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions"))
                .andExpect(jsonPath("$._links.self.href").value(
-                       "/api/applications/12/stages/23/testPlans/34/actions?page=0&size=1"))
+                       "/api/applications/12/stages/23/testPlans/34/actions?page=0&size=1"));
+    }
+
+    @Test
+    @DisplayName("Expose closed action catalogue through the atomic persistence composition (links testPlan href)")
+    void shouldExposeClosedActionCatalogueThroughTheAtomicPersistenceComposition_LinksTestPlanHref() throws Exception {
+        PersistedAction action = new PersistedAction(45L, 34L, 56L, SwitchWebsiteAction.builder()
+                                                                                       .actionID(45L)
+                                                                                       .label("Open checkout")
+                                                                                       .nextActions(List.of())
+                                                                                       .position(new Position(
+                                                                                               BigDecimal.ONE,
+                                                                                               BigDecimal.TEN))
+                                                                                       .computationInstruction(
+                                                                                               new FixedValueInstruction(
+                                                                                                       "https://trails.example/checkout"))
+                                                                                       .build());
+        when(actionQueryService.listActions(new ActionQueryService.ActionPage(12L, 23L, 34L, 0, 20))).thenReturn(
+                java.util.Optional.of(PagedResult.singlePage(List.of(action))));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions"))
                .andExpect(jsonPath("$._links.testPlan.href").value(
                        "/api/applications/12/stages/23/testPlans/34?includeRetired=false"));
     }
 
     @Test
-    void shouldReturnTheContractValidationErrorForAnInvalidActionPage() throws Exception {
+    @DisplayName("Return the contract validation error for an invalid action page (HTTP status)")
+    void shouldReturnTheContractValidationErrorForAnInvalidActionPage_HTTPStatus() throws Exception {
         mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions?page=-1&size=0"))
-               .andExpect(status().isBadRequest())
-               .andExpect(content().contentType("application/problem+json"))
-               .andExpect(jsonPath("$.type").value("about:blank"))
-               .andExpect(jsonPath("$.title").value("Bad Request"))
-               .andExpect(jsonPath("$.status").value(400))
-               .andExpect(jsonPath("$.category").value("USER_INPUT"))
-               .andExpect(jsonPath("$.instance").doesNotExist())
-               .andExpect(jsonPath("$.violations[0].code").value("REQUEST_CONSTRAINT_VIOLATION"))
-               .andExpect(jsonPath("$.violations[0].path").value("/page"))
-               .andExpect(jsonPath("$.violations[1].code").value("REQUEST_CONSTRAINT_VIOLATION"))
+               .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid action page (content type)")
+    void shouldReturnTheContractValidationErrorForAnInvalidActionPage_ContentType() throws Exception {
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions?page=-1&size=0"))
+               .andExpect(content().contentType("application/problem+json"));
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid action page (type)")
+    void shouldReturnTheContractValidationErrorForAnInvalidActionPage_Type() throws Exception {
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions?page=-1&size=0"))
+               .andExpect(jsonPath("$.type").value("about:blank"));
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid action page (title)")
+    void shouldReturnTheContractValidationErrorForAnInvalidActionPage_Title() throws Exception {
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions?page=-1&size=0"))
+               .andExpect(jsonPath("$.title").value("Bad Request"));
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid action page (status)")
+    void shouldReturnTheContractValidationErrorForAnInvalidActionPage_Status() throws Exception {
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions?page=-1&size=0"))
+               .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid action page (category)")
+    void shouldReturnTheContractValidationErrorForAnInvalidActionPage_Category() throws Exception {
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions?page=-1&size=0"))
+               .andExpect(jsonPath("$.category").value("USER_INPUT"));
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid action page (instance)")
+    void shouldReturnTheContractValidationErrorForAnInvalidActionPage_Instance() throws Exception {
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions?page=-1&size=0"))
+               .andExpect(jsonPath("$.instance").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid action page (violations item 0 code)")
+    void shouldReturnTheContractValidationErrorForAnInvalidActionPage_ViolationsItem0Code() throws Exception {
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions?page=-1&size=0"))
+               .andExpect(jsonPath("$.violations[0].code").value("REQUEST_CONSTRAINT_VIOLATION"));
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid action page (violations item 0 path)")
+    void shouldReturnTheContractValidationErrorForAnInvalidActionPage_ViolationsItem0Path() throws Exception {
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions?page=-1&size=0"))
+               .andExpect(jsonPath("$.violations[0].path").value("/page"));
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid action page (violations item 1 code)")
+    void shouldReturnTheContractValidationErrorForAnInvalidActionPage_ViolationsItem1Code() throws Exception {
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions?page=-1&size=0"))
+               .andExpect(jsonPath("$.violations[1].code").value("REQUEST_CONSTRAINT_VIOLATION"));
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid action page (violations item 1 path)")
+    void shouldReturnTheContractValidationErrorForAnInvalidActionPage_ViolationsItem1Path() throws Exception {
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/actions?page=-1&size=0"))
                .andExpect(jsonPath("$.violations[1].path").value("/size"));
     }
 
     @Test
-    void shouldExposeTestPlanNavigationThroughTheAtomicPersistenceComposition() throws Exception {
+    @DisplayName("Expose test plan navigation through the atomic persistence composition (HTTP status)")
+    void shouldExposeTestPlanNavigationThroughTheAtomicPersistenceComposition_HTTPStatus() throws Exception {
         PersistedTestPlan testPlan = new PersistedTestPlan(34L, 12L, 23L, "Checkout", false);
         when(testPlanDatabaseService.getTestPlans(
                 new TestPlanDatabaseService.TestPlanPage(12L, 23L, 0, 20, false))).thenReturn(
@@ -223,16 +569,71 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
                 new TestPlanDatabaseService.TestPlanActions(12L, 23L, List.of(34L)))).thenReturn(Set.of(34L));
 
         mockMvc.perform(get("/api/applications/12/stages/23/testPlans"))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.items[0].id").value(34))
+               .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Expose test plan navigation through the atomic persistence composition (items item 0 id)")
+    void shouldExposeTestPlanNavigationThroughTheAtomicPersistenceComposition_ItemsItem0Id() throws Exception {
+        PersistedTestPlan testPlan = new PersistedTestPlan(34L, 12L, 23L, "Checkout", false);
+        when(testPlanDatabaseService.getTestPlans(
+                new TestPlanDatabaseService.TestPlanPage(12L, 23L, 0, 20, false))).thenReturn(
+                        PagedResult.singlePage(List.of(testPlan)));
+        when(testPlanDatabaseService.findTestPlanIdsWithActions(
+                new TestPlanDatabaseService.TestPlanActions(12L, 23L, List.of(34L)))).thenReturn(Set.of(34L));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans"))
+               .andExpect(jsonPath("$.items[0].id").value(34));
+    }
+
+    @Test
+    @DisplayName("Expose test plan navigation through the atomic persistence composition (items item 0 links steps href)")
+    void shouldExposeTestPlanNavigationThroughTheAtomicPersistenceComposition_ItemsItem0LinksStepsHref()
+            throws Exception {
+        PersistedTestPlan testPlan = new PersistedTestPlan(34L, 12L, 23L, "Checkout", false);
+        when(testPlanDatabaseService.getTestPlans(
+                new TestPlanDatabaseService.TestPlanPage(12L, 23L, 0, 20, false))).thenReturn(
+                        PagedResult.singlePage(List.of(testPlan)));
+        when(testPlanDatabaseService.findTestPlanIdsWithActions(
+                new TestPlanDatabaseService.TestPlanActions(12L, 23L, List.of(34L)))).thenReturn(Set.of(34L));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans"))
                .andExpect(jsonPath("$.items[0]._links.steps.href").value(
-                       "/api/applications/12/stages/23/testPlans/34/actions?page=0&size=20"))
-               .andExpect(jsonPath("$.items[0]._links.delete.method").value("DELETE"))
+                       "/api/applications/12/stages/23/testPlans/34/actions?page=0&size=20"));
+    }
+
+    @Test
+    @DisplayName("Expose test plan navigation through the atomic persistence composition (items item 0 links delete method)")
+    void shouldExposeTestPlanNavigationThroughTheAtomicPersistenceComposition_ItemsItem0LinksDeleteMethod()
+            throws Exception {
+        PersistedTestPlan testPlan = new PersistedTestPlan(34L, 12L, 23L, "Checkout", false);
+        when(testPlanDatabaseService.getTestPlans(
+                new TestPlanDatabaseService.TestPlanPage(12L, 23L, 0, 20, false))).thenReturn(
+                        PagedResult.singlePage(List.of(testPlan)));
+        when(testPlanDatabaseService.findTestPlanIdsWithActions(
+                new TestPlanDatabaseService.TestPlanActions(12L, 23L, List.of(34L)))).thenReturn(Set.of(34L));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans"))
+               .andExpect(jsonPath("$.items[0]._links.delete.method").value("DELETE"));
+    }
+
+    @Test
+    @DisplayName("Expose test plan navigation through the atomic persistence composition (links create method)")
+    void shouldExposeTestPlanNavigationThroughTheAtomicPersistenceComposition_LinksCreateMethod() throws Exception {
+        PersistedTestPlan testPlan = new PersistedTestPlan(34L, 12L, 23L, "Checkout", false);
+        when(testPlanDatabaseService.getTestPlans(
+                new TestPlanDatabaseService.TestPlanPage(12L, 23L, 0, 20, false))).thenReturn(
+                        PagedResult.singlePage(List.of(testPlan)));
+        when(testPlanDatabaseService.findTestPlanIdsWithActions(
+                new TestPlanDatabaseService.TestPlanActions(12L, 23L, List.of(34L)))).thenReturn(Set.of(34L));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testPlans"))
                .andExpect(jsonPath("$._links.create.method").value("PUT"));
     }
 
     @Test
-    void shouldExposeTestRunSummaryAndNavigationThroughTheAtomicPersistenceComposition() throws Exception {
+    @DisplayName("Expose test run summary and navigation through the atomic persistence composition (HTTP status)")
+    void shouldExposeTestRunSummaryAndNavigationThroughTheAtomicPersistenceComposition_HTTPStatus() throws Exception {
         PersistedTestRunResult result = new PersistedTestRunResult(45L, 12L, 23L, 34L,
                 Timestamp.valueOf("2026-10-03 12:34:56"), ResultIndicator.SUCCESS, "Checkout");
         when(testRunResultDatabaseService.listTestRuns(
@@ -240,18 +641,83 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
                         java.util.Optional.of(PagedResult.singlePage(List.of(result))));
 
         mockMvc.perform(get("/api/applications/12/stages/23/testruns"))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.items[0].id").value(45))
-               .andExpect(jsonPath("$.items[0].indicator").value("SUCCESS"))
+               .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Expose test run summary and navigation through the atomic persistence composition (items item 0 id)")
+    void shouldExposeTestRunSummaryAndNavigationThroughTheAtomicPersistenceComposition_ItemsItem0Id() throws Exception {
+        PersistedTestRunResult result = new PersistedTestRunResult(45L, 12L, 23L, 34L,
+                Timestamp.valueOf("2026-10-03 12:34:56"), ResultIndicator.SUCCESS, "Checkout");
+        when(testRunResultDatabaseService.listTestRuns(
+                new TestRunResultDatabaseService.TestRunPage(12L, 23L, 0, 20))).thenReturn(
+                        java.util.Optional.of(PagedResult.singlePage(List.of(result))));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testruns"))
+               .andExpect(jsonPath("$.items[0].id").value(45));
+    }
+
+    @Test
+    @DisplayName("Expose test run summary and navigation through the atomic persistence composition (items item 0 indicator)")
+    void shouldExposeTestRunSummaryAndNavigationThroughTheAtomicPersistenceComposition_ItemsItem0Indicator()
+            throws Exception {
+        PersistedTestRunResult result = new PersistedTestRunResult(45L, 12L, 23L, 34L,
+                Timestamp.valueOf("2026-10-03 12:34:56"), ResultIndicator.SUCCESS, "Checkout");
+        when(testRunResultDatabaseService.listTestRuns(
+                new TestRunResultDatabaseService.TestRunPage(12L, 23L, 0, 20))).thenReturn(
+                        java.util.Optional.of(PagedResult.singlePage(List.of(result))));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testruns"))
+               .andExpect(jsonPath("$.items[0].indicator").value("SUCCESS"));
+    }
+
+    @Test
+    @DisplayName("Expose test run summary and navigation through the atomic persistence composition (items item 0 links testSets href)")
+    void shouldExposeTestRunSummaryAndNavigationThroughTheAtomicPersistenceComposition_ItemsItem0LinksTestSetsHref()
+            throws Exception {
+        PersistedTestRunResult result = new PersistedTestRunResult(45L, 12L, 23L, 34L,
+                Timestamp.valueOf("2026-10-03 12:34:56"), ResultIndicator.SUCCESS, "Checkout");
+        when(testRunResultDatabaseService.listTestRuns(
+                new TestRunResultDatabaseService.TestRunPage(12L, 23L, 0, 20))).thenReturn(
+                        java.util.Optional.of(PagedResult.singlePage(List.of(result))));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testruns"))
                .andExpect(jsonPath("$.items[0]._links.testSets.href").value(
-                       "/api/testruns/12/23/45/browsers?page=0&size=20"))
-               .andExpect(jsonPath("$.items[0]._links.print.href").value("/api/testruns/12/23/45/print"))
+                       "/api/testruns/12/23/45/browsers?page=0&size=20"));
+    }
+
+    @Test
+    @DisplayName("Expose test run summary and navigation through the atomic persistence composition (items item 0 links print href)")
+    void shouldExposeTestRunSummaryAndNavigationThroughTheAtomicPersistenceComposition_ItemsItem0LinksPrintHref()
+            throws Exception {
+        PersistedTestRunResult result = new PersistedTestRunResult(45L, 12L, 23L, 34L,
+                Timestamp.valueOf("2026-10-03 12:34:56"), ResultIndicator.SUCCESS, "Checkout");
+        when(testRunResultDatabaseService.listTestRuns(
+                new TestRunResultDatabaseService.TestRunPage(12L, 23L, 0, 20))).thenReturn(
+                        java.util.Optional.of(PagedResult.singlePage(List.of(result))));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testruns"))
+               .andExpect(jsonPath("$.items[0]._links.print.href").value("/api/testruns/12/23/45/print"));
+    }
+
+    @Test
+    @DisplayName("Expose test run summary and navigation through the atomic persistence composition (links self href)")
+    void shouldExposeTestRunSummaryAndNavigationThroughTheAtomicPersistenceComposition_LinksSelfHref()
+            throws Exception {
+        PersistedTestRunResult result = new PersistedTestRunResult(45L, 12L, 23L, 34L,
+                Timestamp.valueOf("2026-10-03 12:34:56"), ResultIndicator.SUCCESS, "Checkout");
+        when(testRunResultDatabaseService.listTestRuns(
+                new TestRunResultDatabaseService.TestRunPage(12L, 23L, 0, 20))).thenReturn(
+                        java.util.Optional.of(PagedResult.singlePage(List.of(result))));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/testruns"))
                .andExpect(
                        jsonPath("$._links.self.href").value("/api/applications/12/stages/23/testruns?page=0&size=1"));
     }
 
+    @DisplayName("Expose test plan history and its statistics link")
     @Test
-    void shouldExposeTestPlanHistoryAndStatisticsLinks() throws Exception {
+    void shouldExposeTestPlanHistory() throws Exception {
         PersistedTestRunResult result = new PersistedTestRunResult(45L, 12L, 23L, 34L,
                 Timestamp.valueOf("2026-10-03 12:34:56"), ResultIndicator.PARTIAL_SUCCESS, "Checkout");
         PersistedTestRunHistory history = new PersistedTestRunHistory(12L, 23L, 34L, 3L, 1L, 1L, 1L,
@@ -259,15 +725,20 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
         when(testRunResultDatabaseService.getTestRunHistory(
                 new TestRunResultDatabaseService.TestPlanHistory(12L, 23L, 34L, 0, 20))).thenReturn(
                         java.util.Optional.of(history));
-        when(testRunResultDatabaseService.getTestRunStatistics(
-                new TestRunResultDatabaseService.TestPlanStatistics(12L, 23L, 34L))).thenReturn(
-                        java.util.Optional.of(new PersistedTestRunStatistics(12L, 23L, 34L, 3L, 1L, 1L, 1L)));
-
         mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/metrics/history"))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.items[0].indicator").value("PARTIAL_SUCCESS"))
                .andExpect(jsonPath("$._links.statistics.href").value(
                        "/api/applications/12/stages/23/testPlans/34/statistics"));
+    }
+
+    @Test
+    @DisplayName("Expose test plan statistics and its history link")
+    void shouldExposeTestPlanStatistics() throws Exception {
+        when(testRunResultDatabaseService.getTestRunStatistics(
+                new TestRunResultDatabaseService.TestPlanStatistics(12L, 23L, 34L))).thenReturn(
+                        java.util.Optional.of(new PersistedTestRunStatistics(12L, 23L, 34L, 3L, 1L, 1L, 1L)));
+
         mockMvc.perform(get("/api/applications/12/stages/23/testPlans/34/statistics"))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.totalRuns").value(3))
@@ -276,7 +747,8 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
     }
 
     @Test
-    void shouldExposeBrowserResultNavigationThroughTheAtomicPersistenceComposition() throws Exception {
+    @DisplayName("Expose browser result navigation through the atomic persistence composition (HTTP status)")
+    void shouldExposeBrowserResultNavigationThroughTheAtomicPersistenceComposition_HTTPStatus() throws Exception {
         PersistedTestSetResult result = new PersistedTestSetResult(56L, 45L, 12L, 23L, 250, Browser.CHROME, "Checkout",
                 OffsetDateTime.parse("2026-10-03T12:34:56Z"), Browser.CHROME);
         when(testSetResultQueryService.listBrowserResults(
@@ -284,16 +756,68 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
                         java.util.Optional.of(PagedResult.singlePage(List.of(result))));
 
         mockMvc.perform(get("/api/testruns/12/23/45/browsers"))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.items[0].browserToRunIn").value("CHROME"))
-               .andExpect(jsonPath("$.items[0].testCaseResult.testedInBrowser").value("CHROME"))
+               .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Expose browser result navigation through the atomic persistence composition (items item 0 browserToRunIn)")
+    void shouldExposeBrowserResultNavigationThroughTheAtomicPersistenceComposition_ItemsItem0BrowserToRunIn()
+            throws Exception {
+        PersistedTestSetResult result = new PersistedTestSetResult(56L, 45L, 12L, 23L, 250, Browser.CHROME, "Checkout",
+                OffsetDateTime.parse("2026-10-03T12:34:56Z"), Browser.CHROME);
+        when(testSetResultQueryService.listBrowserResults(
+                new TestSetResultQueryService.TestRunBrowserResults(12L, 23L, 45L, 0, 20))).thenReturn(
+                        java.util.Optional.of(PagedResult.singlePage(List.of(result))));
+
+        mockMvc.perform(get("/api/testruns/12/23/45/browsers"))
+               .andExpect(jsonPath("$.items[0].browserToRunIn").value("CHROME"));
+    }
+
+    @Test
+    @DisplayName("Expose browser result navigation through the atomic persistence composition (items item 0 testCaseResult testedInBrowser)")
+    void shouldExposeBrowserResultNavigationThroughTheAtomicPersistenceComposition_ItemsItem0TestCaseResultTestedInBrowser()
+            throws Exception {
+        PersistedTestSetResult result = new PersistedTestSetResult(56L, 45L, 12L, 23L, 250, Browser.CHROME, "Checkout",
+                OffsetDateTime.parse("2026-10-03T12:34:56Z"), Browser.CHROME);
+        when(testSetResultQueryService.listBrowserResults(
+                new TestSetResultQueryService.TestRunBrowserResults(12L, 23L, 45L, 0, 20))).thenReturn(
+                        java.util.Optional.of(PagedResult.singlePage(List.of(result))));
+
+        mockMvc.perform(get("/api/testruns/12/23/45/browsers"))
+               .andExpect(jsonPath("$.items[0].testCaseResult.testedInBrowser").value("CHROME"));
+    }
+
+    @Test
+    @DisplayName("Expose browser result navigation through the atomic persistence composition (items item 0 links paths href)")
+    void shouldExposeBrowserResultNavigationThroughTheAtomicPersistenceComposition_ItemsItem0LinksPathsHref()
+            throws Exception {
+        PersistedTestSetResult result = new PersistedTestSetResult(56L, 45L, 12L, 23L, 250, Browser.CHROME, "Checkout",
+                OffsetDateTime.parse("2026-10-03T12:34:56Z"), Browser.CHROME);
+        when(testSetResultQueryService.listBrowserResults(
+                new TestSetResultQueryService.TestRunBrowserResults(12L, 23L, 45L, 0, 20))).thenReturn(
+                        java.util.Optional.of(PagedResult.singlePage(List.of(result))));
+
+        mockMvc.perform(get("/api/testruns/12/23/45/browsers"))
                .andExpect(jsonPath("$.items[0]._links.paths.href").value(
-                       "/api/testruns/12/23/45/browsers/56/paths?page=0&size=20"))
+                       "/api/testruns/12/23/45/browsers/56/paths?page=0&size=20"));
+    }
+
+    @Test
+    @DisplayName("Expose browser result navigation through the atomic persistence composition (links testRun href)")
+    void shouldExposeBrowserResultNavigationThroughTheAtomicPersistenceComposition_LinksTestRunHref() throws Exception {
+        PersistedTestSetResult result = new PersistedTestSetResult(56L, 45L, 12L, 23L, 250, Browser.CHROME, "Checkout",
+                OffsetDateTime.parse("2026-10-03T12:34:56Z"), Browser.CHROME);
+        when(testSetResultQueryService.listBrowserResults(
+                new TestSetResultQueryService.TestRunBrowserResults(12L, 23L, 45L, 0, 20))).thenReturn(
+                        java.util.Optional.of(PagedResult.singlePage(List.of(result))));
+
+        mockMvc.perform(get("/api/testruns/12/23/45/browsers"))
                .andExpect(jsonPath("$._links.testRun.href").value("/api/testruns/12/23/45"));
     }
 
     @Test
-    void shouldRejectAPathOutsideItsBrowserResultHierarchy() throws Exception {
+    @DisplayName("Reject a path outside its browser result hierarchy with a not-found status")
+    void shouldRejectAPathOutsideItsBrowserResultHierarchyByHttpStatus() throws Exception {
         when(testSetResultQueryService.getTestSetResult(56L)).thenReturn(
                 java.util.Optional.of(new PersistedTestSetResult(56L, 45L, 12L, 23L, 250, Browser.CHROME, "Checkout",
                         PersistedTestSetResult.NO_TEST_CASE_TIMESTAMP, Browser.CHROME)));
@@ -302,11 +826,24 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
 
         mockMvc.perform(get("/api/testruns/12/23/45/browsers/56/paths/78"))
                .andExpect(status().isNotFound())
-               .andExpect(content().contentType("application/problem+json"))
+               .andExpect(content().contentType("application/problem+json"));
+    }
+
+    @Test
+    @DisplayName("Describe a missing path as a problem without violations")
+    void shouldRejectAPathOutsideItsBrowserResultHierarchyByProblemDetails() throws Exception {
+        when(testSetResultQueryService.getTestSetResult(56L)).thenReturn(
+                java.util.Optional.of(new PersistedTestSetResult(56L, 45L, 12L, 23L, 250, Browser.CHROME, "Checkout",
+                        PersistedTestSetResult.NO_TEST_CASE_TIMESTAMP, Browser.CHROME)));
+        when(testPathResultQueryService.getPathResult(78L)).thenReturn(
+                java.util.Optional.of(new PersistedTestPathResult(78L, 57L, "Alternative path")));
+
+        mockMvc.perform(get("/api/testruns/12/23/45/browsers/56/paths/78"))
                .andExpect(jsonPath("$.category").value("NOT_FOUND"))
                .andExpect(jsonPath("$.violations").doesNotExist());
     }
 
+    @DisplayName("Should expose path navigation when the hierarchy is valid")
     @Test
     void shouldExposePathNavigationWhenTheHierarchyIsValid() throws Exception {
         when(testSetResultQueryService.getTestSetResult(56L)).thenReturn(
@@ -326,8 +863,13 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
     }
 
     @Test
-    void shouldExposeActionResultChainAndOptionalScreenshotNavigation() throws Exception {
-        stubPathHierarchy();
+    @DisplayName("Return the action result for a verified path")
+    void shouldExposeActionResultChainAndOptionalScreenshotNavigationByActionResult() throws Exception {
+        when(testSetResultQueryService.getTestSetResult(56L)).thenReturn(
+                java.util.Optional.of(new PersistedTestSetResult(56L, 45L, 12L, 23L, 250, Browser.CHROME, "Checkout",
+                        PersistedTestSetResult.NO_TEST_CASE_TIMESTAMP, Browser.CHROME)));
+        when(testPathResultQueryService.getPathResult(78L)).thenReturn(
+                java.util.Optional.of(new PersistedTestPathResult(78L, 56L, "Happy path")));
         PersistedActionResult actionResult = new PersistedActionResult(91L, 78L, 44L, "Submit", "Saved",
                 ActionResultType.SUCCESS, null);
         when(actionResultQueryService.listActionResultChain(78L)).thenReturn(
@@ -336,27 +878,59 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
 
         mockMvc.perform(get("/api/testruns/12/23/45/browsers/56/paths/78/actions/chain"))
                .andExpect(status().isOk())
-               .andExpect(jsonPath("$.items[0].resultType").value("SUCCESS"))
+               .andExpect(jsonPath("$.items[0].resultType").value("SUCCESS"));
+    }
+
+    @Test
+    @DisplayName("Expose screenshot and path navigation for a verified action result")
+    void shouldExposeActionResultChainAndOptionalScreenshotNavigationByNavigationLinks() throws Exception {
+        when(testSetResultQueryService.getTestSetResult(56L)).thenReturn(
+                java.util.Optional.of(new PersistedTestSetResult(56L, 45L, 12L, 23L, 250, Browser.CHROME, "Checkout",
+                        PersistedTestSetResult.NO_TEST_CASE_TIMESTAMP, Browser.CHROME)));
+        when(testPathResultQueryService.getPathResult(78L)).thenReturn(
+                java.util.Optional.of(new PersistedTestPathResult(78L, 56L, "Happy path")));
+        PersistedActionResult actionResult = new PersistedActionResult(91L, 78L, 44L, "Submit", "Saved",
+                ActionResultType.SUCCESS, null);
+        when(actionResultQueryService.listActionResultChain(78L)).thenReturn(
+                java.util.Optional.of(List.of(actionResult)));
+        when(actionResultScreenshotQueryService.findActionResultIdsInPath(78L)).thenReturn(java.util.Set.of(91L));
+
+        mockMvc.perform(get("/api/testruns/12/23/45/browsers/56/paths/78/actions/chain"))
                .andExpect(jsonPath("$.items[0]._links.screenshot.href").value(
                        "/api/testruns/12/23/45/browsers/56/paths/78/actions/chain/screenshots/91"))
                .andExpect(jsonPath("$._links.pathResult.href").value("/api/testruns/12/23/45/browsers/56/paths/78"));
     }
 
+    @DisplayName("List artifacts within the verified path hierarchy")
     @Test
-    void shouldServeArtifactsOnlyWithinTheirVerifiedPathHierarchy() throws Exception {
-        stubPathHierarchy();
+    void shouldListArtifactsWithinTheirVerifiedPathHierarchy() throws Exception {
+        when(testSetResultQueryService.getTestSetResult(56L)).thenReturn(
+                java.util.Optional.of(new PersistedTestSetResult(56L, 45L, 12L, 23L, 250, Browser.CHROME, "Checkout",
+                        PersistedTestSetResult.NO_TEST_CASE_TIMESTAMP, Browser.CHROME)));
+        when(testPathResultQueryService.getPathResult(78L)).thenReturn(
+                java.util.Optional.of(new PersistedTestPathResult(78L, 56L, "Happy path")));
         PersistedArtifact artifact = new PersistedArtifact(92L, 91L, ArtifactType.FILE, "report.csv", "text/csv", 3L,
                 "test-key");
         when(artifactQueryService.listArtifacts(new ArtifactQueryService.PathArtifactPage(78L, 0, 20))).thenReturn(
                 PagedResult.singlePage(List.of(artifact)));
-        when(artifactQueryService.findArtifactInPath(new ArtifactQueryService.PathArtifact(78L, 92L))).thenReturn(
-                java.util.Optional.of(new PersistedArtifactFile(92L, "report.csv", "text/csv", new byte[]{1, 2, 3})));
-
         mockMvc.perform(get("/api/testruns/12/23/45/browsers/56/paths/78/artifacts"))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$.items[0].type").value("OTHER"))
                .andExpect(jsonPath("$.items[0]._links.self.href").value(
                        "/api/testruns/12/23/45/browsers/56/paths/78/artifacts/92"));
+    }
+
+    @Test
+    @DisplayName("Serve an artifact within the verified path hierarchy")
+    void shouldServeArtifactWithinItsVerifiedPathHierarchy() throws Exception {
+        when(testSetResultQueryService.getTestSetResult(56L)).thenReturn(
+                java.util.Optional.of(new PersistedTestSetResult(56L, 45L, 12L, 23L, 250, Browser.CHROME, "Checkout",
+                        PersistedTestSetResult.NO_TEST_CASE_TIMESTAMP, Browser.CHROME)));
+        when(testPathResultQueryService.getPathResult(78L)).thenReturn(
+                java.util.Optional.of(new PersistedTestPathResult(78L, 56L, "Happy path")));
+        when(artifactQueryService.findArtifactInPath(new ArtifactQueryService.PathArtifact(78L, 92L))).thenReturn(
+                java.util.Optional.of(new PersistedArtifactFile(92L, "report.csv", "text/csv", new byte[]{1, 2, 3})));
+
         mockMvc.perform(get("/api/testruns/12/23/45/browsers/56/paths/78/artifacts/92"))
                .andExpect(status().isOk())
                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
@@ -366,7 +940,8 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
     }
 
     @Test
-    void shouldStreamThePrintingProviderOutputForAPersistedTestRun() throws Exception {
+    @DisplayName("Stream a PDF for a persisted test run")
+    void shouldStreamPdfForAPersistedTestRun() throws Exception {
         PersistedTestRunResult testRun = new PersistedTestRunResult(45L, 12L, 23L, 34L,
                 Timestamp.valueOf("2026-10-03 12:34:56"), ResultIndicator.SUCCESS, "Checkout");
         when(testRunResultDatabaseService.getTestRunResult(
@@ -379,8 +954,6 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
         byte[] report = "adapter-provided-report".getBytes(StandardCharsets.UTF_8);
         doAnswer(invocation -> {
             PrintService.TestRunPdf request = invocation.getArgument(0);
-            assertThat(request.testRunPrintContext()
-                              .id()).isEqualTo(45L);
             request.outputStream()
                    .write(report);
             return null;
@@ -389,9 +962,7 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
 
         byte[] content = mockMvc.perform(get("/api/testruns/12/23/45/print"))
                                 .andExpect(status().isOk())
-                                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
-                                                                                                            .contentType(
-                                                                                                                    "application/pdf"))
+                                .andExpect(content().contentType("application/pdf"))
                                 .andReturn()
                                 .getResponse()
                                 .getContentAsByteArray();
@@ -399,14 +970,29 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
         assertThat(content).isEqualTo(report);
     }
 
-    private void stubPathHierarchy() {
-        when(testSetResultQueryService.getTestSetResult(56L)).thenReturn(
-                java.util.Optional.of(new PersistedTestSetResult(56L, 45L, 12L, 23L, 250, Browser.CHROME, "Checkout",
-                        PersistedTestSetResult.NO_TEST_CASE_TIMESTAMP, Browser.CHROME)));
-        when(testPathResultQueryService.getPathResult(78L)).thenReturn(
-                java.util.Optional.of(new PersistedTestPathResult(78L, 56L, "Happy path")));
+    @Test
+    @DisplayName("Pass the persisted test run identity to the PDF printer")
+    void shouldPassPersistedTestRunIdentityToThePdfPrinter() throws Exception {
+        PersistedTestRunResult testRun = new PersistedTestRunResult(45L, 12L, 23L, 34L,
+                Timestamp.valueOf("2026-10-03 12:34:56"), ResultIndicator.SUCCESS, "Checkout");
+        when(testRunResultDatabaseService.getTestRunResult(
+                new TestRunResultDatabaseService.TestRunResultDetails(12L, 23L, 45L))).thenReturn(
+                        java.util.Optional.of(testRun));
+        when(testSetResultQueryService.listBrowserResults(
+                new TestSetResultQueryService.TestRunBrowserResults(12L, 23L, 45L, 0, 100))).thenReturn(
+                        java.util.Optional.of(PagedResult.singlePage(List.of())));
+
+        mockMvc.perform(get("/api/testruns/12/23/45/print"))
+               .andExpect(status().isOk());
+
+        ArgumentCaptor<PrintService.TestRunPdf> request = ArgumentCaptor.forClass(PrintService.TestRunPdf.class);
+        verify(printer).renderTestRunPdf(request.capture());
+        assertThat(request.getValue()
+                          .testRunPrintContext()
+                          .id()).isEqualTo(45L);
     }
 
+    @DisplayName("Should return the contract validation error for an invalid test plan definition")
     @Test
     void shouldReturnTheContractValidationErrorForAnInvalidTestPlanDefinition() throws Exception {
         mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
@@ -417,7 +1003,8 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
     }
 
     @Test
-    void shouldCreateValidatedTestPlanWithTheClosedActionCatalogue() throws Exception {
+    @DisplayName("Create a test plan with the expected HTTP status")
+    void shouldCreateTestPlanWithExpectedHttpStatus() throws Exception {
         when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
                 new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
         when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
@@ -431,32 +1018,285 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
                                                                                          }
                                                                                        ] }
                                                                                        """))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.id").value(34))
-               .andExpect(jsonPath("$._links.steps.method").value("GET"))
+               .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Create a test plan with the expected ID")
+    void shouldCreateTestPlanWithExpectedId() throws Exception {
+        when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
+                new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
+        when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
+
+        mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
+                                                                       .content(
+                                                                               """
+                                                                                       { "label": "Checkout", "testSteps": [
+                                                                                         { "referenceID": 1, "nextActions": [], "position": { "xCoordinate": 10, "yCoordinate": 20 },
+                                                                                           "details": { "detailsType": "SWITCH_WEBSITE", "valueComputation": { "computation": "FIXED", "value": "https://trails.example/checkout" } }
+                                                                                         }
+                                                                                       ] }
+                                                                                       """))
+               .andExpect(jsonPath("$.id").value(34));
+    }
+
+    @Test
+    @DisplayName("Create a test plan with the expected steps link")
+    void shouldCreateTestPlanWithExpectedStepsLink() throws Exception {
+        when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
+                new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
+        when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
+
+        mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
+                                                                       .content(
+                                                                               """
+                                                                                       { "label": "Checkout", "testSteps": [
+                                                                                         { "referenceID": 1, "nextActions": [], "position": { "xCoordinate": 10, "yCoordinate": 20 },
+                                                                                           "details": { "detailsType": "SWITCH_WEBSITE", "valueComputation": { "computation": "FIXED", "value": "https://trails.example/checkout" } }
+                                                                                         }
+                                                                                       ] }
+                                                                                       """))
+               .andExpect(jsonPath("$._links.steps.method").value("GET"));
+    }
+
+    @Test
+    @DisplayName("Create a test plan with the expected execute link")
+    void shouldCreateTestPlanWithExpectedExecuteLink() throws Exception {
+        when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
+                new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
+        when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
+
+        mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
+                                                                       .content(
+                                                                               """
+                                                                                       { "label": "Checkout", "testSteps": [
+                                                                                         { "referenceID": 1, "nextActions": [], "position": { "xCoordinate": 10, "yCoordinate": 20 },
+                                                                                           "details": { "detailsType": "SWITCH_WEBSITE", "valueComputation": { "computation": "FIXED", "value": "https://trails.example/checkout" } }
+                                                                                         }
+                                                                                       ] }
+                                                                                       """))
                .andExpect(jsonPath("$._links.execute.method").value("POST"));
+    }
+
+    @Test
+    @DisplayName("Store the test plan with the expected application ID")
+    void shouldStoreTestPlanWithExpectedApplicationId() throws Exception {
+        when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
+                new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
+        when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
+
+        mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
+                                                                       .content(
+                                                                               """
+                                                                                       { "label": "Checkout", "testSteps": [
+                                                                                         { "referenceID": 1, "nextActions": [], "position": { "xCoordinate": 10, "yCoordinate": 20 },
+                                                                                           "details": { "detailsType": "SWITCH_WEBSITE", "valueComputation": { "computation": "FIXED", "value": "https://trails.example/checkout" } }
+                                                                                         }
+                                                                                       ] }
+                                                                                       """));
 
         ArgumentCaptor<TestPlanDefinition> definition = ArgumentCaptor.forClass(TestPlanDefinition.class);
         verify(testPlanDatabaseService).storeTestPlan(definition.capture());
-        assertThat(definition.getValue()
-                             .applicationID()).isEqualTo(12L);
-        assertThat(definition.getValue()
-                             .stageID()).isEqualTo(23L);
-        assertThat(definition.getValue()
-                             .label()).isEqualTo("Checkout");
-        assertThat(definition.getValue()
-                             .actions()).hasSize(1);
-        Action action = definition.getValue()
-                                  .actions()
-                                  .getFirst();
+        TestPlanDefinition stored = definition.getValue();
+        assertThat(stored.applicationID()).isEqualTo(12L);
+    }
+
+    @Test
+    @DisplayName("Store the test plan with the expected stage ID")
+    void shouldStoreTestPlanWithExpectedStageId() throws Exception {
+        when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
+                new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
+        when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
+
+        mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
+                                                                       .content(
+                                                                               """
+                                                                                       { "label": "Checkout", "testSteps": [
+                                                                                         { "referenceID": 1, "nextActions": [], "position": { "xCoordinate": 10, "yCoordinate": 20 },
+                                                                                           "details": { "detailsType": "SWITCH_WEBSITE", "valueComputation": { "computation": "FIXED", "value": "https://trails.example/checkout" } }
+                                                                                         }
+                                                                                       ] }
+                                                                                       """));
+
+        ArgumentCaptor<TestPlanDefinition> definition = ArgumentCaptor.forClass(TestPlanDefinition.class);
+        verify(testPlanDatabaseService).storeTestPlan(definition.capture());
+        TestPlanDefinition stored = definition.getValue();
+        assertThat(stored.stageID()).isEqualTo(23L);
+    }
+
+    @Test
+    @DisplayName("Store the test plan with the expected label")
+    void shouldStoreTestPlanWithExpectedLabel() throws Exception {
+        when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
+                new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
+        when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
+
+        mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
+                                                                       .content(
+                                                                               """
+                                                                                       { "label": "Checkout", "testSteps": [
+                                                                                         { "referenceID": 1, "nextActions": [], "position": { "xCoordinate": 10, "yCoordinate": 20 },
+                                                                                           "details": { "detailsType": "SWITCH_WEBSITE", "valueComputation": { "computation": "FIXED", "value": "https://trails.example/checkout" } }
+                                                                                         }
+                                                                                       ] }
+                                                                                       """));
+
+        ArgumentCaptor<TestPlanDefinition> definition = ArgumentCaptor.forClass(TestPlanDefinition.class);
+        verify(testPlanDatabaseService).storeTestPlan(definition.capture());
+        TestPlanDefinition stored = definition.getValue();
+        assertThat(stored.label()).isEqualTo("Checkout");
+    }
+
+    @Test
+    @DisplayName("Store the test plan with the expected action count")
+    void shouldStoreTestPlanWithExpectedActionCount() throws Exception {
+        when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
+                new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
+        when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
+
+        mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
+                                                                       .content(
+                                                                               """
+                                                                                       { "label": "Checkout", "testSteps": [
+                                                                                         { "referenceID": 1, "nextActions": [], "position": { "xCoordinate": 10, "yCoordinate": 20 },
+                                                                                           "details": { "detailsType": "SWITCH_WEBSITE", "valueComputation": { "computation": "FIXED", "value": "https://trails.example/checkout" } }
+                                                                                         }
+                                                                                       ] }
+                                                                                       """));
+
+        ArgumentCaptor<TestPlanDefinition> definition = ArgumentCaptor.forClass(TestPlanDefinition.class);
+        verify(testPlanDatabaseService).storeTestPlan(definition.capture());
+        TestPlanDefinition stored = definition.getValue();
+        assertThat(stored.actions()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Store the test plan with the expected action type")
+    void shouldStoreTestPlanWithExpectedActionType() throws Exception {
+        when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
+                new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
+        when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
+
+        mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
+                                                                       .content(
+                                                                               """
+                                                                                       { "label": "Checkout", "testSteps": [
+                                                                                         { "referenceID": 1, "nextActions": [], "position": { "xCoordinate": 10, "yCoordinate": 20 },
+                                                                                           "details": { "detailsType": "SWITCH_WEBSITE", "valueComputation": { "computation": "FIXED", "value": "https://trails.example/checkout" } }
+                                                                                         }
+                                                                                       ] }
+                                                                                       """));
+
+        ArgumentCaptor<TestPlanDefinition> definition = ArgumentCaptor.forClass(TestPlanDefinition.class);
+        verify(testPlanDatabaseService).storeTestPlan(definition.capture());
+        TestPlanDefinition stored = definition.getValue();
+        Action action = stored.actions()
+                              .getFirst();
         assertThat(action).isInstanceOf(SwitchWebsiteAction.class);
+    }
+
+    @Test
+    @DisplayName("Store the test plan with the expected action ID")
+    void shouldStoreTestPlanWithExpectedActionId() throws Exception {
+        when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
+                new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
+        when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
+
+        mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
+                                                                       .content(
+                                                                               """
+                                                                                       { "label": "Checkout", "testSteps": [
+                                                                                         { "referenceID": 1, "nextActions": [], "position": { "xCoordinate": 10, "yCoordinate": 20 },
+                                                                                           "details": { "detailsType": "SWITCH_WEBSITE", "valueComputation": { "computation": "FIXED", "value": "https://trails.example/checkout" } }
+                                                                                         }
+                                                                                       ] }
+                                                                                       """));
+
+        ArgumentCaptor<TestPlanDefinition> definition = ArgumentCaptor.forClass(TestPlanDefinition.class);
+        verify(testPlanDatabaseService).storeTestPlan(definition.capture());
+        TestPlanDefinition stored = definition.getValue();
+        Action action = stored.actions()
+                              .getFirst();
         assertThat(action.getActionID()).isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName("Store the test plan with the expected next actions")
+    void shouldStoreTestPlanWithExpectedNextActions() throws Exception {
+        when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
+                new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
+        when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
+
+        mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
+                                                                       .content(
+                                                                               """
+                                                                                       { "label": "Checkout", "testSteps": [
+                                                                                         { "referenceID": 1, "nextActions": [], "position": { "xCoordinate": 10, "yCoordinate": 20 },
+                                                                                           "details": { "detailsType": "SWITCH_WEBSITE", "valueComputation": { "computation": "FIXED", "value": "https://trails.example/checkout" } }
+                                                                                         }
+                                                                                       ] }
+                                                                                       """));
+
+        ArgumentCaptor<TestPlanDefinition> definition = ArgumentCaptor.forClass(TestPlanDefinition.class);
+        verify(testPlanDatabaseService).storeTestPlan(definition.capture());
+        TestPlanDefinition stored = definition.getValue();
+        Action action = stored.actions()
+                              .getFirst();
         assertThat(action.getNextActions()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Store the test plan with the expected action position")
+    void shouldStoreTestPlanWithExpectedActionPosition() throws Exception {
+        when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
+                new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
+        when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
+
+        mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
+                                                                       .content(
+                                                                               """
+                                                                                       { "label": "Checkout", "testSteps": [
+                                                                                         { "referenceID": 1, "nextActions": [], "position": { "xCoordinate": 10, "yCoordinate": 20 },
+                                                                                           "details": { "detailsType": "SWITCH_WEBSITE", "valueComputation": { "computation": "FIXED", "value": "https://trails.example/checkout" } }
+                                                                                         }
+                                                                                       ] }
+                                                                                       """));
+
+        ArgumentCaptor<TestPlanDefinition> definition = ArgumentCaptor.forClass(TestPlanDefinition.class);
+        verify(testPlanDatabaseService).storeTestPlan(definition.capture());
+        TestPlanDefinition stored = definition.getValue();
+        Action action = stored.actions()
+                              .getFirst();
         assertThat(action.getPosition()).isEqualTo(new Position(BigDecimal.TEN, BigDecimal.valueOf(20)));
+    }
+
+    @Test
+    @DisplayName("Store the test plan with the expected value computation")
+    void shouldStoreTestPlanWithExpectedValueComputation() throws Exception {
+        when(testPlanDatabaseService.storeTestPlan(any(TestPlanDefinition.class))).thenReturn(
+                new PersistedTestPlan(34L, 12L, 23L, "Checkout", false));
+        when(testPlanDatabaseService.hasActions(34L)).thenReturn(true);
+
+        mockMvc.perform(put("/api/applications/12/stages/23/testPlans").contentType("application/json")
+                                                                       .content(
+                                                                               """
+                                                                                       { "label": "Checkout", "testSteps": [
+                                                                                         { "referenceID": 1, "nextActions": [], "position": { "xCoordinate": 10, "yCoordinate": 20 },
+                                                                                           "details": { "detailsType": "SWITCH_WEBSITE", "valueComputation": { "computation": "FIXED", "value": "https://trails.example/checkout" } }
+                                                                                         }
+                                                                                       ] }
+                                                                                       """));
+
+        ArgumentCaptor<TestPlanDefinition> definition = ArgumentCaptor.forClass(TestPlanDefinition.class);
+        verify(testPlanDatabaseService).storeTestPlan(definition.capture());
+        TestPlanDefinition stored = definition.getValue();
+        Action action = stored.actions()
+                              .getFirst();
         assertThat(((SwitchWebsiteAction) action).getComputationInstruction()).isEqualTo(
                 new FixedValueInstruction("https://trails.example/checkout"));
     }
 
+    @DisplayName("Should return the contract validation error for an invalid application request")
     @Test
     void shouldReturnTheContractValidationErrorForAnInvalidApplicationRequest() throws Exception {
         mockMvc.perform(put("/api/applications").contentType("application/json")
@@ -467,19 +1307,54 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
     }
 
     @Test
-    void shouldExposeStageNavigationWithoutAuthenticationAdapter() throws Exception {
+    @DisplayName("List stages without an authentication adapter")
+    void shouldListStagesWithoutAuthenticationAdapter() throws Exception {
         when(stageDatabaseService.getStages(new StageDatabaseService.StagePage(12L, 0, 20, false))).thenReturn(
                 PagedResult.singlePage(List.of(new PersistedStage(23L, 12L, "Production", "https://trails.example"))));
         when(elementDatabaseService.findStageIdsWithElements(
                 new ElementDatabaseService.CandidateStages(12L, List.of(23L)))).thenReturn(Set.of(23L));
 
         mockMvc.perform(get("/api/applications/12/stages"))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.items[0].id").value(23))
-               .andExpect(jsonPath("$.items[0]._links.elements.method").value("GET"))
+               .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Return the stage ID without an authentication adapter")
+    void shouldReturnStageIdWithoutAuthenticationAdapter() throws Exception {
+        when(stageDatabaseService.getStages(new StageDatabaseService.StagePage(12L, 0, 20, false))).thenReturn(
+                PagedResult.singlePage(List.of(new PersistedStage(23L, 12L, "Production", "https://trails.example"))));
+        when(elementDatabaseService.findStageIdsWithElements(
+                new ElementDatabaseService.CandidateStages(12L, List.of(23L)))).thenReturn(Set.of(23L));
+
+        mockMvc.perform(get("/api/applications/12/stages"))
+               .andExpect(jsonPath("$.items[0].id").value(23));
+    }
+
+    @Test
+    @DisplayName("Expose stage elements without an authentication adapter")
+    void shouldExposeStageElementsWithoutAuthenticationAdapter() throws Exception {
+        when(stageDatabaseService.getStages(new StageDatabaseService.StagePage(12L, 0, 20, false))).thenReturn(
+                PagedResult.singlePage(List.of(new PersistedStage(23L, 12L, "Production", "https://trails.example"))));
+        when(elementDatabaseService.findStageIdsWithElements(
+                new ElementDatabaseService.CandidateStages(12L, List.of(23L)))).thenReturn(Set.of(23L));
+
+        mockMvc.perform(get("/api/applications/12/stages"))
+               .andExpect(jsonPath("$.items[0]._links.elements.method").value("GET"));
+    }
+
+    @Test
+    @DisplayName("Expose stage creation without an authentication adapter")
+    void shouldExposeStageCreationWithoutAuthenticationAdapter() throws Exception {
+        when(stageDatabaseService.getStages(new StageDatabaseService.StagePage(12L, 0, 20, false))).thenReturn(
+                PagedResult.singlePage(List.of(new PersistedStage(23L, 12L, "Production", "https://trails.example"))));
+        when(elementDatabaseService.findStageIdsWithElements(
+                new ElementDatabaseService.CandidateStages(12L, List.of(23L)))).thenReturn(Set.of(23L));
+
+        mockMvc.perform(get("/api/applications/12/stages"))
                .andExpect(jsonPath("$._links.create.method").value("PUT"));
     }
 
+    @DisplayName("Should return the contract validation error for an invalid stage request")
     @Test
     void shouldReturnTheContractValidationErrorForAnInvalidStageRequest() throws Exception {
         mockMvc.perform(put("/api/applications/12/stages").contentType("application/json")
@@ -490,7 +1365,8 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
     }
 
     @Test
-    void shouldExposeElementNavigationAndManagementLinksWithoutAuthenticationAdapter() throws Exception {
+    @DisplayName("Expose element navigation and management links without authentication adapter (HTTP status)")
+    void shouldExposeElementNavigationAndManagementLinksWithoutAuthenticationAdapter_HTTPStatus() throws Exception {
         PersistedElement element = new PersistedElement(34L, "Login", LocatorType.CSS, 12L, 23L, "#login",
                 ElementType.BUTTON);
         when(elementDatabaseService.getElements(
@@ -500,24 +1376,113 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
                 new ScreenshotDatabaseService.ElementScreenshotIds(List.of(34L)))).thenReturn(Map.of(34L, 56L));
 
         mockMvc.perform(get("/api/applications/12/stages/23/elements"))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.items[0].type").value("BUTTON"))
-               .andExpect(jsonPath("$.items[0]._links.screenshot.method").value("GET"))
-               .andExpect(jsonPath("$.items[0]._links.promote.templated").value(true))
+               .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Expose element navigation and management links without authentication adapter (items item 0 type)")
+    void shouldExposeElementNavigationAndManagementLinksWithoutAuthenticationAdapter_ItemsItem0Type() throws Exception {
+        PersistedElement element = new PersistedElement(34L, "Login", LocatorType.CSS, 12L, 23L, "#login",
+                ElementType.BUTTON);
+        when(elementDatabaseService.getElements(
+                new ElementDatabaseService.ElementPage(12L, 23L, 0, 20, false))).thenReturn(
+                        PagedResult.singlePage(List.of(element)));
+        when(screenshotDatabaseService.findAllIdsByElementIds(
+                new ScreenshotDatabaseService.ElementScreenshotIds(List.of(34L)))).thenReturn(Map.of(34L, 56L));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/elements"))
+               .andExpect(jsonPath("$.items[0].type").value("BUTTON"));
+    }
+
+    @Test
+    @DisplayName("Expose element navigation and management links without authentication adapter (items item 0 links screenshot method)")
+    void shouldExposeElementNavigationAndManagementLinksWithoutAuthenticationAdapter_ItemsItem0LinksScreenshotMethod()
+            throws Exception {
+        PersistedElement element = new PersistedElement(34L, "Login", LocatorType.CSS, 12L, 23L, "#login",
+                ElementType.BUTTON);
+        when(elementDatabaseService.getElements(
+                new ElementDatabaseService.ElementPage(12L, 23L, 0, 20, false))).thenReturn(
+                        PagedResult.singlePage(List.of(element)));
+        when(screenshotDatabaseService.findAllIdsByElementIds(
+                new ScreenshotDatabaseService.ElementScreenshotIds(List.of(34L)))).thenReturn(Map.of(34L, 56L));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/elements"))
+               .andExpect(jsonPath("$.items[0]._links.screenshot.method").value("GET"));
+    }
+
+    @Test
+    @DisplayName("Expose element navigation and management links without authentication adapter (items item 0 links promote templated)")
+    void shouldExposeElementNavigationAndManagementLinksWithoutAuthenticationAdapter_ItemsItem0LinksPromoteTemplated()
+            throws Exception {
+        PersistedElement element = new PersistedElement(34L, "Login", LocatorType.CSS, 12L, 23L, "#login",
+                ElementType.BUTTON);
+        when(elementDatabaseService.getElements(
+                new ElementDatabaseService.ElementPage(12L, 23L, 0, 20, false))).thenReturn(
+                        PagedResult.singlePage(List.of(element)));
+        when(screenshotDatabaseService.findAllIdsByElementIds(
+                new ScreenshotDatabaseService.ElementScreenshotIds(List.of(34L)))).thenReturn(Map.of(34L, 56L));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/elements"))
+               .andExpect(jsonPath("$.items[0]._links.promote.templated").value(true));
+    }
+
+    @Test
+    @DisplayName("Expose element navigation and management links without authentication adapter (links create method)")
+    void shouldExposeElementNavigationAndManagementLinksWithoutAuthenticationAdapter_LinksCreateMethod()
+            throws Exception {
+        PersistedElement element = new PersistedElement(34L, "Login", LocatorType.CSS, 12L, 23L, "#login",
+                ElementType.BUTTON);
+        when(elementDatabaseService.getElements(
+                new ElementDatabaseService.ElementPage(12L, 23L, 0, 20, false))).thenReturn(
+                        PagedResult.singlePage(List.of(element)));
+        when(screenshotDatabaseService.findAllIdsByElementIds(
+                new ScreenshotDatabaseService.ElementScreenshotIds(List.of(34L)))).thenReturn(Map.of(34L, 56L));
+
+        mockMvc.perform(get("/api/applications/12/stages/23/elements"))
                .andExpect(jsonPath("$._links.create.method").value("PUT"));
     }
 
     @Test
-    void shouldReturnTheContractValidationErrorForAnInvalidElementRequest() throws Exception {
+    @DisplayName("Return the contract validation error for an invalid element request (HTTP status)")
+    void shouldReturnTheContractValidationErrorForAnInvalidElementRequest_HTTPStatus() throws Exception {
         mockMvc.perform(put("/api/applications/12/stages/23/elements").contentType("application/json")
                                                                       .content("{\"label\":\" \"}"))
-               .andExpect(status().isBadRequest())
-               .andExpect(jsonPath("$.violations[0].code").value("ELEMENT_TYPE_NULL"))
-               .andExpect(jsonPath("$.violations[1].code").value("ELEMENT_LABEL_EMPTY"))
-               .andExpect(jsonPath("$.violations[2].code").value("ELEMENT_LOCATOR_STRING_EMPTY"))
+               .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid element request (violations item 0 code)")
+    void shouldReturnTheContractValidationErrorForAnInvalidElementRequest_ViolationsItem0Code() throws Exception {
+        mockMvc.perform(put("/api/applications/12/stages/23/elements").contentType("application/json")
+                                                                      .content("{\"label\":\" \"}"))
+               .andExpect(jsonPath("$.violations[0].code").value("ELEMENT_TYPE_NULL"));
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid element request (violations item 1 code)")
+    void shouldReturnTheContractValidationErrorForAnInvalidElementRequest_ViolationsItem1Code() throws Exception {
+        mockMvc.perform(put("/api/applications/12/stages/23/elements").contentType("application/json")
+                                                                      .content("{\"label\":\" \"}"))
+               .andExpect(jsonPath("$.violations[1].code").value("ELEMENT_LABEL_EMPTY"));
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid element request (violations item 2 code)")
+    void shouldReturnTheContractValidationErrorForAnInvalidElementRequest_ViolationsItem2Code() throws Exception {
+        mockMvc.perform(put("/api/applications/12/stages/23/elements").contentType("application/json")
+                                                                      .content("{\"label\":\" \"}"))
+               .andExpect(jsonPath("$.violations[2].code").value("ELEMENT_LOCATOR_STRING_EMPTY"));
+    }
+
+    @Test
+    @DisplayName("Return the contract validation error for an invalid element request (violations item 3 code)")
+    void shouldReturnTheContractValidationErrorForAnInvalidElementRequest_ViolationsItem3Code() throws Exception {
+        mockMvc.perform(put("/api/applications/12/stages/23/elements").contentType("application/json")
+                                                                      .content("{\"label\":\" \"}"))
                .andExpect(jsonPath("$.violations[3].code").value("ELEMENT_LOCATOR_TYPE_NULL"));
     }
 
+    @DisplayName("Should reject unsupported element screenshot content before persistence")
     @Test
     void shouldRejectUnsupportedElementScreenshotContentBeforePersistence() throws Exception {
         MockMultipartFile file = new MockMultipartFile("file", "notes.txt", "text/plain",
@@ -529,20 +1494,66 @@ class TrailsSecurityWithoutAuthenticationIntegrationTest {
     }
 
     @Test
-    void shouldExposeTestDataNavigationWithoutAuthenticationAdapter() throws Exception {
+    @DisplayName("Expose test data navigation without authentication adapter (HTTP status)")
+    void shouldExposeTestDataNavigationWithoutAuthenticationAdapter_HTTPStatus() throws Exception {
         when(testDataDatabaseService.listTestData(new TestDataDatabaseService.TestDataPage(0, 20, false))).thenReturn(
                 PagedResult.singlePage(
                         List.of(new TestDataSet(45L, "Credentials", Instant.parse("2026-10-03T12:00:00Z"),
                                 List.of(new TestDataEntry("username", "alice")), false))));
 
         mockMvc.perform(get("/api/test-data"))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.items[0].id").value(45))
-               .andExpect(jsonPath("$.items[0]._links.delete.method").value("DELETE"))
-               .andExpect(jsonPath("$._links.create.method").value("PUT"))
+               .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Expose test data navigation without authentication adapter (items item 0 id)")
+    void shouldExposeTestDataNavigationWithoutAuthenticationAdapter_ItemsItem0Id() throws Exception {
+        when(testDataDatabaseService.listTestData(new TestDataDatabaseService.TestDataPage(0, 20, false))).thenReturn(
+                PagedResult.singlePage(
+                        List.of(new TestDataSet(45L, "Credentials", Instant.parse("2026-10-03T12:00:00Z"),
+                                List.of(new TestDataEntry("username", "alice")), false))));
+
+        mockMvc.perform(get("/api/test-data"))
+               .andExpect(jsonPath("$.items[0].id").value(45));
+    }
+
+    @Test
+    @DisplayName("Expose test data navigation without authentication adapter (items item 0 links delete method)")
+    void shouldExposeTestDataNavigationWithoutAuthenticationAdapter_ItemsItem0LinksDeleteMethod() throws Exception {
+        when(testDataDatabaseService.listTestData(new TestDataDatabaseService.TestDataPage(0, 20, false))).thenReturn(
+                PagedResult.singlePage(
+                        List.of(new TestDataSet(45L, "Credentials", Instant.parse("2026-10-03T12:00:00Z"),
+                                List.of(new TestDataEntry("username", "alice")), false))));
+
+        mockMvc.perform(get("/api/test-data"))
+               .andExpect(jsonPath("$.items[0]._links.delete.method").value("DELETE"));
+    }
+
+    @Test
+    @DisplayName("Expose test data navigation without authentication adapter (links create method)")
+    void shouldExposeTestDataNavigationWithoutAuthenticationAdapter_LinksCreateMethod() throws Exception {
+        when(testDataDatabaseService.listTestData(new TestDataDatabaseService.TestDataPage(0, 20, false))).thenReturn(
+                PagedResult.singlePage(
+                        List.of(new TestDataSet(45L, "Credentials", Instant.parse("2026-10-03T12:00:00Z"),
+                                List.of(new TestDataEntry("username", "alice")), false))));
+
+        mockMvc.perform(get("/api/test-data"))
+               .andExpect(jsonPath("$._links.create.method").value("PUT"));
+    }
+
+    @Test
+    @DisplayName("Expose test data navigation without authentication adapter (links create href)")
+    void shouldExposeTestDataNavigationWithoutAuthenticationAdapter_LinksCreateHref() throws Exception {
+        when(testDataDatabaseService.listTestData(new TestDataDatabaseService.TestDataPage(0, 20, false))).thenReturn(
+                PagedResult.singlePage(
+                        List.of(new TestDataSet(45L, "Credentials", Instant.parse("2026-10-03T12:00:00Z"),
+                                List.of(new TestDataEntry("username", "alice")), false))));
+
+        mockMvc.perform(get("/api/test-data"))
                .andExpect(jsonPath("$._links.create.href").value("/api/test-data"));
     }
 
+    @DisplayName("Should return the contract validation error for an invalid test data request")
     @Test
     void shouldReturnTheContractValidationErrorForAnInvalidTestDataRequest() throws Exception {
         mockMvc.perform(put("/api/test-data").contentType("application/json")
@@ -562,27 +1573,64 @@ class TrailsUnrestrictedRestBoundaryHttpTest {
     private int port;
 
     @Test
-    void shouldPreserveUnrestrictedRestProblemScopeThroughServletErrorDispatch() throws Exception {
+    @DisplayName("Return Protocol Problem For Api Error Dispatch")
+    void shouldReturnProtocolProblemForApiErrorDispatch() throws Exception {
         assertProblem(request("GET", "/api/error-dispatch-probe"), 400, "PROTOCOL");
-        assertProblem(request("GET", "/user/error-dispatch-probe"), 400, "PROTOCOL");
-        assertProblem(request("GET", "/api/not-present"), 404, "NOT_FOUND");
-        assertProblem(request("GET", "/user/not-present"), 404, "NOT_FOUND");
-        java.net.http.HttpResponse<String> outside = request("GET", "/outside/error-dispatch-probe");
-        assertThat(outside.statusCode()).isEqualTo(400);
-        assertThat(outside.body()).doesNotContain("\"category\"");
-        java.net.http.HttpResponse<String> mcp = request("GET", "/mcp/not-present");
-        assertThat(mcp.statusCode()).isEqualTo(404);
-        assertThat(mcp.body()).doesNotContain("\"category\"");
-        assertThat(request("GET", "/api/capabilities").statusCode()).isEqualTo(200);
     }
 
     @Test
-    void shouldPreserveAllowAndProtocolStatusesWithoutAuthentication() throws Exception {
+    @DisplayName("Return Protocol Problem For User Error Dispatch")
+    void shouldReturnProtocolProblemForUserErrorDispatch() throws Exception {
+        assertProblem(request("GET", "/user/error-dispatch-probe"), 400, "PROTOCOL");
+    }
+
+    @Test
+    @DisplayName("Return Not Found Problem For Missing Api Resource")
+    void shouldReturnNotFoundProblemForMissingApiResource() throws Exception {
+        assertProblem(request("GET", "/api/not-present"), 404, "NOT_FOUND");
+    }
+
+    @Test
+    @DisplayName("Return Not Found Problem For Missing User Resource")
+    void shouldReturnNotFoundProblemForMissingUserResource() throws Exception {
+        assertProblem(request("GET", "/user/not-present"), 404, "NOT_FOUND");
+    }
+
+    @Test
+    @DisplayName("Keep Outside Errors Outside Rest Scope")
+    void shouldKeepOutsideErrorsOutsideRestScope() throws Exception {
+        var response = request("GET", "/outside/error-dispatch-probe");
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(response.body()).doesNotContain("\"category\"");
+    }
+
+    @Test
+    @DisplayName("Keep Mcp Errors Outside Rest Scope")
+    void shouldKeepMcpErrorsOutsideRestScope() throws Exception {
+        var response = request("GET", "/mcp/not-present");
+        assertThat(response.statusCode()).isEqualTo(404);
+        assertThat(response.body()).doesNotContain("\"category\"");
+    }
+
+    @Test
+    @DisplayName("Keep Api Available After Error Dispatch")
+    void shouldKeepApiAvailableAfterErrorDispatch() throws Exception {
+        request("GET", "/api/error-dispatch-probe");
+        assertThat(request("GET", "/api/capabilities").statusCode()).isEqualTo(200);
+    }
+
+    @DisplayName("Preserve the Allow header without authentication")
+    @Test
+    void shouldPreserveAllowHeaderWithoutAuthentication() throws Exception {
         java.net.http.HttpResponse<String> method = request("POST", "/api/capabilities");
         assertProblem(method, 405, "PROTOCOL");
         assertThat(method.headers()
                          .firstValue("Allow")).isPresent();
+    }
 
+    @Test
+    @DisplayName("Classify unsupported media without authentication as protocol")
+    void shouldClassifyUnsupportedMediaWithoutAuthentication() throws Exception {
         java.net.http.HttpResponse<String> media = java.net.http.HttpClient.newHttpClient()
                                                                            .send(java.net.http.HttpRequest.newBuilder(
                                                                                    uri("/api/applications"))
@@ -593,6 +1641,11 @@ class TrailsUnrestrictedRestBoundaryHttpTest {
                                                                                                           .build(),
                                                                                    java.net.http.HttpResponse.BodyHandlers.ofString());
         assertProblem(media, 415, "PROTOCOL");
+    }
+
+    @Test
+    @DisplayName("Classify unacceptable media without authentication as protocol")
+    void shouldClassifyUnacceptableMediaWithoutAuthentication() throws Exception {
         java.net.http.HttpResponse<String> accept = java.net.http.HttpClient.newHttpClient()
                                                                             .send(java.net.http.HttpRequest.newBuilder(
                                                                                     uri("/api/capabilities"))

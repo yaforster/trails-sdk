@@ -8,6 +8,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -36,27 +37,32 @@ class TrailsEndpointSecurityHttpTest {
     @Value("${local.server.port}")
     private int port;
 
+    @DisplayName("Should challenge missing credentials when container decodes endpoint path")
     @ParameterizedTest
     @ValueSource(strings = {"/agent", "/%61gent"})
     void shouldChallengeMissingCredentials_whenContainerDecodesEndpointPath(String path) throws Exception {
         assertThat(get(HttpClient.newHttpClient(), path).statusCode()).isEqualTo(401);
     }
 
+    @DisplayName("Should challenge rejected credentials when manager rejects token")
     @Test
     void shouldChallengeRejectedCredentials_whenManagerRejectsToken() throws Exception {
         assertThat(get(HttpClient.newHttpClient(), "/agent", "X-Agent", "invalid").statusCode()).isEqualTo(401);
     }
 
+    @DisplayName("Should challenge malformed credentials when converter rejects token")
     @Test
     void shouldChallengeMalformedCredentials_whenConverterRejectsToken() throws Exception {
         assertThat(get(HttpClient.newHttpClient(), "/agent", "X-Agent", "malformed").statusCode()).isEqualTo(401);
     }
 
+    @DisplayName("Should retain unauthorized policy when authentication service fails")
     @Test
     void shouldRetainUnauthorizedPolicy_whenAuthenticationServiceFails() throws Exception {
         assertThat(get(HttpClient.newHttpClient(), "/agent", "X-Agent", "unavailable").statusCode()).isEqualTo(401);
     }
 
+    @DisplayName("Should continue with endpoint identity when credentials are valid")
     @ParameterizedTest
     @ValueSource(strings = {"/agent", "/%61gent"})
     void shouldContinueWithEndpointIdentity_whenCredentialsAreValid(String path) throws Exception {
@@ -64,6 +70,7 @@ class TrailsEndpointSecurityHttpTest {
         assertThat(List.of(response.statusCode(), response.body())).containsExactly(200, "first:false");
     }
 
+    @DisplayName("Should use each endpoints converter and manager when multiple endpoints are registered")
     @Test
     void shouldUseEachEndpointsConverterAndManager_whenMultipleEndpointsAreRegistered() throws Exception {
         HttpClient client = HttpClient.newHttpClient();
@@ -72,6 +79,7 @@ class TrailsEndpointSecurityHttpTest {
                 get(client, "/other", "X-Other", "first-key").statusCode())).containsExactly("second:false", 401, 401);
     }
 
+    @DisplayName("Should require credentials on every request when client retains cookies")
     @Test
     void shouldRequireCredentialsOnEveryRequest_whenClientRetainsCookies() throws Exception {
         HttpClient client = HttpClient.newBuilder()
@@ -83,12 +91,14 @@ class TrailsEndpointSecurityHttpTest {
                 get(client, "/agent").statusCode())).containsExactly(200, List.of(), 401);
     }
 
+    @DisplayName("Should reject endpoint credentials when accessing user routes")
     @ParameterizedTest
     @ValueSource(strings = {"/api/security-probe", "/user/security-probe"})
     void shouldRejectEndpointCredentials_whenAccessingUserRoutes(String path) throws Exception {
         assertThat(get(HttpClient.newHttpClient(), path, "X-Agent", "first-key").statusCode()).isEqualTo(401);
     }
 
+    @DisplayName("Should reject user credentials when accessing endpoint")
     @Test
     void shouldRejectUserCredentials_whenAccessingEndpoint() throws Exception {
         assertThat(
@@ -96,6 +106,7 @@ class TrailsEndpointSecurityHttpTest {
                         401);
     }
 
+    @DisplayName("Should ignore and preserve user session when authenticating endpoint")
     @Test
     void shouldIgnoreAndPreserveUserSession_whenAuthenticatingEndpoint() throws Exception {
         HttpClient client = HttpClient.newBuilder()
@@ -109,6 +120,7 @@ class TrailsEndpointSecurityHttpTest {
                                 "tester");
     }
 
+    @DisplayName("Should match only exact endpoint when request uses longer path")
     @Test
     void shouldMatchOnlyExactEndpoint_whenRequestUsesLongerPath() throws Exception {
         assertThat(get(HttpClient.newHttpClient(), "/agent/child").statusCode()).isEqualTo(404);

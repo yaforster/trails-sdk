@@ -6,11 +6,13 @@ import io.github.yaforster.trails.core.test.TestExecutionContexts;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ExecutionClockTest {
+    @DisplayName("Should use execution zone when computing relative date")
     @Test
     void shouldUseExecutionZone_whenComputingRelativeDate() {
         Clock tokyoClock = Clock.fixed(Instant.parse("2026-11-05T23:30:00Z"), ZoneId.of("Asia/Tokyo"));
@@ -21,6 +23,7 @@ class ExecutionClockTest {
         assertThat(value).isEqualTo("2026-11-07");
     }
 
+    @DisplayName("Should use execution instant when formatting timestamp")
     @Test
     void shouldUseExecutionInstant_whenFormattingTimestamp() {
         Clock tokyoClock = Clock.fixed(Instant.parse("2026-11-05T23:30:00Z"), ZoneId.of("Asia/Tokyo"));

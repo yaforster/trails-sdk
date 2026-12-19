@@ -9,11 +9,13 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.*;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.*;
 import static org.assertj.core.api.Assertions.*;
 
 class TestRunShutdownTest {
+    @DisplayName("Should publish both failures when shutdown interrupts running and cancels queued run")
     @Test
     void shouldPublishBothFailures_whenShutdownInterruptsRunningAndCancelsQueuedRun() throws Exception {
         CountDownLatch running = new CountDownLatch(1);

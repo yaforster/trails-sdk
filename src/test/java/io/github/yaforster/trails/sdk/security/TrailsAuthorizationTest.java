@@ -9,6 +9,7 @@ import io.github.yaforster.trails.sdk.composition.TrailsPrintingRegistration;
 import io.github.yaforster.trails.sdk.composition.TrailsUserIdentity;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.TestingAuthenticationToken;
@@ -20,6 +21,7 @@ import static org.mockito.Mockito.mock;
 
 class TrailsAuthorizationTest {
 
+    @DisplayName("Should permit every operation without roles when access is unrestricted")
     @Test
     void shouldPermitEveryOperationWithoutRoles_whenAccessIsUnrestricted() {
         TrailsAuthenticationRegistration registration = new TrailsAuthenticationRegistration(new AdapterId("none"),
@@ -34,6 +36,7 @@ class TrailsAuthorizationTest {
                 authorization.canReportDeployments(null), authorization.canPromoteResources())).containsOnly(true);
     }
 
+    @DisplayName("Should permit resource management without authentication adapter")
     @Test
     void shouldPermitResourceManagementWithoutAuthenticationAdapter() {
         TrailsAuthorization authorization = new TrailsAuthorization(composition(Optional.empty()),
@@ -42,6 +45,7 @@ class TrailsAuthorizationTest {
         assertThat(authorization.canManageResources(null)).isTrue();
     }
 
+    @DisplayName("Should permit test execution for configured tester role")
     @Test
     void shouldPermitTestExecutionForConfiguredTesterRole() {
         TrailsAuthorization authorization = new TrailsAuthorization(
@@ -51,6 +55,7 @@ class TrailsAuthorizationTest {
         assertThat(authorization.canExecuteTests(authentication)).isTrue();
     }
 
+    @DisplayName("Should permit user management for configured admin role")
     @Test
     void shouldPermitUserManagementForConfiguredAdminRole() {
         TrailsAuthorization authorization = new TrailsAuthorization(
@@ -59,6 +64,7 @@ class TrailsAuthorizationTest {
         assertThat(authorization.canManageUsers(authenticated("admin"))).isTrue();
     }
 
+    @DisplayName("Should permit deployment reporting for configured reporter role")
     @Test
     void shouldPermitDeploymentReportingForConfiguredReporterRole() {
         TrailsAuthorization authorization = new TrailsAuthorization(
@@ -67,6 +73,7 @@ class TrailsAuthorizationTest {
         assertThat(authorization.canReportDeployments(authenticated("reporter"))).isTrue();
     }
 
+    @DisplayName("Should reject anonymous authentication when an adapter is registered")
     @Test
     void shouldRejectAnonymousAuthenticationWhenAnAdapterIsRegistered() {
         TrailsAuthorization authorization = new TrailsAuthorization(
@@ -77,6 +84,7 @@ class TrailsAuthorizationTest {
         assertThat(authorization.canExecuteTests(anonymous)).isFalse();
     }
 
+    @DisplayName("Should reject authentication adapter without every trails role")
     @Test
     void shouldRejectAuthenticationAdapterWithoutEveryTrailsRole() {
         assertThatIllegalStateException().isThrownBy(() -> new TrailsAuthorization(

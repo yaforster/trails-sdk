@@ -3,6 +3,7 @@ package io.github.yaforster.trails.adapter.api.rest.common.mapper;
 import io.github.yaforster.trails.adapter.api.rest.ApiRequestValidationException;
 import io.github.yaforster.trails.core.data.TrailsScreenshotFileBuilder;
 import java.io.IOException;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -12,6 +13,7 @@ import static org.mockito.Mockito.when;
 
 class ScreenshotFileRequestMapperTest {
 
+    @DisplayName("Should expose unreadable upload as contract validation failure")
     @Test
     void shouldExposeUnreadableUploadAsContractValidationFailure() throws Exception {
         MultipartFile file = mock(MultipartFile.class);
@@ -27,6 +29,7 @@ class ScreenshotFileRequestMapperTest {
                                                    .isEqualTo("ELEMENT_SCREENSHOT_FILE_UNREADABLE");
     }
 
+    @DisplayName("Should expose unsupported upload as contract validation failure")
     @Test
     void shouldExposeUnsupportedUploadAsContractValidationFailure() {
         MultipartFile file = mock(MultipartFile.class);

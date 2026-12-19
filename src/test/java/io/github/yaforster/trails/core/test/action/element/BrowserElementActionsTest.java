@@ -7,6 +7,7 @@ import io.github.yaforster.trails.core.test.action.value.FixedValueInstruction;
 import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import io.github.yaforster.trails.core.test.result.ValidationFailure;
 import io.github.yaforster.trails.core.test.result.Success;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -19,6 +20,7 @@ class BrowserElementActionsTest {
 
     private static final Locator LOCATOR = new Locator(LocatorType.XPATH, "//input");
 
+    @DisplayName("Check existence returns success when port finds element")
     @Test
     void checkExistence_returnsSuccess_whenPortFindsElement() {
         Result result = CheckExistenceAction.builder()
@@ -34,6 +36,7 @@ class BrowserElementActionsTest {
         assertInstanceOf(Success.class, result);
     }
 
+    @DisplayName("Check existence returns validation failure when port does not find element")
     @Test
     void checkExistence_returnsValidationFailure_whenPortDoesNotFindElement() {
         ValidationFailure result = assertInstanceOf(ValidationFailure.class, CheckExistenceAction.builder()
@@ -50,6 +53,7 @@ class BrowserElementActionsTest {
         assertEquals("The required web page element was not found.", result.getResultMessage());
     }
 
+    @DisplayName("Check existence returns technical failure when port fails and screenshot fails")
     @Test
     void checkExistence_returnsTechnicalFailure_whenPortFailsAndScreenshotFails() {
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession().elementExistsFailure(
@@ -72,6 +76,7 @@ class BrowserElementActionsTest {
         assertNull(result.getBase64Screenshot());
     }
 
+    @DisplayName("Click returns tag name and screenshot from browser port")
     @Test
     void click_returnsTagNameAndScreenshot_fromBrowserPort() {
         Result result = ClickAction.builder()
@@ -87,6 +92,7 @@ class BrowserElementActionsTest {
         assertEquals("button was successfully clicked on.", result.getResultMessage());
     }
 
+    @DisplayName("Click returns technical failure when port fails")
     @Test
     void click_returnsTechnicalFailure_whenPortFails() {
         TechnicalFailure result = assertInstanceOf(TechnicalFailure.class, ClickAction.builder()
@@ -104,6 +110,7 @@ class BrowserElementActionsTest {
         assertEquals("Could not interact with the required web page element.", result.getResultMessage());
     }
 
+    @DisplayName("Typing delegates configured clear and delay to browser port")
     @Test
     void typing_delegatesConfiguredClearAndDelay_toBrowserPort() {
         Result result = TypingAction.builder()
@@ -121,6 +128,7 @@ class BrowserElementActionsTest {
         assertEquals("Value was successfully typed into textarea.", result.getResultMessage());
     }
 
+    @DisplayName("Text check returns validation failure when text does not contain expected value")
     @Test
     void textCheck_returnsValidationFailure_whenTextDoesNotContainExpectedValue() {
         Result result = TextCheckAction.builder()
@@ -137,6 +145,7 @@ class BrowserElementActionsTest {
         assertInstanceOf(ValidationFailure.class, result);
     }
 
+    @DisplayName("Should report successful text check without stray punctuation")
     @Test
     void shouldReportSuccessfulTextCheckWithoutStrayPunctuation() {
         Result result = TextCheckAction.builder()
@@ -153,6 +162,7 @@ class BrowserElementActionsTest {
         assertEquals("The search string was successfully located in p.", result.getResultMessage());
     }
 
+    @DisplayName("Element value check reads configured value source through browser port")
     @Test
     void elementValueCheck_readsConfiguredValueSourceThroughBrowserPort() {
         Result result = ElementValueCheckAction.builder()
@@ -171,6 +181,7 @@ class BrowserElementActionsTest {
         assertInstanceOf(Success.class, result);
     }
 
+    @DisplayName("Element value check returns validation failure when value is missing")
     @Test
     void elementValueCheck_returnsValidationFailure_whenValueIsMissing() {
         Result result = ElementValueCheckAction.builder()
@@ -188,6 +199,7 @@ class BrowserElementActionsTest {
         assertInstanceOf(ValidationFailure.class, result);
     }
 
+    @DisplayName("Select returns selected control tag name from browser port")
     @Test
     void select_returnsSelectedControlTagName_fromBrowserPort() {
         Result result = SelectAction.builder()
@@ -204,6 +216,7 @@ class BrowserElementActionsTest {
         assertEquals("The target value was successfully selected from p-select.", result.getResultMessage());
     }
 
+    @DisplayName("Select returns technical failure when browser port cannot select")
     @Test
     void select_returnsTechnicalFailure_whenBrowserPortCannotSelect() {
         Result result = SelectAction.builder()

@@ -1,11 +1,13 @@
 package io.github.yaforster.trails.core.deletion;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DeletionFailureTest {
 
+    @DisplayName("Should use safe message when created from exception")
     @Test
     void shouldUseSafeMessage_whenCreatedFromException() {
         DeletionFailure failure = new DeletionFailure(1L,

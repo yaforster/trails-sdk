@@ -7,11 +7,13 @@ import io.github.yaforster.trails.core.ValidationViolation;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TestPlanActionGraphRequestValidatorTest {
+    @DisplayName("Should report configured limits when definition would expand beyond them")
     @Test
     void shouldReportConfiguredLimits_whenDefinitionWouldExpandBeyondThem() {
         ActionDefinitionDTO first = action(1L, 2L).details(new SwitchWebsiteDetailsDTO());
@@ -24,6 +26,7 @@ class TestPlanActionGraphRequestValidatorTest {
                               .containsExactly("TEST_PLAN_ACTION_GRAPH_LIMIT_EXCEEDED");
     }
 
+    @DisplayName("Should reject cyclic action graph")
     @Test
     void shouldRejectCyclicActionGraph() {
         List<ValidationViolation> violations = validate(definition(action(1L, 2L), action(2L, 1L)));
@@ -33,6 +36,7 @@ class TestPlanActionGraphRequestValidatorTest {
                                       "TEST_PLAN_ACTION_GRAPH_CYCLIC");
     }
 
+    @DisplayName("Should reject missing action details before domain mapping")
     @Test
     void shouldRejectMissingActionDetailsBeforeDomainMapping() {
         List<ValidationViolation> violations = validate(definition(action(1L)));
@@ -41,6 +45,7 @@ class TestPlanActionGraphRequestValidatorTest {
                               .containsExactly("TEST_PLAN_ACTION_DETAILS_NULL");
     }
 
+    @DisplayName("Should reject duplicate and unknown next action references")
     @Test
     void shouldRejectDuplicateAndUnknownNextActionReferences() {
         List<ValidationViolation> violations = validate(definition(action(1L, 2L, 2L, 3L), action(2L)));
@@ -51,6 +56,7 @@ class TestPlanActionGraphRequestValidatorTest {
                                       "TEST_PLAN_NEXT_ACTION_REFERENCE_ID_UNKNOWN");
     }
 
+    @DisplayName("Should accept acyclic graph with one starting action when details are provided")
     @Test
     void shouldAcceptAcyclicGraphWithOneStartingActionWhenDetailsAreProvided() {
         ActionDefinitionDTO first = action(1L, 2L);

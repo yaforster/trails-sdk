@@ -1,6 +1,7 @@
 package io.github.yaforster.trails.core.data;
 
 import io.github.yaforster.trails.core.TrailsTest;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.awt.*;
@@ -10,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ImageDimensionReaderTest extends TrailsTest {
 
+    @DisplayName("Should return PNG dimensions when read")
     @Test
     void read_shouldReturnPngDimensions() {
         Dimension dimension = ImageDimensionReader.read(imageBytes("png", 4, 3), ImageType.PNG);
@@ -17,6 +19,7 @@ class ImageDimensionReaderTest extends TrailsTest {
         assertThat(dimension).isEqualTo(new Dimension(4, 3));
     }
 
+    @DisplayName("Should return vp8x WEBP dimensions when read")
     @Test
     void read_shouldReturnVp8xWebpDimensions() {
         Dimension dimension = ImageDimensionReader.read(webpBytes(4, 3), ImageType.WEBP);
@@ -24,6 +27,7 @@ class ImageDimensionReaderTest extends TrailsTest {
         assertThat(dimension).isEqualTo(new Dimension(4, 3));
     }
 
+    @DisplayName("Should reject unreadable supported image when read")
     @Test
     void read_shouldRejectUnreadableSupportedImage() {
         TrailsScreenshotProcessingException exception = assertThrows(TrailsScreenshotProcessingException.class,

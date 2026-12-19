@@ -9,6 +9,7 @@ import io.github.yaforster.trails.app.services.TimeSource;
 import io.github.yaforster.trails.core.data.ResultIndicator;
 import io.github.yaforster.trails.core.data.TestRunTerminalStatus;
 import io.github.yaforster.trails.core.persisted.PersistedTestRunResult;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Timestamp;
@@ -19,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class TestExecutionEventHubTest {
 
+    @DisplayName("Should retain only terminal events for replay")
     @Test
     void shouldRetainOnlyTerminalEventsForReplay() {
         TestExecutionEventHub eventHub = eventHub(0L);
@@ -31,6 +33,7 @@ class TestExecutionEventHubTest {
         assertThat(eventHub.terminalEventCount()).isOne();
     }
 
+    @DisplayName("Should expire retained terminal event after replay window")
     @Test
     void shouldExpireRetainedTerminalEventAfterReplayWindow() {
         AtomicLong clock = new AtomicLong();
@@ -42,6 +45,7 @@ class TestExecutionEventHubTest {
         assertThat(eventHub.terminalEvent(executionId)).isNull();
     }
 
+    @DisplayName("Should publish persisted failed outcome as terminal failure event")
     @Test
     void shouldPublishPersistedFailedOutcomeAsTerminalFailureEvent() {
         TestExecutionEventHub eventHub = eventHub(0L);

@@ -12,6 +12,7 @@ import io.github.yaforster.trails.core.test.TestPlanRunDefinition;
 import io.github.yaforster.trails.core.notification.EmailRecipients;
 import io.github.yaforster.trails.sdk.notification.NotifierDispatcher;
 import io.github.yaforster.trails.sdk.notification.TerminalRunNotification;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -29,23 +30,9 @@ import static org.mockito.Mockito.*;
 
 class TestExecutionCoordinatorTest {
 
-    private static TestService.TestRunLifecycle capturedLifecycle(TestService testService) {
-        @SuppressWarnings("unchecked")
-        ArgumentCaptor<List<TestService.TestRunExecution>> executions = ArgumentCaptor.forClass(List.class);
-        verify(testService).runTests(executions.capture());
-        return executions.getValue()
-                         .get(0)
-                         .lifecycle();
-    }
-
-    private static TestRunTerminalOutcome outcome(TestRunTerminalStatus status) {
-        PersistedTestRunResult result = new PersistedTestRunResult(99L, 1L, 2L, 3L, new Timestamp(1L),
-                ResultIndicator.SUCCESS, "Plan label");
-        return new TestRunTerminalOutcome(result, status);
-    }
-
     @Test
-    void shouldPublishTerminalEventBeforeDispatchingNotification_whenExecutionCompletes() {
+    @DisplayName("Terminal event is published before notification dispatch")
+    void shouldPublishTerminalEventBeforeDispatchingNotification() {
         TestService testService = mock();
         TestExecutionEventPublisher events = mock();
         NotifierDispatcher notifiers = mock();
@@ -56,8 +43,15 @@ class TestExecutionCoordinatorTest {
                 Optional.of(new EmailRecipients(List.of("alice@example.test"))));
 
         coordinator.executeTests(List.of(execution));
-        TestService.TestRunLifecycle lifecycle = capturedLifecycle(testService);
-        TestRunTerminalOutcome outcome = outcome(TestRunTerminalStatus.COMPLETED);
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<TestService.TestRunExecution>> executions = ArgumentCaptor.forClass(List.class);
+        verify(testService).runTests(executions.capture());
+        TestService.TestRunLifecycle lifecycle = executions.getValue()
+                                                           .getFirst()
+                                                           .lifecycle();
+        TestRunTerminalOutcome outcome = new TestRunTerminalOutcome(
+                new PersistedTestRunResult(99L, 1L, 2L, 3L, new Timestamp(1L), ResultIndicator.SUCCESS, "Plan label"),
+                TestRunTerminalStatus.COMPLETED);
         URI resultUri = URI.create("/api/testruns/1/2/99");
         when(events.publishTerminal(executionId, outcome)).thenReturn(Optional.of(resultUri));
         lifecycle.onStart()
@@ -70,14 +64,47 @@ class TestExecutionCoordinatorTest {
              .publishStarted(executionId);
         order.verify(events)
              .publishTerminal(executionId, outcome);
-        ArgumentCaptor<TerminalRunNotification> notification = ArgumentCaptor.forClass(TerminalRunNotification.class);
         order.verify(notifiers)
-             .dispatch(notification.capture());
+             .dispatch(org.mockito.ArgumentMatchers.any(TerminalRunNotification.class));
+    }
+
+    @Test
+    @DisplayName("Notification contains the persisted result and recipients")
+    void shouldDispatchNotificationWithPersistedResult() {
+        TestService testService = mock();
+        TestExecutionEventPublisher events = mock();
+        NotifierDispatcher notifiers = mock();
+        TestExecutionCoordinator coordinator = new TestExecutionCoordinator(testService, events, notifiers);
+        UUID executionId = UUID.randomUUID();
+        TestExecutionFacadeService.TestExecution execution = new TestExecutionFacadeService.TestExecution(executionId,
+                new TestPlanRunDefinition(1L, List.of(Browser.CHROME)),
+                Optional.of(new EmailRecipients(List.of("alice@example.test"))));
+
+        coordinator.executeTests(List.of(execution));
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<TestService.TestRunExecution>> executions = ArgumentCaptor.forClass(List.class);
+        verify(testService).runTests(executions.capture());
+        TestService.TestRunLifecycle lifecycle = executions.getValue()
+                                                           .getFirst()
+                                                           .lifecycle();
+        TestRunTerminalOutcome outcome = new TestRunTerminalOutcome(
+                new PersistedTestRunResult(99L, 1L, 2L, 3L, new Timestamp(1L), ResultIndicator.SUCCESS, "Plan label"),
+                TestRunTerminalStatus.COMPLETED);
+        URI resultUri = URI.create("/api/testruns/1/2/99");
+        when(events.publishTerminal(executionId, outcome)).thenReturn(Optional.of(resultUri));
+        lifecycle.onStart()
+                 .run();
+        lifecycle.onTerminal()
+                 .accept(outcome);
+
+        ArgumentCaptor<TerminalRunNotification> notification = ArgumentCaptor.forClass(TerminalRunNotification.class);
+        verify(notifiers).dispatch(notification.capture());
         assertThat(notification.getValue()).isEqualTo(
                 new TerminalRunNotification(executionId, 99L, TestRunTerminalStatus.COMPLETED, ResultIndicator.SUCCESS,
                         Optional.of(resultUri), execution.emailRecipients()));
     }
 
+    @DisplayName("Should publish unpersisted failure without dispatching notification when result cannot be persisted")
     @Test
     void shouldPublishUnpersistedFailureWithoutDispatchingNotification_whenResultCannotBePersisted() {
         TestService testService = mock();
@@ -88,13 +115,20 @@ class TestExecutionCoordinatorTest {
 
         coordinator.executeTests(List.of(new TestExecutionFacadeService.TestExecution(executionId,
                 new TestPlanRunDefinition(1L, List.of(Browser.CHROME)))));
-        capturedLifecycle(testService).onUnpersistedFailure()
-                                      .accept(new IllegalStateException("database unavailable"));
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<TestService.TestRunExecution>> executions = ArgumentCaptor.forClass(List.class);
+        verify(testService).runTests(executions.capture());
+        TestService.TestRunLifecycle lifecycle = executions.getValue()
+                                                           .getFirst()
+                                                           .lifecycle();
+        lifecycle.onUnpersistedFailure()
+                 .accept(new IllegalStateException("database unavailable"));
 
         verify(events).publishUnpersistedFailure(executionId);
         verifyNoInteractions(notifiers);
     }
 
+    @DisplayName("Should dispatch failed terminal status when execution fails after persistence")
     @Test
     void shouldDispatchFailedTerminalStatus_whenExecutionFailsAfterPersistence() {
         TestService testService = mock();
@@ -105,8 +139,15 @@ class TestExecutionCoordinatorTest {
 
         coordinator.executeTests(List.of(new TestExecutionFacadeService.TestExecution(executionId,
                 new TestPlanRunDefinition(1L, List.of(Browser.CHROME)))));
-        capturedLifecycle(testService).onTerminal()
-                                      .accept(outcome(TestRunTerminalStatus.FAILED));
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<TestService.TestRunExecution>> executions = ArgumentCaptor.forClass(List.class);
+        verify(testService).runTests(executions.capture());
+        TestService.TestRunLifecycle lifecycle = executions.getValue()
+                                                           .getFirst()
+                                                           .lifecycle();
+        lifecycle.onTerminal()
+                 .accept(new TestRunTerminalOutcome(new PersistedTestRunResult(99L, 1L, 2L, 3L, new Timestamp(1L),
+                         ResultIndicator.SUCCESS, "Plan label"), TestRunTerminalStatus.FAILED));
 
         ArgumentCaptor<TerminalRunNotification> notification = ArgumentCaptor.forClass(TerminalRunNotification.class);
         verify(notifiers).dispatch(notification.capture());
@@ -114,6 +155,7 @@ class TestExecutionCoordinatorTest {
                                .status()).isEqualTo(TestRunTerminalStatus.FAILED);
     }
 
+    @DisplayName("Should preserve persisted test outcome when execution completes")
     @ParameterizedTest
     @EnumSource(ResultIndicator.class)
     void shouldPreservePersistedTestOutcome_whenExecutionCompletes(ResultIndicator indicator) {
@@ -126,8 +168,14 @@ class TestExecutionCoordinatorTest {
         PersistedTestRunResult result = new PersistedTestRunResult(99L, 1L, 2L, 3L, new Timestamp(1L), indicator,
                 "Plan");
 
-        capturedLifecycle(testService).onTerminal()
-                                      .accept(new TestRunTerminalOutcome(result, TestRunTerminalStatus.COMPLETED));
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<TestService.TestRunExecution>> executions = ArgumentCaptor.forClass(List.class);
+        verify(testService).runTests(executions.capture());
+        TestService.TestRunLifecycle lifecycle = executions.getValue()
+                                                           .getFirst()
+                                                           .lifecycle();
+        lifecycle.onTerminal()
+                 .accept(new TestRunTerminalOutcome(result, TestRunTerminalStatus.COMPLETED));
 
         ArgumentCaptor<TerminalRunNotification> notification = ArgumentCaptor.forClass(TerminalRunNotification.class);
         verify(notifiers).dispatch(notification.capture());

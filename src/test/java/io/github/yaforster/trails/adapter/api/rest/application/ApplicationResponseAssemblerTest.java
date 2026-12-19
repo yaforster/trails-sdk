@@ -6,11 +6,13 @@ import io.github.yaforster.trails.core.persisted.PersistedApplication;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ApplicationResponseAssemblerTest {
+    @DisplayName("Should keep retirement scope across pages when inventory and permissions are supplied")
     @Test
     void shouldKeepRetirementScopeAcrossPages_whenInventoryAndPermissionsAreSupplied() {
         PagedResult<PersistedApplication> page = new PagedResult<>(List.of(), 1, 10, 25);
@@ -29,6 +31,7 @@ class ApplicationResponseAssemblerTest {
                                "/api/applications?page=2&size=10&includeRetired=true");
     }
 
+    @DisplayName("Should publish child link only when supplied inventory contains application")
     @Test
     void shouldPublishChildLink_onlyWhenSuppliedInventoryContainsApplication() {
         PersistedApplication application = new PersistedApplication(7L, "app", true);

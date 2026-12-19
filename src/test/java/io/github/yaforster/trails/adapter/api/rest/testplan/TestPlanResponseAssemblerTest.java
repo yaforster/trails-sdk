@@ -3,12 +3,14 @@ package io.github.yaforster.trails.adapter.api.rest.testplan;
 import io.github.yaforster.trails.adapter.api.rest.model.LinkDTO;
 import io.github.yaforster.trails.core.persisted.PersistedTestPlan;
 import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TestPlanResponseAssemblerTest {
 
+    @DisplayName("Should offer execution without mutation when only execution is permitted")
     @Test
     void shouldOfferExecutionWithoutMutation_whenOnlyExecutionIsPermitted() {
         PersistedTestPlan plan = new PersistedTestPlan(3L, 1L, 2L, "plan");
@@ -24,6 +26,7 @@ class TestPlanResponseAssemblerTest {
                          .doesNotContainKeys("delete", "promote");
     }
 
+    @DisplayName("Should offer mutation without execution when only management is permitted")
     @Test
     void shouldOfferMutationWithoutExecution_whenOnlyManagementIsPermitted() {
         PersistedTestPlan plan = new PersistedTestPlan(3L, 1L, 2L, "plan");

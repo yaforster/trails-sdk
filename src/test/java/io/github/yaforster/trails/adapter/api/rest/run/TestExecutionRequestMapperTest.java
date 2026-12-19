@@ -6,6 +6,7 @@ import io.github.yaforster.trails.adapter.api.rest.model.TestRunCompletionNotifi
 import io.github.yaforster.trails.core.test.Browser;
 import java.util.Collections;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -15,6 +16,7 @@ class TestExecutionRequestMapperTest {
 
     private final TestExecutionRequestMapper mapper = new TestExecutionRequestMapper();
 
+    @DisplayName("Should map validated dynamic recipients when email notification is enabled")
     @Test
     void shouldMapValidatedDynamicRecipients_whenEmailNotificationIsEnabled() {
         TestExecutionRequestMapper.MappedRequest mapped = mapper.map(request().completionNotification(
@@ -30,6 +32,7 @@ class TestExecutionRequestMapperTest {
                         "bob@example.test"));
     }
 
+    @DisplayName("Should ignore recipients when email notification is disabled")
     @Test
     void shouldIgnoreRecipients_whenEmailNotificationIsDisabled() {
         TestExecutionRequestMapper.MappedRequest mapped = mapper.map(request().completionNotification(
@@ -39,6 +42,7 @@ class TestExecutionRequestMapperTest {
         assertThat(mapped.emailRecipients()).isEmpty();
     }
 
+    @DisplayName("Should reject duplicate normalized recipients before execution")
     @Test
     void shouldRejectDuplicateNormalizedRecipients_beforeExecution() {
         TestPlanRunDefinitionDTO request = request().completionNotification(
@@ -53,6 +57,7 @@ class TestExecutionRequestMapperTest {
                                                                        "COMPLETION_NOTIFICATION_RECIPIENT_DUPLICATE"));
     }
 
+    @DisplayName("Should reject null recipient as invalid when email notification is enabled")
     @Test
     void shouldRejectNullRecipientAsInvalid_whenEmailNotificationIsEnabled() {
         TestPlanRunDefinitionDTO request = request().completionNotification(
@@ -66,6 +71,7 @@ class TestExecutionRequestMapperTest {
                                                                        "COMPLETION_NOTIFICATION_RECIPIENT_INVALID"));
     }
 
+    @DisplayName("Should reject surrounding control character before trimming recipient")
     @Test
     void shouldRejectSurroundingControlCharacter_beforeTrimmingRecipient() {
         TestPlanRunDefinitionDTO request = request().completionNotification(
@@ -79,6 +85,7 @@ class TestExecutionRequestMapperTest {
                                                                        "COMPLETION_NOTIFICATION_RECIPIENT_INVALID"));
     }
 
+    @DisplayName("Should reject explicit null email enabled")
     @Test
     void shouldRejectExplicitNullEmailEnabled() {
         TestPlanRunDefinitionDTO request = request().completionNotification(
@@ -91,6 +98,7 @@ class TestExecutionRequestMapperTest {
                                                                        "COMPLETION_NOTIFICATION_EMAIL_ENABLED_NULL"));
     }
 
+    @DisplayName("Should reject missing test plan before execution")
     @Test
     void shouldRejectMissingTestPlanBeforeExecution() {
         assertThatThrownBy(() -> mapper.map(
@@ -101,6 +109,7 @@ class TestExecutionRequestMapperTest {
                                                                                "TEST_EXECUTION_TEST_PLAN_IDS_EMPTY"));
     }
 
+    @DisplayName("Should reject duplicate or non positive plan IDS before execution")
     @Test
     void shouldRejectDuplicateOrNonPositivePlanIdsBeforeExecution() {
         assertThatThrownBy(() -> mapper.map(request().testPlanIDs(List.of(42L, 42L, 0L)))).isInstanceOfSatisfying(

@@ -1,11 +1,13 @@
 package io.github.yaforster.trails.sdk.host.execution;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TestRunCapacityTest {
 
+    @DisplayName("Reserves batch capacity atomically across all starts")
     @Test
     void reservesBatchCapacityAtomicallyAcrossAllStarts() {
         TestRunCapacity capacity = new TestRunCapacity(1, 1);
@@ -20,6 +22,7 @@ class TestRunCapacityTest {
         capacity.reserve(1);
     }
 
+    @DisplayName("Rejects batch that can never fit configured capacity")
     @Test
     void rejectsBatchThatCanNeverFitConfiguredCapacity() {
         TestRunCapacity capacity = new TestRunCapacity(1, 1);

@@ -10,6 +10,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,7 +23,8 @@ import static org.mockito.Mockito.when;
 class TestCaseParallelExecutionTest {
 
     @Test
-    void shouldRunIndependentPathsConcurrentlyAndKeepGraphOrder() throws Exception {
+    @DisplayName("Should run paths in separate sessions")
+    void shouldRunPathsInSeparateSessions() throws Exception {
         CountDownLatch bothSessionsStarted = new CountDownLatch(2);
         CountDownLatch secondPathActionCompleted = new CountDownLatch(1);
         AtomicInteger sessionsStarted = new AtomicInteger();
@@ -43,9 +45,21 @@ class TestCaseParallelExecutionTest {
         Action sharedAction = mock(Action.class);
         Action firstBranch = mock(Action.class);
         Action secondBranch = mock(Action.class);
-        Success sharedResult = success(1L);
-        Success firstResult = success(2L);
-        Success secondResult = success(3L);
+        Success sharedResult = Success.builder()
+                                      .actionID(1L)
+                                      .label("action")
+                                      .resultMessage("ok")
+                                      .build();
+        Success firstResult = Success.builder()
+                                     .actionID(2L)
+                                     .label("action")
+                                     .resultMessage("ok")
+                                     .build();
+        Success secondResult = Success.builder()
+                                      .actionID(3L)
+                                      .label("action")
+                                      .resultMessage("ok")
+                                      .build();
         when(sharedAction.execute(any())).thenReturn(sharedResult);
         when(firstBranch.execute(any())).thenAnswer(invocation -> {
             assertTrue(secondPathActionCompleted.await(2, TimeUnit.SECONDS));
@@ -65,21 +79,146 @@ class TestCaseParallelExecutionTest {
         }
 
         assertEquals(2, sessionsStarted.get());
+    }
+
+    @Test
+    @DisplayName("Should keep first path in graph order")
+    void shouldKeepFirstPathInGraphOrder() throws Exception {
+        CountDownLatch bothSessionsStarted = new CountDownLatch(2);
+        CountDownLatch secondPathActionCompleted = new CountDownLatch(1);
+        AtomicInteger sessionsStarted = new AtomicInteger();
+        DriverProvider provider = () -> {
+            sessionsStarted.incrementAndGet();
+            bothSessionsStarted.countDown();
+            try {
+                assertTrue(bothSessionsStarted.await(2, TimeUnit.SECONDS));
+            } catch (InterruptedException exception) {
+                Thread.currentThread()
+                      .interrupt();
+                throw new IllegalStateException("Parallel browser session startup was interrupted", exception);
+            }
+            return Optional.of(new BrowserExecution(mock(BrowserSession.class),
+                    new TestExecutionContexts.FakeDocumentExecution()));
+        };
+
+        Action sharedAction = mock(Action.class);
+        Action firstBranch = mock(Action.class);
+        Action secondBranch = mock(Action.class);
+        Success sharedResult = Success.builder()
+                                      .actionID(1L)
+                                      .label("action")
+                                      .resultMessage("ok")
+                                      .build();
+        Success firstResult = Success.builder()
+                                     .actionID(2L)
+                                     .label("action")
+                                     .resultMessage("ok")
+                                     .build();
+        Success secondResult = Success.builder()
+                                      .actionID(3L)
+                                      .label("action")
+                                      .resultMessage("ok")
+                                      .build();
+        when(sharedAction.execute(any())).thenReturn(sharedResult);
+        when(firstBranch.execute(any())).thenAnswer(invocation -> {
+            assertTrue(secondPathActionCompleted.await(2, TimeUnit.SECONDS));
+            return firstResult;
+        });
+        when(secondBranch.execute(any())).thenAnswer(invocation -> {
+            secondPathActionCompleted.countDown();
+            return secondResult;
+        });
+        TestStep startingStep = new TestStep(sharedAction,
+                List.of(new TestStep(firstBranch, List.of()), new TestStep(secondBranch, List.of())));
+        TestCase testCase = new TestCase(new URL("https://example.test"), startingStep);
+
+        TestCaseResult result;
+        try (ExecutorService pathExecutor = Executors.newFixedThreadPool(2)) {
+            result = testCase.run(provider, Browser.CHROME, pathExecutor);
+        }
+
         assertEquals(List.of(sharedResult, firstResult), result.results()
                                                                .getFirst()
                                                                .results());
+    }
+
+    @Test
+    @DisplayName("Should keep second path in graph order")
+    void shouldKeepSecondPathInGraphOrder() throws Exception {
+        CountDownLatch bothSessionsStarted = new CountDownLatch(2);
+        CountDownLatch secondPathActionCompleted = new CountDownLatch(1);
+        AtomicInteger sessionsStarted = new AtomicInteger();
+        DriverProvider provider = () -> {
+            sessionsStarted.incrementAndGet();
+            bothSessionsStarted.countDown();
+            try {
+                assertTrue(bothSessionsStarted.await(2, TimeUnit.SECONDS));
+            } catch (InterruptedException exception) {
+                Thread.currentThread()
+                      .interrupt();
+                throw new IllegalStateException("Parallel browser session startup was interrupted", exception);
+            }
+            return Optional.of(new BrowserExecution(mock(BrowserSession.class),
+                    new TestExecutionContexts.FakeDocumentExecution()));
+        };
+
+        Action sharedAction = mock(Action.class);
+        Action firstBranch = mock(Action.class);
+        Action secondBranch = mock(Action.class);
+        Success sharedResult = Success.builder()
+                                      .actionID(1L)
+                                      .label("action")
+                                      .resultMessage("ok")
+                                      .build();
+        Success firstResult = Success.builder()
+                                     .actionID(2L)
+                                     .label("action")
+                                     .resultMessage("ok")
+                                     .build();
+        Success secondResult = Success.builder()
+                                      .actionID(3L)
+                                      .label("action")
+                                      .resultMessage("ok")
+                                      .build();
+        when(sharedAction.execute(any())).thenReturn(sharedResult);
+        when(firstBranch.execute(any())).thenAnswer(invocation -> {
+            assertTrue(secondPathActionCompleted.await(2, TimeUnit.SECONDS));
+            return firstResult;
+        });
+        when(secondBranch.execute(any())).thenAnswer(invocation -> {
+            secondPathActionCompleted.countDown();
+            return secondResult;
+        });
+        TestStep startingStep = new TestStep(sharedAction,
+                List.of(new TestStep(firstBranch, List.of()), new TestStep(secondBranch, List.of())));
+        TestCase testCase = new TestCase(new URL("https://example.test"), startingStep);
+
+        TestCaseResult result;
+        try (ExecutorService pathExecutor = Executors.newFixedThreadPool(2)) {
+            result = testCase.run(provider, Browser.CHROME, pathExecutor);
+        }
+
         assertEquals(List.of(sharedResult, secondResult), result.results()
                                                                 .getLast()
                                                                 .results());
     }
 
+    @DisplayName("Should keep action failure within its path")
     @Test
     void shouldKeepActionFailureWithinItsPath() throws Exception {
         Action sharedAction = mock(Action.class);
         Action failingBranch = mock(Action.class);
         Action successfulBranch = mock(Action.class);
-        Success sharedResult = success(1L);
-        Success successfulResult = success(3L);
+        Success sharedResult = Success.builder()
+                                      .actionID(1L)
+                                      .label("action")
+                                      .resultMessage("ok")
+                                      .build();
+        Success successfulResult = Success.builder()
+                                          .actionID(3L)
+                                          .label("action")
+                                          .resultMessage("ok")
+                                          .build();
         when(sharedAction.execute(any())).thenReturn(sharedResult);
         when(failingBranch.execute(any())).thenThrow(new IllegalStateException("path failed"));
         when(successfulBranch.execute(any())).thenReturn(successfulResult);
@@ -101,14 +240,6 @@ class TestCaseParallelExecutionTest {
         assertEquals(List.of(sharedResult, successfulResult), result.results()
                                                                     .getLast()
                                                                     .results());
-    }
-
-    private static Success success(long actionId) {
-        return Success.builder()
-                      .actionID(actionId)
-                      .label("action " + actionId)
-                      .resultMessage("ok")
-                      .build();
     }
 
 }

@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.sdk.autoconfigure;
 
+import org.junit.jupiter.api.DisplayName;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -17,6 +18,7 @@ class TrailsEndpointSecurityUnrestrictedHttpTest {
     @Value("${local.server.port}")
     private int port;
 
+    @DisplayName("Should require endpoint credentials when user access is unrestricted")
     @Test
     void shouldRequireEndpointCredentials_whenUserAccessIsUnrestricted() throws Exception {
         HttpClient client = HttpClient.newHttpClient();

@@ -1,11 +1,13 @@
 package io.github.yaforster.trails;
 
+import org.junit.jupiter.api.DisplayName;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 class SdkArchitectureTest {
+    @DisplayName("Should keep core and application independent of SDK and transport")
     @Test
     void shouldKeepCoreAndApplicationIndependentOfSdkAndTransport() {
         noClasses().that()
@@ -17,6 +19,7 @@ class SdkArchitectureTest {
                            "io.github.yaforster.trails.app"));
     }
 
+    @DisplayName("Should keep core independent of application ports")
     @Test
     void shouldKeepCoreIndependentOfApplicationPorts() {
         noClasses().that()
@@ -27,6 +30,7 @@ class SdkArchitectureTest {
                    .check(new ClassFileImporter().importPackages("io.github.yaforster.trails.core"));
     }
 
+    @DisplayName("Should keep migrated core and application free of technical adapters")
     @Test
     void shouldKeepMigratedCoreAndApplicationFreeOfTechnicalAdapters() {
         noClasses().that()
@@ -39,6 +43,7 @@ class SdkArchitectureTest {
                            "io.github.yaforster.trails.app"));
     }
 
+    @DisplayName("Should not retain the removed plugin or runtime architecture")
     @Test
     void shouldNotRetainTheRemovedPluginOrRuntimeArchitecture() {
         noClasses().should()
@@ -47,6 +52,7 @@ class SdkArchitectureTest {
                    .check(new ClassFileImporter().importPackages("io.github.yaforster.trails"));
     }
 
+    @DisplayName("Should keep SDK host free of adapter technologies")
     @Test
     void shouldKeepSdkHostFreeOfAdapterTechnologies() {
         noClasses().that()

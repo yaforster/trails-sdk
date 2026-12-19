@@ -17,6 +17,7 @@ import io.github.yaforster.trails.sdk.composition.TrailsPrintingRegistration;
 import io.github.yaforster.trails.sdk.composition.TrailsUserIdentity;
 import io.github.yaforster.trails.sdk.notification.Notifier;
 import io.github.yaforster.trails.sdk.notification.NotifierDispatcher;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -32,20 +33,62 @@ import static org.mockito.Mockito.mock;
 class TrailsSdkAutoConfigurationTest {
 
     @Test
-    void shouldStartWhenExactlyOneRequiredRegistrationIsPresent() {
+    @DisplayName("A complete composition starts successfully")
+    void shouldStartWithCompleteComposition() {
         contextRunner().withUserConfiguration(CompleteComposition.class)
-                       .run(context -> {
-                           assertThat(context).hasNotFailed();
-                           assertThat(context).hasSingleBean(TrailsComposition.class);
-                           assertThat(context).hasSingleBean(NotifierDispatcher.class);
-                           assertThat(context).hasSingleBean(TestService.class);
-                           assertThat(context).hasSingleBean(TestExecutionFacadeService.class);
-                           assertThat(context).hasSingleBean(TestExecutionEventPublisher.class);
-                           assertThat(context).hasSingleBean(TestExecutionEventHub.class);
-                           assertThat(context).hasSingleBean(CapabilitiesService.class);
-                       });
+                       .run(context -> assertThat(context).hasNotFailed());
     }
 
+    @Test
+    @DisplayName("A complete composition exposes TrailsComposition")
+    void shouldExposeTrailsCompositionForCompleteComposition() {
+        contextRunner().withUserConfiguration(CompleteComposition.class)
+                       .run(context -> assertThat(context).hasSingleBean(TrailsComposition.class));
+    }
+
+    @Test
+    @DisplayName("A complete composition exposes NotifierDispatcher")
+    void shouldExposeNotifierDispatcherForCompleteComposition() {
+        contextRunner().withUserConfiguration(CompleteComposition.class)
+                       .run(context -> assertThat(context).hasSingleBean(NotifierDispatcher.class));
+    }
+
+    @Test
+    @DisplayName("A complete composition exposes TestService")
+    void shouldExposeTestServiceForCompleteComposition() {
+        contextRunner().withUserConfiguration(CompleteComposition.class)
+                       .run(context -> assertThat(context).hasSingleBean(TestService.class));
+    }
+
+    @Test
+    @DisplayName("A complete composition exposes TestExecutionFacadeService")
+    void shouldExposeTestExecutionFacadeServiceForCompleteComposition() {
+        contextRunner().withUserConfiguration(CompleteComposition.class)
+                       .run(context -> assertThat(context).hasSingleBean(TestExecutionFacadeService.class));
+    }
+
+    @Test
+    @DisplayName("A complete composition exposes TestExecutionEventPublisher")
+    void shouldExposeTestExecutionEventPublisherForCompleteComposition() {
+        contextRunner().withUserConfiguration(CompleteComposition.class)
+                       .run(context -> assertThat(context).hasSingleBean(TestExecutionEventPublisher.class));
+    }
+
+    @Test
+    @DisplayName("A complete composition exposes TestExecutionEventHub")
+    void shouldExposeTestExecutionEventHubForCompleteComposition() {
+        contextRunner().withUserConfiguration(CompleteComposition.class)
+                       .run(context -> assertThat(context).hasSingleBean(TestExecutionEventHub.class));
+    }
+
+    @Test
+    @DisplayName("A complete composition exposes CapabilitiesService")
+    void shouldExposeCapabilitiesServiceForCompleteComposition() {
+        contextRunner().withUserConfiguration(CompleteComposition.class)
+                       .run(context -> assertThat(context).hasSingleBean(CapabilitiesService.class));
+    }
+
+    @DisplayName("Should reject incomplete capability metadata")
     @Test
     void shouldRejectIncompleteCapabilityMetadata() {
         contextRunner().withUserConfiguration(CompositionWithoutBrowserCapability.class)
@@ -56,6 +99,7 @@ class TrailsSdkAutoConfigurationTest {
                        });
     }
 
+    @DisplayName("Should reject missing required registrations")
     @Test
     void shouldRejectMissingRequiredRegistrations() {
         contextRunner().run(context -> {
@@ -68,6 +112,7 @@ class TrailsSdkAutoConfigurationTest {
         });
     }
 
+    @DisplayName("Should reject multiple persistence registrations")
     @Test
     void shouldRejectMultiplePersistenceRegistrations() {
         contextRunner().withUserConfiguration(DuplicatePersistenceComposition.class)
@@ -78,6 +123,7 @@ class TrailsSdkAutoConfigurationTest {
                        });
     }
 
+    @DisplayName("Should reject multiple authentication registrations")
     @Test
     void shouldRejectMultipleAuthenticationRegistrations() {
         contextRunner().withUserConfiguration(DuplicateAuthenticationComposition.class)
@@ -88,6 +134,7 @@ class TrailsSdkAutoConfigurationTest {
                        });
     }
 
+    @DisplayName("Should reject authentication registration without every trails role")
     @Test
     void shouldRejectAuthenticationRegistrationWithoutEveryTrailsRole() {
         contextRunner().withUserConfiguration(AuthenticationWithoutRolesComposition.class)
@@ -98,6 +145,7 @@ class TrailsSdkAutoConfigurationTest {
                        });
     }
 
+    @DisplayName("Should reject customer security filter chain")
     @Test
     void shouldRejectCustomerSecurityFilterChain() {
         new org.springframework.boot.test.context.runner.WebApplicationContextRunner().withUserConfiguration(
@@ -113,6 +161,7 @@ class TrailsSdkAutoConfigurationTest {
                                                                                       });
     }
 
+    @DisplayName("Should reject duplicate notifier identifiers")
     @Test
     void shouldRejectDuplicateNotifierIdentifiers() {
         contextRunner().withUserConfiguration(DuplicateNotifierComposition.class)
@@ -123,6 +172,7 @@ class TrailsSdkAutoConfigurationTest {
                        });
     }
 
+    @DisplayName("Should bind notifier dispatch limits")
     @Test
     void shouldBindNotifierDispatchLimits() {
         contextRunner().withUserConfiguration(CompleteComposition.class)
@@ -136,6 +186,7 @@ class TrailsSdkAutoConfigurationTest {
                        });
     }
 
+    @DisplayName("Should reject invalid notifier dispatch limits")
     @Test
     void shouldRejectInvalidNotifierDispatchLimits() {
         contextRunner().withUserConfiguration(CompleteComposition.class)
@@ -147,6 +198,7 @@ class TrailsSdkAutoConfigurationTest {
                        });
     }
 
+    @DisplayName("Should bind test execution limits")
     @Test
     void shouldBindTestExecutionLimits() {
         contextRunner().withUserConfiguration(CompleteComposition.class)
@@ -161,6 +213,7 @@ class TrailsSdkAutoConfigurationTest {
                        });
     }
 
+    @DisplayName("Should reject invalid test execution limits")
     @Test
     void shouldRejectInvalidTestExecutionLimits() {
         contextRunner().withUserConfiguration(CompleteComposition.class)

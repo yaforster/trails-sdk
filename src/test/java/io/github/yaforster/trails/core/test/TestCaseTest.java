@@ -9,6 +9,7 @@ import io.github.yaforster.trails.core.test.action.download.CheckDownloadedFileA
 import io.github.yaforster.trails.core.test.action.value.RelativeDateInstruction;
 import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import io.github.yaforster.trails.core.timing.ExecutionTiming;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.net.URL;
@@ -24,7 +25,6 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 import org.mockito.InOrder;
 import org.slf4j.MDC;
 
@@ -35,9 +35,27 @@ import static org.mockito.Mockito.*;
 
 class TestCaseTest {
 
+    @DisplayName("Should propagate run and path identity to concurrent browser workers")
     @Test
     void shouldPropagateRunAndPathIdentityToConcurrentBrowserWorkers() throws Exception {
-        TestStep root = new TestStep(explicitWaitStep().action(), List.of(steps(), steps()));
+        ExplicitWaitAction wait = ExplicitWaitAction.builder()
+                                                    .actionID(2L)
+                                                    .label("wait")
+                                                    .delayMillis(0L)
+                                                    .build();
+        CheckExistenceAction first = CheckExistenceAction.builder()
+                                                         .actionID(1L)
+                                                         .label("exists")
+                                                         .locatorForElementToActOn(
+                                                                 new Locator(LocatorType.CSS, "#target"))
+                                                         .build();
+        CheckExistenceAction second = CheckExistenceAction.builder()
+                                                          .actionID(1L)
+                                                          .label("exists")
+                                                          .locatorForElementToActOn(
+                                                                  new Locator(LocatorType.CSS, "#target"))
+                                                          .build();
+        TestStep root = new TestStep(wait, List.of(new TestStep(first, List.of()), new TestStep(second, List.of())));
         TestCase testCase = new TestCase(new URL("https://example.test"), root);
         CyclicBarrier overlap = new CyclicBarrier(2);
         var contexts = new ConcurrentLinkedQueue<ExecutionTiming.Context>();
@@ -77,85 +95,144 @@ class TestCaseTest {
                                       && "FIREFOX".equals(values.get("browser")) && values.containsKey("path")));
     }
 
+    @DisplayName("Should defer initial document parsing when first action already waits")
     @Test
     void shouldDeferInitialDocumentParsing_whenFirstActionAlreadyWaits() throws Exception {
-        AtomicReference<Boolean> deferParsing = new AtomicReference<>();
-        DriverProvider provider = providerRecordingDeferredParsing(deferParsing);
-        TestCase testCase = new TestCase(new URL("https://example.test"), explicitWaitStep());
+        ExplicitWaitAction wait = ExplicitWaitAction.builder()
+                                                    .actionID(2L)
+                                                    .label("wait")
+                                                    .delayMillis(0L)
+                                                    .build();
+        TestStep waitStep = new TestStep(wait, List.of());
+        DriverProvider provider = mock(DriverProvider.class);
+        BrowserExecution execution = new BrowserExecution(mock(BrowserSession.class),
+                new TestExecutionContexts.FakeDocumentExecution());
+        when(provider.createDriver(true)).thenReturn(Optional.of(execution));
+        TestCase testCase = new TestCase(new URL("https://example.test"), waitStep);
 
-        testCase.runTestsUntilFailure(provider, List.of(explicitWaitStep()));
+        testCase.runTestsUntilFailure(provider, List.of(waitStep));
 
-        assertEquals(Boolean.TRUE, deferParsing.get());
+        verify(provider).createDriver(true);
     }
 
+    @DisplayName("Should keep normal navigation when first action does not wait")
     @Test
     void shouldKeepNormalNavigation_whenFirstActionDoesNotWait() throws Exception {
-        AtomicReference<Boolean> deferParsing = new AtomicReference<>();
-        DriverProvider provider = providerRecordingDeferredParsing(deferParsing);
-        TestCase testCase = new TestCase(new URL("https://example.test"), steps());
+        CheckExistenceAction existence = CheckExistenceAction.builder()
+                                                             .actionID(1L)
+                                                             .label("exists")
+                                                             .locatorForElementToActOn(
+                                                                     new Locator(LocatorType.CSS, "#target"))
+                                                             .build();
+        TestStep step = new TestStep(existence, List.of());
+        DriverProvider provider = mock(DriverProvider.class);
+        BrowserExecution execution = new BrowserExecution(mock(BrowserSession.class),
+                new TestExecutionContexts.FakeDocumentExecution());
+        when(provider.createDriver(false)).thenReturn(Optional.of(execution));
+        TestCase testCase = new TestCase(new URL("https://example.test"), step);
 
-        testCase.runTestsUntilFailure(provider, List.of(steps()));
+        testCase.runTestsUntilFailure(provider, List.of(step));
 
-        assertEquals(Boolean.FALSE, deferParsing.get());
+        verify(provider).createDriver(false);
     }
 
+    @DisplayName("Should record technical failure when browser provider has no session")
     @Test
     void shouldRecordTechnicalFailure_whenBrowserProviderHasNoSession() throws Exception {
-        TestCase testCase = new TestCase(new URL("https://example.test"), steps());
+        CheckExistenceAction existence = CheckExistenceAction.builder()
+                                                             .actionID(1L)
+                                                             .label("exists")
+                                                             .locatorForElementToActOn(
+                                                                     new Locator(LocatorType.CSS, "#target"))
+                                                             .build();
+        TestStep step = new TestStep(existence, List.of());
+        TestCase testCase = new TestCase(new URL("https://example.test"), step);
 
-        TestPathResult result = testCase.runTestsUntilFailure(() -> Optional.empty(), List.of(steps()));
+        TestPathResult result = testCase.runTestsUntilFailure(() -> Optional.empty(), List.of(step));
 
         assertInstanceOf(TechnicalFailure.class, result.results()
                                                        .getFirst());
     }
 
+    @DisplayName("Run tests until failure records technical failure when navigation fails")
     @Test
     void runTestsUntilFailure_recordsTechnicalFailure_whenNavigationFails() throws Exception {
+        CheckExistenceAction existence = CheckExistenceAction.builder()
+                                                             .actionID(1L)
+                                                             .label("exists")
+                                                             .locatorForElementToActOn(
+                                                                     new Locator(LocatorType.CSS, "#target"))
+                                                             .build();
+        TestStep step = new TestStep(existence, List.of());
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession().operationFailure(
                 new IllegalStateException("unavailable"));
         BrowserExecution execution = new BrowserExecution(browser, new TestExecutionContexts.FakeDocumentExecution());
-        TestCase testCase = new TestCase(new URL("https://example.test"), steps());
+        TestCase testCase = new TestCase(new URL("https://example.test"), step);
 
-        TestPathResult result = testCase.runTestsUntilFailure(() -> Optional.of(execution), List.of(steps()));
+        TestPathResult result = testCase.runTestsUntilFailure(() -> Optional.of(execution), List.of(step));
 
         assertInstanceOf(TechnicalFailure.class, result.results()
                                                        .getFirst());
     }
 
+    @DisplayName("Run tests until failure cleans up downloads and browser when navigation fails")
     @Test
     void runTestsUntilFailure_cleansUpDownloadsAndBrowser_whenNavigationFails() throws Exception {
+        CheckExistenceAction existence = CheckExistenceAction.builder()
+                                                             .actionID(1L)
+                                                             .label("exists")
+                                                             .locatorForElementToActOn(
+                                                                     new Locator(LocatorType.CSS, "#target"))
+                                                             .build();
+        TestStep step = new TestStep(existence, List.of());
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession().operationFailure(
                 new IllegalStateException("unavailable"));
         BrowserExecution execution = new BrowserExecution(browser, new TestExecutionContexts.FakeDocumentExecution());
-        TestCase testCase = new TestCase(new URL("https://example.test"), steps());
+        TestCase testCase = new TestCase(new URL("https://example.test"), step);
 
-        testCase.runTestsUntilFailure(() -> Optional.of(execution), List.of(steps()));
+        testCase.runTestsUntilFailure(() -> Optional.of(execution), List.of(step));
 
         assertTrue(browser.downloadsCleared() && browser.closed());
     }
 
+    @DisplayName("Run tests until failure opens the configured application URL")
     @Test
     void runTestsUntilFailure_opensTheConfiguredApplicationUrl() throws Exception {
+        CheckExistenceAction existence = CheckExistenceAction.builder()
+                                                             .actionID(1L)
+                                                             .label("exists")
+                                                             .locatorForElementToActOn(
+                                                                     new Locator(LocatorType.CSS, "#target"))
+                                                             .build();
+        TestStep step = new TestStep(existence, List.of());
         TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession();
         BrowserExecution execution = new BrowserExecution(browser, new TestExecutionContexts.FakeDocumentExecution());
-        TestCase testCase = new TestCase(new URL("https://example.test"), steps());
+        TestCase testCase = new TestCase(new URL("https://example.test"), step);
 
-        testCase.runTestsUntilFailure(() -> Optional.of(execution), List.of(steps()));
+        testCase.runTestsUntilFailure(() -> Optional.of(execution), List.of(step));
 
         assertEquals(List.of("https://example.test"), browser.openedUrls());
     }
 
+    @DisplayName("Should use injected clock when recording case result")
     @Test
     void shouldUseInjectedClock_whenRecordingCaseResult() throws Exception {
+        CheckExistenceAction existence = CheckExistenceAction.builder()
+                                                             .actionID(1L)
+                                                             .label("exists")
+                                                             .locatorForElementToActOn(
+                                                                     new Locator(LocatorType.CSS, "#target"))
+                                                             .build();
+        TestStep step = new TestStep(existence, List.of());
         Instant instant = Instant.parse("2026-11-02T10:15:30Z");
-        TestCase testCase = new TestCase(new URL("https://example.test"), steps(),
-                Clock.fixed(instant, ZoneOffset.UTC));
+        TestCase testCase = new TestCase(new URL("https://example.test"), step, Clock.fixed(instant, ZoneOffset.UTC));
 
         TestCaseResult result = testCase.run(() -> Optional.empty(), Browser.CHROME);
 
         assertEquals(Timestamp.from(instant), result.timestamp());
     }
 
+    @DisplayName("Should compute action values with injected execution clock")
     @Test
     void shouldComputeActionValuesWithInjectedExecutionClock() throws Exception {
         Locator locator = new Locator(LocatorType.CSS, "#date");
@@ -178,18 +255,26 @@ class TestCaseTest {
         verify(browser).type(locator, "2026-11-06", false, 0L);
     }
 
+    @DisplayName("Should close browser when download cleanup fails")
     @Test
     void shouldCloseBrowser_whenDownloadCleanupFails() throws Exception {
+        CheckExistenceAction existence = CheckExistenceAction.builder()
+                                                             .actionID(1L)
+                                                             .label("exists")
+                                                             .locatorForElementToActOn(
+                                                                     new Locator(LocatorType.CSS, "#target"))
+                                                             .build();
+        TestStep step = new TestStep(existence, List.of());
         BrowserSession browser = mock(BrowserSession.class);
         doCallRealMethod().when(browser)
                           .closeAndCleanUp();
         doThrow(new IllegalStateException("cleanup failed")).when(browser)
                                                             .clearDownloadedFiles();
-        TestCase testCase = new TestCase(new URL("https://example.test"), steps());
+        TestCase testCase = new TestCase(new URL("https://example.test"), step);
 
         testCase.runTestsUntilFailure(
                 () -> Optional.of(new BrowserExecution(browser, new TestExecutionContexts.FakeDocumentExecution())),
-                List.of(steps()));
+                List.of(step));
 
         InOrder cleanup = inOrder(browser);
         cleanup.verify(browser)
@@ -198,11 +283,19 @@ class TestCaseTest {
                .close();
     }
 
+    @DisplayName("Should retain earlier paths when later browser creation fails")
     @Test
     void shouldRetainEarlierPaths_whenLaterBrowserCreationFails() throws Exception {
-        TestStep first = steps();
-        TestStep second = steps();
-        TestStep start = new TestStep(steps().action(), List.of(first, second));
+        CheckExistenceAction existence = CheckExistenceAction.builder()
+                                                             .actionID(1L)
+                                                             .label("exists")
+                                                             .locatorForElementToActOn(
+                                                                     new Locator(LocatorType.CSS, "#target"))
+                                                             .build();
+        TestStep step = new TestStep(existence, List.of());
+        TestStep first = step;
+        TestStep second = step;
+        TestStep start = new TestStep(step.action(), List.of(first, second));
         TestCase testCase = new TestCase(new URL("https://example.test"), start);
         BrowserSession browser = mock(BrowserSession.class);
         DriverProvider provider = mock(DriverProvider.class);
@@ -220,6 +313,7 @@ class TestCaseTest {
                                                        .getFirst());
     }
 
+    @DisplayName("Should preserve completed actions when later action throws")
     @Test
     void shouldPreserveCompletedActions_whenLaterActionThrows() throws Exception {
         Action completed = mock(Action.class);
@@ -242,6 +336,7 @@ class TestCaseTest {
                                                        .getLast());
     }
 
+    @DisplayName("Should record failure when download inventory fails for a path that checks downloads")
     @Test
     void shouldRecordFailure_whenDownloadInventoryFailsForAPathThatChecksDownloads() throws Exception {
         Action action = CheckDownloadedFileAction.builder()
@@ -263,56 +358,24 @@ class TestCaseTest {
         verify(browser, times(2)).refreshDownloadedFiles();
     }
 
+    @DisplayName("Should skip download collection when path does not check downloaded files")
     @Test
     void shouldSkipDownloadCollection_whenPathDoesNotCheckDownloadedFiles() throws Exception {
+        CheckExistenceAction existence = CheckExistenceAction.builder()
+                                                             .actionID(1L)
+                                                             .label("exists")
+                                                             .locatorForElementToActOn(
+                                                                     new Locator(LocatorType.CSS, "#target"))
+                                                             .build();
+        TestStep step = new TestStep(existence, List.of());
         BrowserSession browser = mock(BrowserSession.class);
-        TestCase testCase = new TestCase(new URL("https://example.test"), steps());
+        TestCase testCase = new TestCase(new URL("https://example.test"), step);
 
         testCase.runTestsUntilFailure(
                 () -> Optional.of(new BrowserExecution(browser, new TestExecutionContexts.FakeDocumentExecution())),
-                List.of(steps()));
+                List.of(step));
 
         verify(browser, never()).refreshDownloadedFiles();
-    }
-
-    private static TestStep steps() {
-        CheckExistenceAction action = CheckExistenceAction.builder()
-                                                          .actionID(1L)
-                                                          .label("exists")
-                                                          .nextActions(List.of())
-                                                          .locatorForElementToActOn(
-                                                                  new Locator(LocatorType.CSS, "#target"))
-                                                          .build();
-        return new TestStep(action, List.of());
-    }
-
-    private static TestStep explicitWaitStep() {
-        ExplicitWaitAction action = ExplicitWaitAction.builder()
-                                                      .actionID(2L)
-                                                      .label("wait")
-                                                      .delayMillis(0L)
-                                                      .build();
-        return new TestStep(action, List.of());
-    }
-
-    private static DriverProvider providerRecordingDeferredParsing(AtomicReference<Boolean> deferParsing) {
-        BrowserSession browser = mock(BrowserSession.class);
-        return new DriverProvider() {
-            @Override
-            public Optional<BrowserExecution> createDriver() {
-                return browserExecution(browser);
-            }
-
-            @Override
-            public Optional<BrowserExecution> createDriver(boolean deferInitialDocumentParsing) {
-                deferParsing.set(deferInitialDocumentParsing);
-                return browserExecution(browser);
-            }
-
-            private Optional<BrowserExecution> browserExecution(BrowserSession browser) {
-                return Optional.of(new BrowserExecution(browser, new TestExecutionContexts.FakeDocumentExecution()));
-            }
-        };
     }
 
 }

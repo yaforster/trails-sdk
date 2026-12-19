@@ -1,6 +1,7 @@
 package io.github.yaforster.trails.sdk.autoconfigure;
 
 import io.github.yaforster.trails.app.services.TestService;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -25,6 +26,7 @@ class TestExecutionAuthorizationTest {
     private TestService executions;
     private static final String REQUEST = "{\"testPlanIDs\":[7],\"browsersToTest\":[\"CHROME\"]}";
 
+    @DisplayName("Should deny execution when user only reports deployments")
     @Test
     void shouldDenyExecution_whenUserOnlyReportsDeployments() throws Exception {
         http.perform(post("/api/test").with(httpBasic("reporter", "password"))
@@ -34,6 +36,7 @@ class TestExecutionAuthorizationTest {
         verifyNoInteractions(executions);
     }
 
+    @DisplayName("Should admit execution when user has execution role")
     @ParameterizedTest
     @ValueSource(strings = {"tester", "manager", "admin"})
     void shouldAdmitExecution_whenUserHasExecutionRole(String user) throws Exception {

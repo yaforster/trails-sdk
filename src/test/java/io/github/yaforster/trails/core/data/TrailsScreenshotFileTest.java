@@ -1,12 +1,14 @@
 package io.github.yaforster.trails.core.data;
 
 import io.github.yaforster.trails.core.TrailsTest;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TrailsScreenshotFileTest extends TrailsTest {
 
+    @DisplayName("Should detect PNG when image type")
     @Test
     void imageType_shouldDetectPng() {
         TrailsScreenshotFile file = screenshotFile("image.png", pngBytes());
@@ -14,6 +16,7 @@ class TrailsScreenshotFileTest extends TrailsTest {
         assertThat(file.imageType()).isEqualTo(ImageType.PNG);
     }
 
+    @DisplayName("Should keep client filename as metadata when filename")
     @Test
     void filename_shouldKeepClientFilenameAsMetadata() {
         TrailsScreenshotFile file = screenshotFile("renamed.txt", pngBytes());
@@ -21,6 +24,7 @@ class TrailsScreenshotFileTest extends TrailsTest {
         assertThat(file.filename()).isEqualTo("renamed.txt");
     }
 
+    @DisplayName("Should return content length when size")
     @Test
     void size_shouldReturnContentLength() {
         byte[] content = pngBytes();
@@ -29,6 +33,7 @@ class TrailsScreenshotFileTest extends TrailsTest {
         assertThat(file.size()).isEqualTo(content.length);
     }
 
+    @DisplayName("Should defensively copy input when content")
     @Test
     void content_shouldDefensivelyCopyInput() {
         byte[] content = pngBytes();
@@ -38,6 +43,7 @@ class TrailsScreenshotFileTest extends TrailsTest {
         assertThat(file.content()[1]).isEqualTo((byte) 0x50);
     }
 
+    @DisplayName("Should not expose internal array when content")
     @Test
     void content_shouldNotExposeInternalArray() {
         TrailsScreenshotFile file = screenshotFile("image.png", pngBytes());

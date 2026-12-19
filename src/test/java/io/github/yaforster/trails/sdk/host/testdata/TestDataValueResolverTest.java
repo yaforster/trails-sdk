@@ -5,6 +5,7 @@ import io.github.yaforster.trails.core.EntityMissingException;
 import io.github.yaforster.trails.core.test.action.value.FixedValueInstruction;
 import io.github.yaforster.trails.core.test.action.value.TestDataValueInstruction;
 import io.github.yaforster.trails.core.test.action.value.ValueComputationInstruction;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -16,6 +17,7 @@ import static org.mockito.Mockito.when;
 
 class TestDataValueResolverTest {
 
+    @DisplayName("Should replace test data instruction with fixed value instruction")
     @Test
     void shouldReplaceTestDataInstructionWithFixedValueInstruction() {
         TestDataDatabaseService testData = mock();
@@ -28,6 +30,7 @@ class TestDataValueResolverTest {
         assertThat(result).isEqualTo(new FixedValueInstruction("alice"));
     }
 
+    @DisplayName("Should raise entity missing exception when referenced value does not exist")
     @Test
     void shouldRaiseEntityMissingException_whenReferencedValueDoesNotExist() {
         TestDataDatabaseService testData = mock();
@@ -37,6 +40,7 @@ class TestDataValueResolverTest {
                 new TestDataValueInstruction(4L, "username"))).isInstanceOf(EntityMissingException.class);
     }
 
+    @DisplayName("Should keep original instruction when instruction does not need resolution")
     @Test
     void shouldKeepOriginalInstruction_whenInstructionDoesNotNeedResolution() {
         FixedValueInstruction instruction = new FixedValueInstruction("alice");

@@ -11,6 +11,7 @@ import java.net.URI;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ import static org.mockito.Mockito.when;
 
 class DeploymentControllerTest extends TrailsTest {
 
+    @DisplayName("Should store a validated deployment and return its location")
     @Test
     void shouldStoreAValidatedDeploymentAndReturnItsLocation() {
         DeploymentDatabaseService deployments = mock(DeploymentDatabaseService.class);
