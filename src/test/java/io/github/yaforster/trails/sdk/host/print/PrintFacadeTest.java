@@ -29,8 +29,13 @@ class PrintFacadeTest {
     void shouldReturnNoDocument_whenPathInventoryIsUnavailable() {
         TestSetResultQueryService sets = mock(TestSetResultQueryService.class);
         TestPathResultQueryService paths = mock(TestPathResultQueryService.class);
-        when(sets.getTestSetResult(11L)).thenReturn(Optional.of(testSet()));
-        PrintFacade facade = facade(sets, paths, mock(ActionResultQueryService.class));
+        when(sets.getTestSetResult(11L)).thenReturn(Optional.of(
+                new PersistedTestSetResult(11L, 3L, 1L, 2L, 0, Browser.CHROME, "plan", null, Browser.CHROME)));
+        HierarchyValidationService hierarchies = mock(HierarchyValidationService.class);
+        when(hierarchies.testSetBelongsToRun(any(HierarchyValidationService.TestSetHierarchy.class))).thenReturn(true);
+        ActionResultQueryService actionResults = mock(ActionResultQueryService.class);
+        PrintFacade facade = new PrintFacade(sets, paths, actionResults, mock(TestRunResultDatabaseService.class),
+                mock(PrintService.class), hierarchies, mock(TagDatabaseService.class));
 
         assertThat(facade.printTestSet(new PrintFacadeService.TestSetPrintData(1L, 2L, 3L, 11L))).isEmpty();
     }
@@ -41,12 +46,17 @@ class PrintFacadeTest {
         TestSetResultQueryService sets = mock(TestSetResultQueryService.class);
         TestPathResultQueryService paths = mock(TestPathResultQueryService.class);
         ActionResultQueryService actions = mock(ActionResultQueryService.class);
-        when(sets.getTestSetResult(11L)).thenReturn(Optional.of(testSet()));
+        when(sets.getTestSetResult(11L)).thenReturn(Optional.of(
+                new PersistedTestSetResult(11L, 3L, 1L, 2L, 0, Browser.CHROME, "plan", null, Browser.CHROME)));
         when(paths.listPathResults(any(TestPathResultQueryService.TestSetPaths.class))).thenReturn(
                 PagedResult.singlePage(List.of(new PersistedTestPathResult(21L, 11L, "path"))));
         when(actions.listActionResultChains(any(ActionResultQueryService.ActionResultChains.class))).thenReturn(
                 Map.of(22L, List.of()));
-        PrintFacade facade = facade(sets, paths, actions);
+        HierarchyValidationService hierarchies = mock(HierarchyValidationService.class);
+        when(hierarchies.testSetBelongsToRun(any(HierarchyValidationService.TestSetHierarchy.class))).thenReturn(true);
+        ActionResultQueryService actionResults = actions;
+        PrintFacade facade = new PrintFacade(sets, paths, actions, mock(TestRunResultDatabaseService.class),
+                mock(PrintService.class), hierarchies, mock(TagDatabaseService.class));
 
         assertThat(facade.printTestSet(new PrintFacadeService.TestSetPrintData(1L, 2L, 3L, 11L))).isEmpty();
     }
@@ -56,10 +66,15 @@ class PrintFacadeTest {
     void shouldAllowEmptyPathInventory_whenBrowserSetHasNoPaths() {
         TestSetResultQueryService sets = mock(TestSetResultQueryService.class);
         TestPathResultQueryService paths = mock(TestPathResultQueryService.class);
-        when(sets.getTestSetResult(11L)).thenReturn(Optional.of(testSet()));
+        when(sets.getTestSetResult(11L)).thenReturn(Optional.of(
+                new PersistedTestSetResult(11L, 3L, 1L, 2L, 0, Browser.CHROME, "plan", null, Browser.CHROME)));
         when(paths.listPathResults(any(TestPathResultQueryService.TestSetPaths.class))).thenReturn(
                 PagedResult.singlePage(List.of()));
-        PrintFacade facade = facade(sets, paths, mock(ActionResultQueryService.class));
+        HierarchyValidationService hierarchies = mock(HierarchyValidationService.class);
+        when(hierarchies.testSetBelongsToRun(any(HierarchyValidationService.TestSetHierarchy.class))).thenReturn(true);
+        ActionResultQueryService actionResults = mock(ActionResultQueryService.class);
+        PrintFacade facade = new PrintFacade(sets, paths, actionResults, mock(TestRunResultDatabaseService.class),
+                mock(PrintService.class), hierarchies, mock(TagDatabaseService.class));
 
         assertThat(facade.printTestSet(new PrintFacadeService.TestSetPrintData(1L, 2L, 3L, 11L))).isPresent();
     }
@@ -69,23 +84,17 @@ class PrintFacadeTest {
     void shouldReturnNoDocument_whenPathInventoryIncludesAnotherBrowserSet() {
         TestSetResultQueryService sets = mock(TestSetResultQueryService.class);
         TestPathResultQueryService paths = mock(TestPathResultQueryService.class);
-        when(sets.getTestSetResult(11L)).thenReturn(Optional.of(testSet()));
+        when(sets.getTestSetResult(11L)).thenReturn(Optional.of(
+                new PersistedTestSetResult(11L, 3L, 1L, 2L, 0, Browser.CHROME, "plan", null, Browser.CHROME)));
         when(paths.listPathResults(any(TestPathResultQueryService.TestSetPaths.class))).thenReturn(
                 PagedResult.singlePage(List.of(new PersistedTestPathResult(21L, 12L, "foreign"))));
-        PrintFacade facade = facade(sets, paths, mock(ActionResultQueryService.class));
+        HierarchyValidationService hierarchies = mock(HierarchyValidationService.class);
+        when(hierarchies.testSetBelongsToRun(any(HierarchyValidationService.TestSetHierarchy.class))).thenReturn(true);
+        ActionResultQueryService actionResults = mock(ActionResultQueryService.class);
+        PrintFacade facade = new PrintFacade(sets, paths, actionResults, mock(TestRunResultDatabaseService.class),
+                mock(PrintService.class), hierarchies, mock(TagDatabaseService.class));
 
         assertThat(facade.printTestSet(new PrintFacadeService.TestSetPrintData(1L, 2L, 3L, 11L))).isEmpty();
     }
 
-    private static PersistedTestSetResult testSet() {
-        return new PersistedTestSetResult(11L, 3L, 1L, 2L, 0, Browser.CHROME, "plan", null, Browser.CHROME);
-    }
-
-    private static PrintFacade facade(TestSetResultQueryService sets, TestPathResultQueryService paths,
-            ActionResultQueryService actions) {
-        HierarchyValidationService hierarchies = mock(HierarchyValidationService.class);
-        when(hierarchies.testSetBelongsToRun(any(HierarchyValidationService.TestSetHierarchy.class))).thenReturn(true);
-        return new PrintFacade(sets, paths, actions, mock(TestRunResultDatabaseService.class), mock(PrintService.class),
-                hierarchies, mock(TagDatabaseService.class));
-    }
 }
