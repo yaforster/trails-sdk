@@ -22,35 +22,65 @@ import static org.mockito.Mockito.when;
 
 class DeploymentControllerTest extends TrailsTest {
 
-    @DisplayName("Should store a validated deployment and return its location")
+    @DisplayName("Return the created status")
     @Test
-    void shouldStoreAValidatedDeploymentAndReturnItsLocation() {
+    void shouldReturnCreatedStatusForValidatedDeployment() {
         DeploymentDatabaseService deployments = mock(DeploymentDatabaseService.class);
         Instant deployedAt = Instant.parse("2026-10-03T12:00:00Z");
         when(deployments.storeDeployment(new DeploymentDatabaseService.StageDeployment(12L, 23L,
                 new DeploymentDefinition("1.2.3", deployedAt)))).thenReturn(
                         Optional.of(new PersistedDeployment(34L, 12L, 23L, "1.2.3", deployedAt)));
-        DeploymentController controller = controller(deployments);
+        TrailsAuthorization authorization = mock(TrailsAuthorization.class);
+        when(authorization.canReportDeployments()).thenReturn(true);
+        DeploymentController controller = new DeploymentController(deployments, authorization,
+                new DeploymentRequestValidator(), new DeploymentResponseAssembler());
 
         ResponseEntity<DeploymentDTO> response = controller.reportDeployment(12L, 23L,
                 new DeploymentDefinitionDTO(" 1.2.3 ", OffsetDateTime.ofInstant(deployedAt, java.time.ZoneOffset.UTC)));
 
-        assertThat(response).satisfies(result -> {
-            assertThat(result.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-            assertThat(result.getHeaders()
-                             .getLocation()).isEqualTo(URI.create("/api/applications/12/stages/23/deployments/34"));
-            assertThat(result.getBody()
-                             .getLinks()
-                             .get("collection")
-                             .getHref()).isEqualTo("/api/applications/12/stages/23/deployments?page=0&size=20");
-        });
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
 
-    private DeploymentController controller(DeploymentDatabaseService deployments) {
+    @DisplayName("Return the deployment location")
+    @Test
+    void shouldReturnLocationForValidatedDeployment() {
+        DeploymentDatabaseService deployments = mock(DeploymentDatabaseService.class);
+        Instant deployedAt = Instant.parse("2026-10-03T12:00:00Z");
+        when(deployments.storeDeployment(new DeploymentDatabaseService.StageDeployment(12L, 23L,
+                new DeploymentDefinition("1.2.3", deployedAt)))).thenReturn(
+                        Optional.of(new PersistedDeployment(34L, 12L, 23L, "1.2.3", deployedAt)));
         TrailsAuthorization authorization = mock(TrailsAuthorization.class);
         when(authorization.canReportDeployments()).thenReturn(true);
-        return new DeploymentController(deployments, authorization, new DeploymentRequestValidator(),
-                new DeploymentResponseAssembler());
+        DeploymentController controller = new DeploymentController(deployments, authorization,
+                new DeploymentRequestValidator(), new DeploymentResponseAssembler());
+
+        ResponseEntity<DeploymentDTO> response = controller.reportDeployment(12L, 23L,
+                new DeploymentDefinitionDTO(" 1.2.3 ", OffsetDateTime.ofInstant(deployedAt, java.time.ZoneOffset.UTC)));
+
+        assertThat(response.getHeaders()
+                           .getLocation()).isEqualTo(URI.create("/api/applications/12/stages/23/deployments/34"));
+    }
+
+    @DisplayName("Return the collection link")
+    @Test
+    void shouldReturnCollectionLinkForValidatedDeployment() {
+        DeploymentDatabaseService deployments = mock(DeploymentDatabaseService.class);
+        Instant deployedAt = Instant.parse("2026-10-03T12:00:00Z");
+        when(deployments.storeDeployment(new DeploymentDatabaseService.StageDeployment(12L, 23L,
+                new DeploymentDefinition("1.2.3", deployedAt)))).thenReturn(
+                        Optional.of(new PersistedDeployment(34L, 12L, 23L, "1.2.3", deployedAt)));
+        TrailsAuthorization authorization = mock(TrailsAuthorization.class);
+        when(authorization.canReportDeployments()).thenReturn(true);
+        DeploymentController controller = new DeploymentController(deployments, authorization,
+                new DeploymentRequestValidator(), new DeploymentResponseAssembler());
+
+        ResponseEntity<DeploymentDTO> response = controller.reportDeployment(12L, 23L,
+                new DeploymentDefinitionDTO(" 1.2.3 ", OffsetDateTime.ofInstant(deployedAt, java.time.ZoneOffset.UTC)));
+
+        assertThat(response.getBody()
+                           .getLinks()
+                           .get("collection")
+                           .getHref()).isEqualTo("/api/applications/12/stages/23/deployments?page=0&size=20");
     }
 
 }

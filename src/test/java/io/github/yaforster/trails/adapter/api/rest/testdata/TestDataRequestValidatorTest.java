@@ -35,21 +35,32 @@ class TestDataRequestValidatorTest extends TrailsTest {
                                                                        "TEST_DATA_KEY_DUPLICATE"));
     }
 
-    @DisplayName("Should reject null entries before mapping them to domain values")
+    @DisplayName("Report the null entry code")
     @Test
-    void shouldRejectNullEntriesBeforeMappingThemToDomainValues() {
+    void shouldReportNullEntryCode() {
         TestDataSetDefinitionDTO request = new TestDataSetDefinitionDTO("Credentials", List.of());
         request.setValues(Arrays.asList((TestDataEntryDTO) null));
 
         assertThatThrownBy(
-                () -> validator.validateDefinition(request)).isInstanceOfSatisfying(ApiRequestValidationException.class,
+                () -> validator.validateDefinition(request)).isInstanceOfSatisfying(
+                        ApiRequestValidationException.class,
                         exception -> assertThat(exception.violations()).singleElement()
-                                                                       .satisfies(violation -> {
-                                                                           assertThat(violation.code()).isEqualTo(
-                                                                                   "TEST_DATA_ENTRY_NULL");
-                                                                           assertThat(violation.path()).isEqualTo(
-                                                                                   "/values/0");
-                                                                       }));
+                                                                       .extracting(violation -> violation.code())
+                                                                       .isEqualTo("TEST_DATA_ENTRY_NULL"));
+    }
+
+    @DisplayName("Report the null entry path")
+    @Test
+    void shouldReportNullEntryPath() {
+        TestDataSetDefinitionDTO request = new TestDataSetDefinitionDTO("Credentials", List.of());
+        request.setValues(Arrays.asList((TestDataEntryDTO) null));
+
+        assertThatThrownBy(
+                () -> validator.validateDefinition(request)).isInstanceOfSatisfying(
+                        ApiRequestValidationException.class,
+                        exception -> assertThat(exception.violations()).singleElement()
+                                                                       .extracting(violation -> violation.path())
+                                                                       .isEqualTo("/values/0"));
     }
 
     @DisplayName("Should reject an invalid page before invoking persistence")
