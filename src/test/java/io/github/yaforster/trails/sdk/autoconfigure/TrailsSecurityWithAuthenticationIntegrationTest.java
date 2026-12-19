@@ -457,54 +457,415 @@ class TrailsRestBoundaryHttpTest {
     @org.springframework.beans.factory.annotation.Value("${local.server.port}")
     private int port;
 
-    @DisplayName("Keep method allow and safe problem on servlet error dispatch")
+    @DisplayName("Keep method allow and safe problem on servlet error dispatch — return the HTTP status")
     @Test
-    void shouldKeepMethodAllowAndSafeProblemOnRealServletErrorDispatch() throws Exception {
-        java.net.http.HttpResponse<String> response = request("POST", "/api/capabilities", null, null, "tester");
+    void shouldKeepMethodAllowAndSafeProblemOnRealServletErrorDispatchStatus() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/capabilities"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("POST", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
         org.assertj.core.api.Assertions.assertThat(response.statusCode())
                                        .isEqualTo(405);
+    }
+
+    @DisplayName("Keep method allow and safe problem on servlet error dispatch — preserve the Allow header")
+    @Test
+    void shouldKeepMethodAllowAndSafeProblemOnRealServletErrorDispatchAllow() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/capabilities"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("POST", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
         org.assertj.core.api.Assertions.assertThat(response.headers()
                                                            .firstValue("Allow"))
                                        .isPresent();
-        assertProblem(response, 405, "PROTOCOL");
     }
 
-    @DisplayName("Classify unsupported media as a protocol failure")
+    @DisplayName("Keep method allow and safe problem on servlet error dispatch — return a problem content type")
     @Test
-    void shouldClassifyUnsupportedMediaAsProtocol() throws Exception {
-        java.net.http.HttpResponse<String> unsupported = request("PUT", "/api/applications", "text/plain", "invalid",
-                "manager");
+    void shouldKeepMethodAllowAndSafeProblemOnRealServletErrorDispatchContentType() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/capabilities"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("POST", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.headers()
+                           .firstValue("Content-Type")).hasValueSatisfying(
+                                   value -> assertThat(value).startsWith("application/problem+json"));
+    }
+
+    @DisplayName("Keep method allow and safe problem on servlet error dispatch — return the problem category")
+    @Test
+    void shouldKeepMethodAllowAndSafeProblemOnRealServletErrorDispatchCategory() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/capabilities"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("POST", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.body()).contains("\"type\":\"about:blank\"", "\"status\":405", "\"category\":\"PROTOCOL\"");
+    }
+
+    @DisplayName("Keep method allow and safe problem on servlet error dispatch — hide internal problem details")
+    @Test
+    void shouldKeepMethodAllowAndSafeProblemOnRealServletErrorDispatchRedaction() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/capabilities"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("POST", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.body()).doesNotContain("\"instance\"", "\"detail\"", "\"violations\"", "secret",
+                "stacktrace");
+    }
+
+    @DisplayName("Classify unsupported media as a protocol failure — return the HTTP status")
+    @Test
+    void shouldClassifyUnsupportedMediaAsProtocolStatus() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/applications"));
+        httpRequest.header("Accept", "application/json");
+        httpRequest.header("Content-Type", "text/plain");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("manager" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("PUT", java.net.http.HttpRequest.BodyPublishers.ofString("invalid"));
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> unsupported = httpResponse;
         org.assertj.core.api.Assertions.assertThat(unsupported.statusCode())
                                        .isEqualTo(415);
-        assertProblem(unsupported, 415, "PROTOCOL");
+    }
+
+    @DisplayName("Classify unsupported media as a protocol failure — return a problem content type")
+    @Test
+    void shouldClassifyUnsupportedMediaAsProtocolContentType() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/applications"));
+        httpRequest.header("Accept", "application/json");
+        httpRequest.header("Content-Type", "text/plain");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("manager" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("PUT", java.net.http.HttpRequest.BodyPublishers.ofString("invalid"));
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> unsupported = httpResponse;
+        assertThat(unsupported.headers()
+                              .firstValue("Content-Type")).hasValueSatisfying(
+                                      value -> assertThat(value).startsWith("application/problem+json"));
+    }
+
+    @DisplayName("Classify unsupported media as a protocol failure — return the problem category")
+    @Test
+    void shouldClassifyUnsupportedMediaAsProtocolCategory() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/applications"));
+        httpRequest.header("Accept", "application/json");
+        httpRequest.header("Content-Type", "text/plain");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("manager" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("PUT", java.net.http.HttpRequest.BodyPublishers.ofString("invalid"));
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> unsupported = httpResponse;
+        assertThat(unsupported.body()).contains("\"type\":\"about:blank\"", "\"status\":415",
+                "\"category\":\"PROTOCOL\"");
+    }
+
+    @DisplayName("Classify unsupported media as a protocol failure — hide internal problem details")
+    @Test
+    void shouldClassifyUnsupportedMediaAsProtocolRedaction() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/applications"));
+        httpRequest.header("Accept", "application/json");
+        httpRequest.header("Content-Type", "text/plain");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("manager" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("PUT", java.net.http.HttpRequest.BodyPublishers.ofString("invalid"));
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> unsupported = httpResponse;
+        assertThat(unsupported.body()).doesNotContain("\"instance\"", "\"detail\"", "\"violations\"", "secret",
+                "stacktrace");
     }
 
     @Test
-    @DisplayName("Classify unacceptable media as a protocol failure")
-    void shouldClassifyUnacceptableMediaAsProtocol() throws Exception {
-        java.net.http.HttpResponse<String> unacceptable = request("GET", "/api/capabilities", null, null, null,
-                "application/xml");
+    @DisplayName("Classify unacceptable media as a protocol failure — return the HTTP status")
+    void shouldClassifyUnacceptableMediaAsProtocolStatus() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/capabilities"));
+        httpRequest.header("Accept", "application/xml");
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> unacceptable = httpResponse;
         org.assertj.core.api.Assertions.assertThat(unacceptable.statusCode())
                                        .isEqualTo(406);
-        assertProblem(unacceptable, 406, "PROTOCOL");
     }
 
     @Test
-    @DisplayName("Return Not Found Problem For Authenticated Api Request")
-    void shouldReturnNotFoundProblemForAuthenticatedApiRequest() throws Exception {
-        assertProblem(request("GET", "/api/unknown/secret", null, null, "tester"), 404, "NOT_FOUND");
+    @DisplayName("Classify unacceptable media as a protocol failure — return a problem content type")
+    void shouldClassifyUnacceptableMediaAsProtocolContentType() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/capabilities"));
+        httpRequest.header("Accept", "application/xml");
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> unacceptable = httpResponse;
+        assertThat(unacceptable.headers()
+                               .firstValue("Content-Type")).hasValueSatisfying(
+                                       value -> assertThat(value).startsWith("application/problem+json"));
     }
 
     @Test
-    @DisplayName("Return Not Found Problem For Authenticated User Request")
-    void shouldReturnNotFoundProblemForAuthenticatedUserRequest() throws Exception {
-        assertProblem(request("GET", "/user/unknown/secret", null, null, "tester"), 404, "NOT_FOUND");
+    @DisplayName("Classify unacceptable media as a protocol failure — return the problem category")
+    void shouldClassifyUnacceptableMediaAsProtocolCategory() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/capabilities"));
+        httpRequest.header("Accept", "application/xml");
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> unacceptable = httpResponse;
+        assertThat(unacceptable.body()).contains("\"type\":\"about:blank\"", "\"status\":406",
+                "\"category\":\"PROTOCOL\"");
+    }
+
+    @Test
+    @DisplayName("Classify unacceptable media as a protocol failure — hide internal problem details")
+    void shouldClassifyUnacceptableMediaAsProtocolRedaction() throws Exception {
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/capabilities"));
+        httpRequest.header("Accept", "application/xml");
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> unacceptable = httpResponse;
+        assertThat(unacceptable.body()).doesNotContain("\"instance\"", "\"detail\"", "\"violations\"", "secret",
+                "stacktrace");
+    }
+
+    @Test
+    @DisplayName("Return Not Found Problem For Authenticated Api Request — return the expected status")
+    void shouldReturnNotFoundProblemForAuthenticatedApiRequestStatus() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/unknown/secret"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    @DisplayName("Return Not Found Problem For Authenticated Api Request — return a problem content type")
+    void shouldReturnNotFoundProblemForAuthenticatedApiRequestContentType() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/unknown/secret"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.headers()
+                           .firstValue("Content-Type")).hasValueSatisfying(
+                                   value -> assertThat(value).startsWith("application/problem+json"));
+    }
+
+    @Test
+    @DisplayName("Return Not Found Problem For Authenticated Api Request — return the problem category")
+    void shouldReturnNotFoundProblemForAuthenticatedApiRequestCategory() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/unknown/secret"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.body()).contains("\"type\":\"about:blank\"", "\"status\":404",
+                "\"category\":\"NOT_FOUND\"");
+    }
+
+    @Test
+    @DisplayName("Return Not Found Problem For Authenticated Api Request — hide internal problem details")
+    void shouldReturnNotFoundProblemForAuthenticatedApiRequestRedaction() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/unknown/secret"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.body()).doesNotContain("\"instance\"", "\"detail\"", "\"violations\"", "secret",
+                "stacktrace");
+    }
+
+    @Test
+    @DisplayName("Return Not Found Problem For Authenticated User Request — return the expected status")
+    void shouldReturnNotFoundProblemForAuthenticatedUserRequestStatus() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/user/unknown/secret"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    @DisplayName("Return Not Found Problem For Authenticated User Request — return a problem content type")
+    void shouldReturnNotFoundProblemForAuthenticatedUserRequestContentType() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/user/unknown/secret"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.headers()
+                           .firstValue("Content-Type")).hasValueSatisfying(
+                                   value -> assertThat(value).startsWith("application/problem+json"));
+    }
+
+    @Test
+    @DisplayName("Return Not Found Problem For Authenticated User Request — return the problem category")
+    void shouldReturnNotFoundProblemForAuthenticatedUserRequestCategory() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/user/unknown/secret"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.body()).contains("\"type\":\"about:blank\"", "\"status\":404",
+                "\"category\":\"NOT_FOUND\"");
+    }
+
+    @Test
+    @DisplayName("Return Not Found Problem For Authenticated User Request — hide internal problem details")
+    void shouldReturnNotFoundProblemForAuthenticatedUserRequestRedaction() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/user/unknown/secret"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.body()).doesNotContain("\"instance\"", "\"detail\"", "\"violations\"", "secret",
+                "stacktrace");
     }
 
     @Test
     @DisplayName("Keep Authenticated Outside Errors Outside Rest Scope")
     void shouldKeepAuthenticatedOutsideErrorsOutsideRestScope() throws Exception {
-        var response = request("GET", "/outside/unknown", null, null, null);
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/outside/unknown"));
+        httpRequest.header("Accept", "application/json");
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        var response = httpResponse;
         assertThat(response.statusCode()).isEqualTo(404);
         assertThat(response.body()).doesNotContain("\"category\"");
     }
@@ -512,27 +873,187 @@ class TrailsRestBoundaryHttpTest {
     @Test
     @DisplayName("Keep Authenticated Mcp Errors Outside Rest Scope")
     void shouldKeepAuthenticatedMcpErrorsOutsideRestScope() throws Exception {
-        var response = request("GET", "/mcp/unknown", null, null, null);
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/mcp/unknown"));
+        httpRequest.header("Accept", "application/json");
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        var response = httpResponse;
         assertThat(response.statusCode()).isEqualTo(404);
         assertThat(response.body()).doesNotContain("\"category\"");
     }
 
-    @DisplayName("Classify API servlet errors as protocol failures")
+    @DisplayName("Classify API servlet errors as protocol failures — return the expected status")
     @Test
-    void shouldClassifyApiServletErrorsAsProtocol() throws Exception {
-        assertProblem(request("GET", "/api/error-dispatch-probe", null, null, "tester"), 400, "PROTOCOL");
+    void shouldClassifyApiServletErrorsAsProtocolStatus() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/error-dispatch-probe"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.statusCode()).isEqualTo(400);
+    }
+
+    @DisplayName("Classify API servlet errors as protocol failures — return a problem content type")
+    @Test
+    void shouldClassifyApiServletErrorsAsProtocolContentType() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/error-dispatch-probe"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.headers()
+                           .firstValue("Content-Type")).hasValueSatisfying(
+                                   value -> assertThat(value).startsWith("application/problem+json"));
+    }
+
+    @DisplayName("Classify API servlet errors as protocol failures — return the problem category")
+    @Test
+    void shouldClassifyApiServletErrorsAsProtocolCategory() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/error-dispatch-probe"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.body()).contains("\"type\":\"about:blank\"", "\"status\":400", "\"category\":\"PROTOCOL\"");
+    }
+
+    @DisplayName("Classify API servlet errors as protocol failures — hide internal problem details")
+    @Test
+    void shouldClassifyApiServletErrorsAsProtocolRedaction() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/api/error-dispatch-probe"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.body()).doesNotContain("\"instance\"", "\"detail\"", "\"violations\"", "secret",
+                "stacktrace");
     }
 
     @Test
-    @DisplayName("Classify user servlet errors as protocol failures")
-    void shouldClassifyUserServletErrorsAsProtocol() throws Exception {
-        assertProblem(request("GET", "/user/error-dispatch-probe", null, null, "tester"), 400, "PROTOCOL");
+    @DisplayName("Classify user servlet errors as protocol failures — return the expected status")
+    void shouldClassifyUserServletErrorsAsProtocolStatus() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/user/error-dispatch-probe"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.statusCode()).isEqualTo(400);
+    }
+
+    @Test
+    @DisplayName("Classify user servlet errors as protocol failures — return a problem content type")
+    void shouldClassifyUserServletErrorsAsProtocolContentType() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/user/error-dispatch-probe"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.headers()
+                           .firstValue("Content-Type")).hasValueSatisfying(
+                                   value -> assertThat(value).startsWith("application/problem+json"));
+    }
+
+    @Test
+    @DisplayName("Classify user servlet errors as protocol failures — return the problem category")
+    void shouldClassifyUserServletErrorsAsProtocolCategory() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/user/error-dispatch-probe"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.body()).contains("\"type\":\"about:blank\"", "\"status\":400", "\"category\":\"PROTOCOL\"");
+    }
+
+    @Test
+    @DisplayName("Classify user servlet errors as protocol failures — hide internal problem details")
+    void shouldClassifyUserServletErrorsAsProtocolRedaction() throws Exception {
+
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/user/error-dispatch-probe"));
+        httpRequest.header("Accept", "application/json");
+        String credentials = java.util.Base64.getEncoder()
+                                             .encodeToString(("tester" + ":password").getBytes(
+                                                     java.nio.charset.StandardCharsets.UTF_8));
+        httpRequest.header("Authorization", "Basic " + credentials);
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> response = httpResponse;
+        assertThat(response.body()).doesNotContain("\"instance\"", "\"detail\"", "\"violations\"", "secret",
+                "stacktrace");
     }
 
     @Test
     @DisplayName("Leave outside servlet errors outside REST scope")
     void shouldLeaveOutsideServletErrorsOutsideRestScope() throws Exception {
-        java.net.http.HttpResponse<String> outside = request("GET", "/outside/error-dispatch-probe", null, null, null);
+        java.net.http.HttpRequest.Builder httpRequest = java.net.http.HttpRequest.newBuilder(
+                java.net.URI.create("http://localhost:" + port + "/wrapper" + "/outside/error-dispatch-probe"));
+        httpRequest.header("Accept", "application/json");
+        httpRequest.method("GET", java.net.http.HttpRequest.BodyPublishers.noBody());
+        java.net.http.HttpResponse<String> httpResponse = java.net.http.HttpClient.newHttpClient()
+                                                                                  .send(httpRequest.build(),
+                                                                                          java.net.http.HttpResponse.BodyHandlers.ofString());
+        java.net.http.HttpResponse<String> outside = httpResponse;
         org.assertj.core.api.Assertions.assertThat(outside.statusCode())
                                        .isEqualTo(400);
         org.assertj.core.api.Assertions.assertThat(outside.body())
@@ -550,43 +1071,4 @@ class TrailsRestBoundaryHttpTest {
 
     }
 
-    private java.net.http.HttpResponse<String> request(String method, String path, String contentType, String body,
-            String user) throws Exception {
-        return request(method, path, contentType, body, user, "application/json");
-    }
-
-    private java.net.http.HttpResponse<String> request(String method, String path, String contentType, String body,
-            String user, String accept) throws Exception {
-        java.net.http.HttpRequest.Builder builder = java.net.http.HttpRequest.newBuilder(
-                java.net.URI.create("http://localhost:" + port + "/wrapper" + path))
-                                                                             .header("Accept", accept);
-        if (contentType != null) {
-            builder.header("Content-Type", contentType);
-        }
-        if (user != null) {
-            String credentials = java.util.Base64.getEncoder()
-                                                 .encodeToString((user + ":password").getBytes(
-                                                         java.nio.charset.StandardCharsets.UTF_8));
-            builder.header("Authorization", "Basic " + credentials);
-        }
-        builder.method(method,
-                body == null
-                        ? java.net.http.HttpRequest.BodyPublishers.noBody()
-                        : java.net.http.HttpRequest.BodyPublishers.ofString(body));
-        return java.net.http.HttpClient.newHttpClient()
-                                       .send(builder.build(), java.net.http.HttpResponse.BodyHandlers.ofString());
-    }
-
-    private void assertProblem(java.net.http.HttpResponse<String> response, int status, String category) {
-        org.assertj.core.api.Assertions.assertThat(response.headers()
-                                                           .firstValue("Content-Type"))
-                                       .hasValueSatisfying(value -> org.assertj.core.api.Assertions.assertThat(value)
-                                                                                                   .startsWith(
-                                                                                                           "application/problem+json"));
-        org.assertj.core.api.Assertions.assertThat(response.body())
-                                       .contains("\"type\":\"about:blank\"", "\"status\":" + status,
-                                               "\"category\":\"" + category + "\"")
-                                       .doesNotContain("\"instance\"", "\"detail\"", "\"violations\"", "secret",
-                                               "stacktrace");
-    }
 }

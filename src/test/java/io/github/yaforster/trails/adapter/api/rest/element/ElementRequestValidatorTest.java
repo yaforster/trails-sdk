@@ -48,11 +48,19 @@ class ElementRequestValidatorTest {
                 new ElementDatabaseService.ElementLocatorText(1L, 2L, "#login"))).thenReturn(true);
         ElementRequestValidator validator = new ElementRequestValidator(elements);
 
-        assertThatThrownBy(() -> validator.validateCreate(1L, 2L,
-                definition())).isInstanceOf(ApiRequestValidationException.class)
-                              .extracting(exception -> ((ApiRequestValidationException) exception).violations())
-                              .isEqualTo(List.of(new ValidationViolation("ELEMENT_LOCATOR_STRING_ALREADY_EXISTS",
-                                      "Element locator string must be unique within the stage.", "/locatorString")));
+        assertThatThrownBy(() -> validator.validateCreate(1L, 2L, new ElementDefinitionDTO().type(ElementTypeDTO.BUTTON)
+                                                                                            .label("Login")
+                                                                                            .locatorString("#login")
+                                                                                            .locatorType(
+                                                                                                    LocatorTypeDTO.CSS))).isInstanceOf(
+                                                                                                            ApiRequestValidationException.class)
+                                                                                                                         .extracting(
+                                                                                                                                 exception -> ((ApiRequestValidationException) exception).violations())
+                                                                                                                         .isEqualTo(
+                                                                                                                                 List.of(new ValidationViolation(
+                                                                                                                                         "ELEMENT_LOCATOR_STRING_ALREADY_EXISTS",
+                                                                                                                                         "Element locator string must be unique within the stage.",
+                                                                                                                                         "/locatorString")));
     }
 
     @DisplayName("Should reject promotion to source stage")
@@ -72,14 +80,11 @@ class ElementRequestValidatorTest {
     void shouldAcceptCompleteCreateRequestWithUniqueValues() {
         ElementRequestValidator validator = new ElementRequestValidator(mock(ElementDatabaseService.class));
 
-        assertThatCode(() -> validator.validateCreate(1L, 2L, definition())).doesNotThrowAnyException();
-    }
-
-    private ElementDefinitionDTO definition() {
-        return new ElementDefinitionDTO().type(ElementTypeDTO.BUTTON)
-                                         .label("Login")
-                                         .locatorString("#login")
-                                         .locatorType(LocatorTypeDTO.CSS);
+        assertThatCode(() -> validator.validateCreate(1L, 2L, new ElementDefinitionDTO().type(ElementTypeDTO.BUTTON)
+                                                                                        .label("Login")
+                                                                                        .locatorString("#login")
+                                                                                        .locatorType(
+                                                                                                LocatorTypeDTO.CSS))).doesNotThrowAnyException();
     }
 
 }

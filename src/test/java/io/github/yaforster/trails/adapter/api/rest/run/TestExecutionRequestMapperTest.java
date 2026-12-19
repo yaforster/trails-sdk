@@ -19,10 +19,14 @@ class TestExecutionRequestMapperTest {
     @DisplayName("Should map validated dynamic recipients when email notification is enabled")
     @Test
     void shouldMapValidatedDynamicRecipients_whenEmailNotificationIsEnabled() {
-        TestExecutionRequestMapper.MappedRequest mapped = mapper.map(request().completionNotification(
-                new TestRunCompletionNotificationDTO().emailEnabled(true)
-                                                      .recipientEmails(
-                                                              List.of("Alice@EXAMPLE.test", "bob@example.test"))));
+        TestExecutionRequestMapper.MappedRequest mapped = mapper.map(
+                new TestPlanRunDefinitionDTO().testPlanIDs(List.of(42L))
+                                              .browsersToTest(List.of(BrowserDTO.CHROME))
+                                              .completionNotification(
+                                                      new TestRunCompletionNotificationDTO().emailEnabled(true)
+                                                                                            .recipientEmails(List.of(
+                                                                                                    "Alice@EXAMPLE.test",
+                                                                                                    "bob@example.test"))));
 
         assertThat(mapped.runDefinitions()
                          .get(0)
@@ -35,9 +39,14 @@ class TestExecutionRequestMapperTest {
     @DisplayName("Should ignore recipients when email notification is disabled")
     @Test
     void shouldIgnoreRecipients_whenEmailNotificationIsDisabled() {
-        TestExecutionRequestMapper.MappedRequest mapped = mapper.map(request().completionNotification(
-                new TestRunCompletionNotificationDTO().emailEnabled(false)
-                                                      .recipientEmails(Collections.singletonList(null))));
+        TestExecutionRequestMapper.MappedRequest mapped = mapper.map(
+                new TestPlanRunDefinitionDTO().testPlanIDs(List.of(42L))
+                                              .browsersToTest(List.of(BrowserDTO.CHROME))
+                                              .completionNotification(
+                                                      new TestRunCompletionNotificationDTO().emailEnabled(false)
+                                                                                            .recipientEmails(
+                                                                                                    Collections.singletonList(
+                                                                                                            null))));
 
         assertThat(mapped.emailRecipients()).isEmpty();
     }
@@ -45,10 +54,14 @@ class TestExecutionRequestMapperTest {
     @DisplayName("Should reject duplicate normalized recipients before execution")
     @Test
     void shouldRejectDuplicateNormalizedRecipients_beforeExecution() {
-        TestPlanRunDefinitionDTO request = request().completionNotification(
-                new TestRunCompletionNotificationDTO().emailEnabled(true)
-                                                      .recipientEmails(
-                                                              List.of("Alice@EXAMPLE.test", "Alice@example.test")));
+        TestPlanRunDefinitionDTO request = new TestPlanRunDefinitionDTO().testPlanIDs(List.of(42L))
+                                                                         .browsersToTest(List.of(BrowserDTO.CHROME))
+                                                                         .completionNotification(
+                                                                                 new TestRunCompletionNotificationDTO().emailEnabled(
+                                                                                         true)
+                                                                                                                       .recipientEmails(
+                                                                                                                               List.of("Alice@EXAMPLE.test",
+                                                                                                                                       "Alice@example.test")));
 
         assertThatThrownBy(() -> mapper.map(request)).isInstanceOfSatisfying(
                 TestExecutionRequestValidationException.class,
@@ -60,9 +73,14 @@ class TestExecutionRequestMapperTest {
     @DisplayName("Should reject null recipient as invalid when email notification is enabled")
     @Test
     void shouldRejectNullRecipientAsInvalid_whenEmailNotificationIsEnabled() {
-        TestPlanRunDefinitionDTO request = request().completionNotification(
-                new TestRunCompletionNotificationDTO().emailEnabled(true)
-                                                      .recipientEmails(Collections.singletonList(null)));
+        TestPlanRunDefinitionDTO request = new TestPlanRunDefinitionDTO().testPlanIDs(List.of(42L))
+                                                                         .browsersToTest(List.of(BrowserDTO.CHROME))
+                                                                         .completionNotification(
+                                                                                 new TestRunCompletionNotificationDTO().emailEnabled(
+                                                                                         true)
+                                                                                                                       .recipientEmails(
+                                                                                                                               Collections.singletonList(
+                                                                                                                                       null)));
 
         assertThatThrownBy(() -> mapper.map(request)).isInstanceOfSatisfying(
                 TestExecutionRequestValidationException.class,
@@ -74,9 +92,13 @@ class TestExecutionRequestMapperTest {
     @DisplayName("Should reject surrounding control character before trimming recipient")
     @Test
     void shouldRejectSurroundingControlCharacter_beforeTrimmingRecipient() {
-        TestPlanRunDefinitionDTO request = request().completionNotification(
-                new TestRunCompletionNotificationDTO().emailEnabled(true)
-                                                      .recipientEmails(List.of("\nAlice@example.test")));
+        TestPlanRunDefinitionDTO request = new TestPlanRunDefinitionDTO().testPlanIDs(List.of(42L))
+                                                                         .browsersToTest(List.of(BrowserDTO.CHROME))
+                                                                         .completionNotification(
+                                                                                 new TestRunCompletionNotificationDTO().emailEnabled(
+                                                                                         true)
+                                                                                                                       .recipientEmails(
+                                                                                                                               List.of("\nAlice@example.test")));
 
         assertThatThrownBy(() -> mapper.map(request)).isInstanceOfSatisfying(
                 TestExecutionRequestValidationException.class,
@@ -88,8 +110,11 @@ class TestExecutionRequestMapperTest {
     @DisplayName("Should reject explicit null email enabled")
     @Test
     void shouldRejectExplicitNullEmailEnabled() {
-        TestPlanRunDefinitionDTO request = request().completionNotification(
-                new TestRunCompletionNotificationDTO().emailEnabled(null));
+        TestPlanRunDefinitionDTO request = new TestPlanRunDefinitionDTO().testPlanIDs(List.of(42L))
+                                                                         .browsersToTest(List.of(BrowserDTO.CHROME))
+                                                                         .completionNotification(
+                                                                                 new TestRunCompletionNotificationDTO().emailEnabled(
+                                                                                         null));
 
         assertThatThrownBy(() -> mapper.map(request)).isInstanceOfSatisfying(
                 TestExecutionRequestValidationException.class,
@@ -112,16 +137,17 @@ class TestExecutionRequestMapperTest {
     @DisplayName("Should reject duplicate or non positive plan IDS before execution")
     @Test
     void shouldRejectDuplicateOrNonPositivePlanIdsBeforeExecution() {
-        assertThatThrownBy(() -> mapper.map(request().testPlanIDs(List.of(42L, 42L, 0L)))).isInstanceOfSatisfying(
-                TestExecutionRequestValidationException.class,
-                exception -> assertThat(exception.violations()).extracting(violation -> violation.code())
-                                                               .containsExactly("TEST_EXECUTION_TEST_PLAN_ID_DUPLICATE",
-                                                                       "TEST_EXECUTION_TEST_PLAN_ID_INVALID"));
-    }
-
-    private TestPlanRunDefinitionDTO request() {
-        return new TestPlanRunDefinitionDTO().testPlanIDs(List.of(42L))
-                                             .browsersToTest(List.of(BrowserDTO.CHROME));
+        assertThatThrownBy(() -> mapper.map(new TestPlanRunDefinitionDTO().testPlanIDs(List.of(42L))
+                                                                          .browsersToTest(List.of(BrowserDTO.CHROME))
+                                                                          .testPlanIDs(List.of(42L, 42L, 0L))))
+                                                                                                               .isInstanceOfSatisfying(
+                                                                                                                       TestExecutionRequestValidationException.class,
+                                                                                                                       exception -> assertThat(
+                                                                                                                               exception.violations()).extracting(
+                                                                                                                                       violation -> violation.code())
+                                                                                                                                                      .containsExactly(
+                                                                                                                                                              "TEST_EXECUTION_TEST_PLAN_ID_DUPLICATE",
+                                                                                                                                                              "TEST_EXECUTION_TEST_PLAN_ID_INVALID"));
     }
 
 }
