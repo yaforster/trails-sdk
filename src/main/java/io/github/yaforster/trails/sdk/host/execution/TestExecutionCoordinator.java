@@ -4,6 +4,8 @@ import io.github.yaforster.trails.app.TestExecutionEventPublisher;
 import io.github.yaforster.trails.app.services.TestExecutionFacadeService;
 import io.github.yaforster.trails.app.services.TestRunTerminalOutcome;
 import io.github.yaforster.trails.app.services.TestService;
+import io.github.yaforster.trails.core.timing.ExecutionTiming;
+import io.github.yaforster.trails.core.timing.TimedOperation;
 import io.github.yaforster.trails.sdk.notification.NotifierDispatcher;
 import io.github.yaforster.trails.sdk.notification.TerminalRunNotification;
 import java.net.URI;
@@ -35,19 +37,21 @@ public final class TestExecutionCoordinator implements TestExecutionFacadeServic
     }
 
     private TestService.TestRunExecution executionWithLifecycle(TestExecution execution) {
-        return new TestService.TestRunExecution(execution.runDefinition(),
+        return new TestService.TestRunExecution(execution.executionId(), execution.runDefinition(),
                 new TestService.TestRunLifecycle(() -> eventPublisher.publishStarted(execution.executionId()),
                         outcome -> publishTerminalOutcome(execution, outcome),
                         exception -> eventPublisher.publishUnpersistedFailure(execution.executionId())));
     }
 
     private void publishTerminalOutcome(TestExecution execution, TestRunTerminalOutcome outcome) {
-        Optional<URI> resultUri = eventPublisher.publishTerminal(execution.executionId(), outcome);
-        notifiers.dispatch(new TerminalRunNotification(execution.executionId(), outcome.result()
-                                                                                       .id(),
-                outcome.status(), outcome.result()
-                                         .status(),
-                resultUri, execution.emailRecipients()));
+        Optional<URI> resultUri = ExecutionTiming.measure(TimedOperation.TERMINAL_PUBLICATION,
+                () -> eventPublisher.publishTerminal(execution.executionId(), outcome));
+        ExecutionTiming.measure(TimedOperation.NOTIFICATION_DISPATCH,
+                () -> notifiers.dispatch(new TerminalRunNotification(execution.executionId(), outcome.result()
+                                                                                                     .id(),
+                        outcome.status(), outcome.result()
+                                                 .status(),
+                        resultUri, execution.emailRecipients())));
     }
 
 }

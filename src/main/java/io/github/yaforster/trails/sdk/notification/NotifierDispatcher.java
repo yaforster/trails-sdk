@@ -1,5 +1,7 @@
 package io.github.yaforster.trails.sdk.notification;
 
+import io.github.yaforster.trails.core.timing.ExecutionTiming;
+import io.github.yaforster.trails.core.timing.TimedOperation;
 import org.jspecify.annotations.NonNull;
 
 import java.time.Duration;
@@ -67,8 +69,12 @@ public final class NotifierDispatcher implements AutoCloseable {
     }
 
     private boolean schedule(TerminalRunNotification notification, Notifier notifier) {
+        var context = ExecutionTiming.capture();
         try {
-            executor.execute(() -> notifyIsolated(notification, notifier));
+            executor.execute(() -> ExecutionTiming.inContext(context, () -> {
+                notifyIsolated(notification, notifier);
+                return null;
+            }));
             return true;
         } catch (RejectedExecutionException exception) {
             log(notification, notifier, exception);
@@ -78,7 +84,7 @@ public final class NotifierDispatcher implements AutoCloseable {
 
     private void notifyIsolated(TerminalRunNotification notification, Notifier notifier) {
         try {
-            notifier.notify(notification);
+            ExecutionTiming.measure(TimedOperation.NOTIFICATION_DELIVERY, () -> notifier.notify(notification));
         } catch (RuntimeException exception) {
             log(notification, notifier, exception);
         }

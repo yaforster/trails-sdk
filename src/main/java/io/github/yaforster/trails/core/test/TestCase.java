@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.core.test;
 
+import io.github.yaforster.trails.core.timing.ExecutionTiming;
 import java.net.URL;
 import java.sql.Timestamp;
 import java.time.Clock;
@@ -9,6 +10,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.stream.IntStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,13 +33,13 @@ public class TestCase {
     }
 
     public TestCaseResult run(DriverProvider webdriverProvider, Browser browserToRunIn) {
-        List<TestPathResult> pathResults = runActionsAndCollectResults(webdriverProvider);
+        List<TestPathResult> pathResults = executePaths(webdriverProvider, browserToRunIn);
         return resultFor(browserToRunIn, pathResults);
     }
 
     public TestCaseResult run(DriverProvider webdriverProvider, Browser browserToRunIn, ExecutorService pathExecutor) {
         Objects.requireNonNull(pathExecutor, "Test path executor is required");
-        List<TestPathResult> pathResults = runActionsAndCollectResults(webdriverProvider, pathExecutor);
+        List<TestPathResult> pathResults = executePaths(webdriverProvider, browserToRunIn, pathExecutor);
         return resultFor(browserToRunIn, pathResults);
     }
 
@@ -51,19 +53,32 @@ public class TestCase {
     }
 
     List<TestPathResult> executeActionsAndCollectResults(DriverProvider webdriverProvider) {
-        List<List<TestStep>> executionPaths = startStep.getTestPathsFromThisStep();
-        return executionPaths.stream()
-                             .map(steps -> runTestsUntilFailure(webdriverProvider, steps))
-                             .toList();
+        return startStep.getTestPathsFromThisStep()
+                        .stream()
+                        .map(steps -> runTestsUntilFailure(webdriverProvider, steps))
+                        .toList();
     }
 
-    private List<TestPathResult> runActionsAndCollectResults(DriverProvider webdriverProvider,
+    private List<TestPathResult> executePaths(DriverProvider webdriverProvider, Browser browser) {
+        List<List<TestStep>> executionPaths = startStep.getTestPathsFromThisStep();
+        return IntStream.range(0, executionPaths.size())
+                        .mapToObj(index -> ExecutionTiming.inPath(browser, index + 1,
+                                () -> runTestsUntilFailure(webdriverProvider, executionPaths.get(index))))
+                        .toList();
+    }
+
+    private List<TestPathResult> executePaths(DriverProvider webdriverProvider, Browser browser,
             ExecutorService pathExecutor) {
-        List<Callable<TestPathResult>> pathTasks = startStep.getTestPathsFromThisStep()
-                                                            .stream()
-                                                            .<Callable<TestPathResult>>map(
-                                                                    steps -> () -> runTestsUntilFailure(
-                                                                            webdriverProvider, steps))
+        List<List<TestStep>> paths = startStep.getTestPathsFromThisStep();
+        var context = ExecutionTiming.capture();
+        List<Callable<TestPathResult>> pathTasks = IntStream.range(0, paths.size())
+                                                            .<Callable<TestPathResult>>mapToObj(
+                                                                    index -> () -> ExecutionTiming.inContext(context,
+                                                                            () -> ExecutionTiming.inPath(browser,
+                                                                                    index + 1,
+                                                                                    () -> runTestsUntilFailure(
+                                                                                            webdriverProvider,
+                                                                                            paths.get(index)))))
                                                             .toList();
         try {
             return pathResultsInExecutionOrder(pathExecutor.invokeAll(pathTasks));

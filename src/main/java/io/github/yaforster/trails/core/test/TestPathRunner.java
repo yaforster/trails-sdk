@@ -6,6 +6,8 @@ import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import io.github.yaforster.trails.core.test.action.browser.ExplicitWaitAction;
 import io.github.yaforster.trails.core.test.action.document.CheckDownloadedDocumentTextAction;
 import io.github.yaforster.trails.core.test.action.download.CheckDownloadedFileAction;
+import io.github.yaforster.trails.core.timing.ExecutionTiming;
+import io.github.yaforster.trails.core.timing.TimedOperation;
 import java.net.URL;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -31,9 +33,14 @@ final class TestPathRunner {
     }
 
     TestPathResult run(DriverProvider webdriverProvider, List<TestStep> steps) {
+        return ExecutionTiming.measure(TimedOperation.TEST_PATH, () -> executePath(webdriverProvider, steps));
+    }
+
+    private TestPathResult executePath(DriverProvider webdriverProvider, List<TestStep> steps) {
         Optional<BrowserExecution> browserExecution;
         try {
-            browserExecution = webdriverProvider.createDriver(firstStepWaitsForPage(steps));
+            browserExecution = ExecutionTiming.measure(TimedOperation.SESSION_CREATION,
+                    () -> webdriverProvider.createDriver(firstStepWaitsForPage(steps)));
         } catch (Exception exception) {
             logFailure("Could not create browser session", exception);
             return failedPath(steps, exception);
@@ -45,7 +52,7 @@ final class TestPathRunner {
         BrowserSession browser = execution.browser();
         try {
             TestExecutionContext context = new TestExecutionContext(execution, clock);
-            browser.open(applicationURL.toString());
+            ExecutionTiming.measure(TimedOperation.NAVIGATION, () -> browser.open(applicationURL.toString()));
             List<Result> results = runActions(steps, context);
             return collectPathResult(steps, results, context);
         } catch (Exception exception) {
@@ -64,9 +71,11 @@ final class TestPathRunner {
     private List<Result> runActions(List<TestStep> steps, TestExecutionContext context) {
         List<Result> results = new ArrayList<>(steps.size());
         boolean continueTesting = true;
-        for (TestStep step : steps) {
+        for (int index = 0; index < steps.size(); index++) {
+            TestStep step = steps.get(index);
             if (continueTesting) {
-                Result result = executeStep(step, context);
+                int position = index + 1;
+                Result result = ExecutionTiming.inAction(position, () -> executeStep(step, context));
                 results.add(result);
                 continueTesting = !(result instanceof Failure);
             } else {
@@ -78,8 +87,8 @@ final class TestPathRunner {
 
     private Result executeStep(TestStep step, TestExecutionContext context) {
         try {
-            return step.action()
-                       .execute(context);
+            return ExecutionTiming.measure(TimedOperation.ACTION, () -> step.action()
+                                                                            .execute(context));
         } catch (Exception exception) {
             logFailure("Action execution failed", exception);
             return technicalFailure(step, exception, ACTION_TECHNICAL_FAILURE);
@@ -142,7 +151,6 @@ final class TestPathRunner {
     private void logFailure(String message, Exception exception) {
         LOGGER.warn("{} error={}", message, exception.getClass()
                                                      .getSimpleName());
-        LOGGER.debug("Browser path failure stack trace", exception);
     }
 
     private List<Result> skip(List<TestStep> steps) {
@@ -163,11 +171,10 @@ final class TestPathRunner {
 
     private void cleanUp(BrowserSession browser) {
         try {
-            browser.closeAndCleanUp();
+            ExecutionTiming.measure(TimedOperation.BROWSER_CLEANUP, browser::closeAndCleanUp);
         } catch (Exception exception) {
             LOGGER.warn("Could not close browser session cleanly error={}", exception.getClass()
                                                                                      .getSimpleName());
-            LOGGER.debug("Browser session cleanup failure stack trace", exception);
         }
     }
 }

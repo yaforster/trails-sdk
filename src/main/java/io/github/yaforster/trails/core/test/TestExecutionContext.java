@@ -2,6 +2,8 @@ package io.github.yaforster.trails.core.test;
 
 import io.github.yaforster.trails.core.test.action.document.DocumentExecution;
 import io.github.yaforster.trails.core.test.action.value.ValueComputationInstruction;
+import io.github.yaforster.trails.core.timing.ExecutionTiming;
+import io.github.yaforster.trails.core.timing.TimedOperation;
 import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
@@ -52,7 +54,8 @@ public class TestExecutionContext {
     }
 
     private List<FileData> downloadFiles() {
-        List<FileData> files = browser().refreshDownloadedFiles();
+        List<FileData> files = ExecutionTiming.measure(TimedOperation.DOWNLOADS,
+                () -> browser().refreshDownloadedFiles());
         if (files == null) {
             return List.of();
         }

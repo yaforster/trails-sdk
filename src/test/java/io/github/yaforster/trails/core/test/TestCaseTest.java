@@ -8,6 +8,7 @@ import io.github.yaforster.trails.core.test.action.browser.ExplicitWaitAction;
 import io.github.yaforster.trails.core.test.action.download.CheckDownloadedFileAction;
 import io.github.yaforster.trails.core.test.action.value.RelativeDateInstruction;
 import io.github.yaforster.trails.core.test.result.TechnicalFailure;
+import io.github.yaforster.trails.core.timing.ExecutionTiming;
 import org.junit.jupiter.api.Test;
 
 import java.net.URL;
@@ -18,6 +19,11 @@ import java.time.ZoneOffset;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.mockito.InOrder;
 
@@ -27,6 +33,40 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 class TestCaseTest {
+
+    @Test
+    void shouldPropagateRunAndPathIdentityToConcurrentBrowserWorkers() throws Exception {
+        TestStep root = new TestStep(explicitWaitStep().action(), List.of(steps(), steps()));
+        TestCase testCase = new TestCase(new URL("https://example.test"), root);
+        CyclicBarrier overlap = new CyclicBarrier(2);
+        var contexts = new ConcurrentLinkedQueue<ExecutionTiming.Context>();
+        DriverProvider provider = () -> {
+            contexts.add(ExecutionTiming.capture()
+                                        .orElseThrow());
+            try {
+                overlap.await(5, TimeUnit.SECONDS);
+            } catch (Exception exception) {
+                throw new IllegalStateException(exception);
+            }
+            return Optional.of(new BrowserExecution(new TestExecutionContexts.FakeBrowserSession(),
+                    new TestExecutionContexts.FakeDocumentExecution()));
+        };
+        UUID executionId = UUID.randomUUID();
+        try (var workers = Executors.newFixedThreadPool(2)) {
+            ExecutionTiming.run(executionId, 42L, () -> testCase.run(provider, Browser.FIREFOX, workers));
+        }
+        assertEquals(2, contexts.size());
+        assertTrue(contexts.stream()
+                           .allMatch(context -> context.executionId()
+                                                       .equals(executionId)
+                                   && context.browser()
+                                             .orElseThrow() == Browser.FIREFOX));
+        assertEquals(List.of(1, 2), contexts.stream()
+                                            .map(context -> context.path()
+                                                                   .orElseThrow())
+                                            .sorted()
+                                            .toList());
+    }
 
     @Test
     void shouldDeferInitialDocumentParsing_whenFirstActionAlreadyWaits() throws Exception {

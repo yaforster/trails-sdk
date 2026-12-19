@@ -1,5 +1,7 @@
 package io.github.yaforster.trails.core.test;
 
+import io.github.yaforster.trails.core.timing.ExecutionTiming;
+import io.github.yaforster.trails.core.timing.TimedOperation;
 import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import lombok.Getter;
 import lombok.Singular;
@@ -42,8 +44,8 @@ public abstract class Action {
     }
 
     protected String getPageScreenshot(TestExecutionContext context) {
-        return context.browser()
-                      .captureScreenshot();
+        return ExecutionTiming.measure(TimedOperation.SCREENSHOT, () -> context.browser()
+                                                                               .captureScreenshot());
     }
 
 }

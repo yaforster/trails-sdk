@@ -3,6 +3,7 @@ package io.github.yaforster.trails.app.services;
 import io.github.yaforster.trails.core.test.TestPlanRunDefinition;
 
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.List;
 
@@ -11,11 +12,16 @@ public interface TestService {
 
     void runTests(List<TestRunExecution> testRunExecutions);
 
-    record TestRunExecution(TestPlanRunDefinition runDefinition, TestRunLifecycle lifecycle) {
+    record TestRunExecution(UUID executionId, TestPlanRunDefinition runDefinition, TestRunLifecycle lifecycle) {
 
         public TestRunExecution {
+            Objects.requireNonNull(executionId);
             Objects.requireNonNull(runDefinition);
             Objects.requireNonNull(lifecycle);
+        }
+
+        public TestRunExecution(TestPlanRunDefinition runDefinition, TestRunLifecycle lifecycle) {
+            this(UUID.randomUUID(), runDefinition, lifecycle);
         }
 
     }

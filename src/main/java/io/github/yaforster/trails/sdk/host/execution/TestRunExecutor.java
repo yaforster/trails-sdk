@@ -11,6 +11,7 @@ import io.github.yaforster.trails.core.EntityMissingException;
 import io.github.yaforster.trails.core.data.ResultIndicator;
 import io.github.yaforster.trails.core.data.TestPlan;
 import io.github.yaforster.trails.core.data.TestRunTerminalStatus;
+import io.github.yaforster.trails.core.persisted.PersistedTestRunResult;
 import io.github.yaforster.trails.core.test.ActionGraphLimits;
 import io.github.yaforster.trails.core.test.TestExecutionData;
 import io.github.yaforster.trails.core.test.TestPlanRunDefinition;
@@ -18,6 +19,8 @@ import io.github.yaforster.trails.core.test.TestRunResult;
 import io.github.yaforster.trails.core.test.TestSet;
 import io.github.yaforster.trails.core.test.TestSetResult;
 import io.github.yaforster.trails.core.test.result.Success;
+import io.github.yaforster.trails.core.timing.ExecutionTiming;
+import io.github.yaforster.trails.core.timing.TimedOperation;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
@@ -156,6 +159,10 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
     }
 
     private void executeAdmittedRun(TestRunExecution execution, ExecutionTarget target) {
+        ExecutionTiming.run(execution.executionId(), target.testPlanId(), () -> executeTimedRun(execution, target));
+    }
+
+    private void executeTimedRun(TestRunExecution execution, ExecutionTarget target) {
         TestRunTerminalOutcome terminalOutcome;
         try {
             execution.lifecycle()
@@ -194,20 +201,26 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
         List<TestSetResult> testSetResults = executeTestSets(executionData);
         TestRunResult result = new TestRunResult(testSetResults, timestamp(), determineResultIndicator(testSetResults),
                 target.applicationId(), target.stageId(), target.testPlanId(), target.label(), target.tagIds());
-        return new TestRunTerminalOutcome(results.storeTestRunResult(result), TestRunTerminalStatus.COMPLETED);
+        return new TestRunTerminalOutcome(storeResult(result), TestRunTerminalStatus.COMPLETED);
     }
 
     private TestRunTerminalOutcome failedOutcome(ExecutionTarget target) {
         TestRunResult result = new TestRunResult(List.of(), timestamp(), ResultIndicator.FAILURE,
                 target.applicationId(), target.stageId(), target.testPlanId(), target.label(), target.tagIds());
-        return new TestRunTerminalOutcome(results.storeTestRunResult(result), TestRunTerminalStatus.FAILED);
+        return new TestRunTerminalOutcome(storeResult(result), TestRunTerminalStatus.FAILED);
+    }
+
+    private PersistedTestRunResult storeResult(TestRunResult result) {
+        return ExecutionTiming.measure(TimedOperation.PERSISTENCE, () -> results.storeTestRunResult(result));
     }
 
     private List<TestSetResult> executeTestSets(TestExecutionData executionData) {
         List<Future<TestSetResult>> submittedTestSets = new ArrayList<>();
+        var context = ExecutionTiming.capture();
         try {
             for (TestSet testSet : testSteps.setUpTestsPerBrowser(executionData)) {
-                submittedTestSets.add(testSetExecutor.submit(() -> testSet.runTests(testPathExecutor)));
+                submittedTestSets.add(testSetExecutor.submit(
+                        () -> ExecutionTiming.inContext(context, () -> testSet.runTests(testPathExecutor))));
             }
             return submittedTestSets.stream()
                                     .map(this::awaitTestSetResult)

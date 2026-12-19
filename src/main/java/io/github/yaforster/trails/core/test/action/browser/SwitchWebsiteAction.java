@@ -6,6 +6,8 @@ import io.github.yaforster.trails.core.test.Action;
 import io.github.yaforster.trails.core.test.Result;
 import io.github.yaforster.trails.core.test.TestExecutionContext;
 import io.github.yaforster.trails.core.test.result.Success;
+import io.github.yaforster.trails.core.timing.ExecutionTiming;
+import io.github.yaforster.trails.core.timing.TimedOperation;
 import lombok.Getter;
 import lombok.experimental.SuperBuilder;
 
@@ -26,8 +28,8 @@ public class SwitchWebsiteAction extends Action {
 
     private Success navigateToComputedUrl(TestExecutionContext context) {
         String urlToNavigateTo = context.compute(computationInstruction);
-        context.browser()
-               .open(urlToNavigateTo);
+        ExecutionTiming.measure(TimedOperation.NAVIGATION, () -> context.browser()
+                                                                        .open(urlToNavigateTo));
         return navigationSucceeded(context);
     }
 

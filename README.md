@@ -19,3 +19,59 @@ notification.
 Global tags are persisted by the required `TagDatabaseService` port. Custom persistence adapters must implement this
 port when upgrading to SDK `0.4.0`; accepted runs retain tag IDs, while result and print responses resolve current
 labels from those IDs.
+
+## Configuration
+
+These optional `application.yaml` settings show the SDK defaults.
+
+```yaml
+trails:
+  execution:
+    maximum-concurrent-runs: 16       # Active runs
+    run-queue-capacity: 64            # Waiting runs
+    maximum-concurrent-test-sets: 16   # Global active path limit
+    shutdown-timeout: 30s             # Graceful shutdown wait
+    graph:
+      maximum-actions: 10000           # Actions per plan
+      maximum-paths: 1000             # Paths per plan
+      maximum-action-occurrences: 100000  # Actions across all paths
+  notification:
+    dispatch:
+      worker-count: 4                 # Notification workers
+      queue-capacity: 100             # Waiting notifications
+      shutdown-timeout: 30s           # Graceful shutdown wait
+  element:
+    screenshot:
+      max-size: 5MB                   # Upload size limit
+      max-width: 1920                 # Pixels
+      max-height: 1920                # Pixels
+```
+
+The screenshot limits also apply to profile pictures. Spring Boot's multipart limits may reject uploads earlier;
+configure `spring.servlet.multipart.max-file-size` and `spring.servlet.multipart.max-request-size` in the wrapper
+if larger uploads are needed.
+
+Execution timing logs summaries at INFO and operations of at least five seconds at WARN. For individual steps, enable
+DEBUG in `application.yaml`.
+
+```yaml
+logging:
+  level:
+    io.github.yaforster.trails.core.timing.ExecutionTiming: DEBUG
+```
+
+With role-based authentication, all four `trails.security.roles` values are required. Use the exact granted
+authority names supplied by your identity provider. No role settings are needed for unrestricted access.
+
+```yaml
+trails:
+  security:
+    roles:
+      test-manager: ROLE_test-manager              # Manage resources
+      tester: ROLE_tester                          # Execute tests and manage test data
+      admin: ROLE_admin                            # Administrative access
+      deployment-reporter: ROLE_deployment-reporter  # Report deployments
+```
+
+Test-plan `SYSTEM_VAR` instructions read the named environment variable first, then the same JVM system property
+(`-Dname=value`), then the instruction's default. These values are resolved at execution time.
