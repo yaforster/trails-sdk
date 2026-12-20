@@ -1,6 +1,8 @@
 package io.github.yaforster.trails.core.timing;
 
-import org.junit.jupiter.api.DisplayName;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -9,17 +11,15 @@ import io.github.yaforster.trails.core.test.Browser;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ExecutionTimingTest {
 
@@ -74,8 +74,8 @@ class ExecutionTimingTest {
                 throw new IllegalStateException("private-sentinel");
             }, nanos::get)).isInstanceOf(IllegalStateException.class);
 
-            assertThat(logs.events).anySatisfy(
-                    event -> assertThat(event.getFormattedMessage()).contains("durationMs=6000"));
+            assertThat(logs.events)
+                    .anySatisfy(event -> assertThat(event.getFormattedMessage()).contains("durationMs=6000"));
         }
     }
 
@@ -89,8 +89,8 @@ class ExecutionTimingTest {
                 throw new IllegalStateException("private-sentinel");
             }, nanos::get)).isInstanceOf(IllegalStateException.class);
 
-            assertThat(logs.events).anySatisfy(
-                    event -> assertThat(event.getFormattedMessage()).contains("returnedNormally=false"));
+            assertThat(logs.events)
+                    .anySatisfy(event -> assertThat(event.getFormattedMessage()).contains("returnedNormally=false"));
         }
     }
 
@@ -104,8 +104,8 @@ class ExecutionTimingTest {
                 throw new IllegalStateException("private-sentinel");
             }, nanos::get)).isInstanceOf(IllegalStateException.class);
 
-            assertThat(logs.events).anySatisfy(
-                    event -> assertThat(event.getFormattedMessage()).doesNotContain("private-sentinel"));
+            assertThat(logs.events)
+                    .anySatisfy(event -> assertThat(event.getFormattedMessage()).doesNotContain("private-sentinel"));
         }
     }
 
@@ -135,17 +135,12 @@ class ExecutionTimingTest {
                 ExecutionTiming.run(id, 12L, () -> {
                     var context = ExecutionTiming.capture();
                     try {
-                        worker.submit(
-                                () -> ExecutionTiming.inContext(context, () -> ExecutionTiming.inPath(Browser.FIREFOX,
-                                        2, () -> ExecutionTiming.inAction(3, () -> {
-                                            assertThat(ExecutionTiming.capture()
-                                                                      .orElseThrow()
-                                                                      .executionId()).isEqualTo(id);
-                                            ExecutionTiming.measure(TimedOperation.SCREENSHOT,
-                                                    completed::incrementAndGet);
-                                            return null;
-                                        }))))
-                              .get();
+                        worker.submit(() -> ExecutionTiming.inContext(context, () -> ExecutionTiming
+                                .inPath(Browser.FIREFOX, 2, () -> ExecutionTiming.inAction(3, () -> {
+                                    assertThat(ExecutionTiming.capture().orElseThrow().executionId()).isEqualTo(id);
+                                    ExecutionTiming.measure(TimedOperation.SCREENSHOT, completed::incrementAndGet);
+                                    return null;
+                                })))).get();
                     } catch (Exception exception) {
                         throw new AssertionError(exception);
                     }
@@ -169,17 +164,12 @@ class ExecutionTimingTest {
                 ExecutionTiming.run(id, 12L, () -> {
                     var context = ExecutionTiming.capture();
                     try {
-                        worker.submit(
-                                () -> ExecutionTiming.inContext(context, () -> ExecutionTiming.inPath(Browser.FIREFOX,
-                                        2, () -> ExecutionTiming.inAction(3, () -> {
-                                            ExecutionTiming.measure(TimedOperation.SCREENSHOT,
-                                                    completed::incrementAndGet);
-                                            return null;
-                                        }))))
-                              .get();
-                        assertThat(worker.submit(() -> ExecutionTiming.capture()
-                                                                      .isEmpty())
-                                         .get()).isTrue();
+                        worker.submit(() -> ExecutionTiming.inContext(context, () -> ExecutionTiming
+                                .inPath(Browser.FIREFOX, 2, () -> ExecutionTiming.inAction(3, () -> {
+                                    ExecutionTiming.measure(TimedOperation.SCREENSHOT, completed::incrementAndGet);
+                                    return null;
+                                })))).get();
+                        assertThat(worker.submit(() -> ExecutionTiming.capture().isEmpty()).get()).isTrue();
                     } catch (Exception exception) {
                         throw new AssertionError(exception);
                     }
@@ -203,14 +193,11 @@ class ExecutionTimingTest {
                 ExecutionTiming.run(id, 12L, () -> {
                     var context = ExecutionTiming.capture();
                     try {
-                        worker.submit(
-                                () -> ExecutionTiming.inContext(context, () -> ExecutionTiming.inPath(Browser.FIREFOX,
-                                        2, () -> ExecutionTiming.inAction(3, () -> {
-                                            ExecutionTiming.measure(TimedOperation.SCREENSHOT,
-                                                    completed::incrementAndGet);
-                                            return null;
-                                        }))))
-                              .get();
+                        worker.submit(() -> ExecutionTiming.inContext(context, () -> ExecutionTiming
+                                .inPath(Browser.FIREFOX, 2, () -> ExecutionTiming.inAction(3, () -> {
+                                    ExecutionTiming.measure(TimedOperation.SCREENSHOT, completed::incrementAndGet);
+                                    return null;
+                                })))).get();
                     } catch (Exception exception) {
                         throw new AssertionError(exception);
                     }
@@ -219,12 +206,10 @@ class ExecutionTimingTest {
             assertThat(completed).hasValue(2);
             for (UUID id : List.of(first, second)) {
                 assertThat(logs.events.stream()
-                                      .filter(event -> event.getLevel() == Level.INFO)
-                                      .map(ILoggingEvent::getFormattedMessage)
-                                      .filter(message -> message.contains(id.toString()))
-                                      .toList()).singleElement()
-                                                .asString()
-                                                .contains("wallMs=", "SCREENSHOT", "count=1");
+                        .filter(event -> event.getLevel() == Level.INFO)
+                        .map(ILoggingEvent::getFormattedMessage)
+                        .filter(message -> message.contains(id.toString()))
+                        .toList()).singleElement().asString().contains("wallMs=", "SCREENSHOT", "count=1");
             }
         } finally {
             worker.shutdownNow();
@@ -243,14 +228,11 @@ class ExecutionTimingTest {
                 ExecutionTiming.run(id, 12L, () -> {
                     var context = ExecutionTiming.capture();
                     try {
-                        worker.submit(
-                                () -> ExecutionTiming.inContext(context, () -> ExecutionTiming.inPath(Browser.FIREFOX,
-                                        2, () -> ExecutionTiming.inAction(3, () -> {
-                                            ExecutionTiming.measure(TimedOperation.SCREENSHOT,
-                                                    completed::incrementAndGet);
-                                            return null;
-                                        }))))
-                              .get();
+                        worker.submit(() -> ExecutionTiming.inContext(context, () -> ExecutionTiming
+                                .inPath(Browser.FIREFOX, 2, () -> ExecutionTiming.inAction(3, () -> {
+                                    ExecutionTiming.measure(TimedOperation.SCREENSHOT, completed::incrementAndGet);
+                                    return null;
+                                })))).get();
                     } catch (Exception exception) {
                         throw new AssertionError(exception);
                     }
@@ -259,11 +241,10 @@ class ExecutionTimingTest {
             assertThat(completed).hasValue(2);
             for (UUID id : List.of(first, second)) {
                 assertThat(logs.events.stream()
-                                      .map(ILoggingEvent::getFormattedMessage)
-                                      .filter(message -> message.contains(id.toString()))
-                                      .toList()).anyMatch(
-                                              message -> message.contains(
-                                                      "browser=FIREFOX path=2 action=3 operation=SCREENSHOT"));
+                        .map(ILoggingEvent::getFormattedMessage)
+                        .filter(message -> message.contains(id.toString()))
+                        .toList())
+                        .anyMatch(message -> message.contains("browser=FIREFOX path=2 action=3 operation=SCREENSHOT"));
             }
         } finally {
             worker.shutdownNow();
@@ -282,14 +263,11 @@ class ExecutionTimingTest {
                 ExecutionTiming.run(id, 12L, () -> {
                     var context = ExecutionTiming.capture();
                     try {
-                        worker.submit(
-                                () -> ExecutionTiming.inContext(context, () -> ExecutionTiming.inPath(Browser.FIREFOX,
-                                        2, () -> ExecutionTiming.inAction(3, () -> {
-                                            ExecutionTiming.measure(TimedOperation.SCREENSHOT,
-                                                    completed::incrementAndGet);
-                                            return null;
-                                        }))))
-                              .get();
+                        worker.submit(() -> ExecutionTiming.inContext(context, () -> ExecutionTiming
+                                .inPath(Browser.FIREFOX, 2, () -> ExecutionTiming.inAction(3, () -> {
+                                    ExecutionTiming.measure(TimedOperation.SCREENSHOT, completed::incrementAndGet);
+                                    return null;
+                                })))).get();
                     } catch (Exception exception) {
                         throw new AssertionError(exception);
                     }
@@ -311,28 +289,26 @@ class ExecutionTimingTest {
         ExecutorService workers = Executors.newFixedThreadPool(2);
         try (LogCapture logs = new LogCapture()) {
             var tasks = List.of(first, second)
-                            .stream()
-                            .map(id -> workers.submit(() -> ExecutionTiming.run(id, 1L, () -> {
-                                try {
-                                    overlap.await(5, TimeUnit.SECONDS);
-                                    ExecutionTiming.inPath(Browser.CHROME, 1,
-                                            () -> ExecutionTiming.measure(TimedOperation.ACTION, () -> 1));
-                                } catch (Exception exception) {
-                                    throw new AssertionError(exception);
-                                }
-                            })))
-                            .toList();
+                    .stream()
+                    .map(id -> workers.submit(() -> ExecutionTiming.run(id, 1L, () -> {
+                        try {
+                            overlap.await(5, TimeUnit.SECONDS);
+                            ExecutionTiming.inPath(Browser.CHROME, 1,
+                                    () -> ExecutionTiming.measure(TimedOperation.ACTION, () -> 1));
+                        } catch (Exception exception) {
+                            throw new AssertionError(exception);
+                        }
+                    })))
+                    .toList();
             for (var task : tasks) {
                 task.get(10, TimeUnit.SECONDS);
             }
             for (UUID id : List.of(first, second)) {
                 assertThat(logs.events.stream()
-                                      .filter(event -> event.getLevel() == Level.INFO)
-                                      .map(ILoggingEvent::getFormattedMessage)
-                                      .filter(message -> message.contains(id.toString()))
-                                      .toList()).singleElement()
-                                                .asString()
-                                                .contains("ACTION=Measurement[count=1");
+                        .filter(event -> event.getLevel() == Level.INFO)
+                        .map(ILoggingEvent::getFormattedMessage)
+                        .filter(message -> message.contains(id.toString()))
+                        .toList()).singleElement().asString().contains("ACTION=Measurement[count=1");
             }
         } finally {
             workers.shutdownNow();

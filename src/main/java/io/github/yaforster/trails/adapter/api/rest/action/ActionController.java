@@ -31,11 +31,11 @@ public class ActionController implements ActionApi {
     public ResponseEntity<PagedActionDTO> getActions(Long applicationId, Long stageId, Long testPlanId, Integer page,
             Integer size) {
         requests.validatePage(applicationId, stageId, testPlanId, page, size);
-        return actionQueryService.listActions(
-                new ActionQueryService.ActionPage(applicationId, stageId, testPlanId, page, size))
-                                 .map(pagedActions -> assemblePage(applicationId, stageId, testPlanId, pagedActions))
-                                 .map(ResponseEntity::ok)
-                                 .orElseThrow(RestProblems::missing);
+        return actionQueryService
+                .listActions(new ActionQueryService.ActionPage(applicationId, stageId, testPlanId, page, size))
+                .map(pagedActions -> assemblePage(applicationId, stageId, testPlanId, pagedActions))
+                .map(ResponseEntity::ok)
+                .orElseThrow(RestProblems::missing);
     }
 
     private PagedActionDTO assemblePage(Long applicationId, Long stageId, Long testPlanId,

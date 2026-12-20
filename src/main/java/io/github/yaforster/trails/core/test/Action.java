@@ -1,13 +1,12 @@
 package io.github.yaforster.trails.core.test;
 
+import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import io.github.yaforster.trails.core.timing.ExecutionTiming;
 import io.github.yaforster.trails.core.timing.TimedOperation;
-import io.github.yaforster.trails.core.test.result.TechnicalFailure;
+import java.util.List;
 import lombok.Getter;
 import lombok.Singular;
 import lombok.experimental.SuperBuilder;
-
-import java.util.List;
 
 @Getter
 @SuperBuilder
@@ -27,10 +26,10 @@ public abstract class Action {
         String screenshot = captureScreenshotIfAvailable(context);
         TechnicalFailure.TechnicalFailureBuilder<?, ?> builder = TechnicalFailure.builder();
         builder.actionID(actionID)
-               .resultMessage(message)
-               .label(getLabel())
-               .exceptionMessageFromAction(exceptionMessage)
-               .base64Screenshot(screenshot);
+                .resultMessage(message)
+                .label(getLabel())
+                .exceptionMessageFromAction(exceptionMessage)
+                .base64Screenshot(screenshot);
         return builder.build();
     }
 
@@ -43,8 +42,7 @@ public abstract class Action {
     }
 
     protected String getPageScreenshot(TestExecutionContext context) {
-        return ExecutionTiming.measure(TimedOperation.SCREENSHOT, () -> context.browser()
-                                                                               .captureScreenshot());
+        return ExecutionTiming.measure(TimedOperation.SCREENSHOT, () -> context.browser().captureScreenshot());
     }
 
 }

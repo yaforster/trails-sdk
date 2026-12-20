@@ -1,7 +1,7 @@
 package io.github.yaforster.trails.core.test.action.value;
 
-import java.time.LocalDate;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 public record RelativeDateInstruction(int offsetDays, String formatPattern) implements ValueComputationInstruction {
@@ -13,8 +13,6 @@ public record RelativeDateInstruction(int offsetDays, String formatPattern) impl
 
     @Override
     public String computeValue(Clock clock) {
-        return LocalDate.now(clock)
-                        .plusDays(offsetDays)
-                        .format(DateTimeFormatter.ofPattern(formatPattern));
+        return LocalDate.now(clock).plusDays(offsetDays).format(DateTimeFormatter.ofPattern(formatPattern));
     }
 }

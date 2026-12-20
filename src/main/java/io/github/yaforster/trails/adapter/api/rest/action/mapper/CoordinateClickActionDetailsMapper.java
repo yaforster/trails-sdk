@@ -20,10 +20,8 @@ class CoordinateClickActionDetailsMapper
     protected ActionDetailsDTO toVariantDTO(CoordinateClickAction action, ActionDetailsMappingContext context) {
         CoordinateClickDetailsDTO dto = new CoordinateClickDetailsDTO();
         dto.setDetailsType(ActionDetailsTypeDTO.COORDINATE_CLICK);
-        dto.setxCoordinate(action.getViewportCoordinates()
-                                 .xCoordinate());
-        dto.setyCoordinate(action.getViewportCoordinates()
-                                 .yCoordinate());
+        dto.setxCoordinate(action.getViewportCoordinates().xCoordinate());
+        dto.setyCoordinate(action.getViewportCoordinates().yCoordinate());
         return dto;
     }
 
@@ -31,13 +29,12 @@ class CoordinateClickActionDetailsMapper
     protected Action fromVariantDTO(ActionDefinitionDTO dto, CoordinateClickDetailsDTO details,
             ActionDetailsMappingContext context) {
         return CoordinateClickAction.builder()
-                                    .actionID(dto.getReferenceID())
-                                    .label(dto.getLabel())
-                                    .nextActions(dto.getNextActions())
-                                    .viewportCoordinates(
-                                            new ViewportCoordinates(details.getxCoordinate(), details.getyCoordinate()))
-                                    .position(context.position(dto))
-                                    .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .viewportCoordinates(new ViewportCoordinates(details.getxCoordinate(), details.getyCoordinate()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

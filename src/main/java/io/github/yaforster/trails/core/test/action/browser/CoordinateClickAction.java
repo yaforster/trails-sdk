@@ -16,14 +16,13 @@ public class CoordinateClickAction extends Action {
     @Override
     public Result execute(TestExecutionContext context) {
         try {
-            context.browser()
-                   .click(viewportCoordinates);
+            context.browser().click(viewportCoordinates);
             return Success.builder()
-                          .actionID(getActionID())
-                          .label(getLabel())
-                          .resultMessage(successMessage())
-                          .base64Screenshot(captureScreenshotIfAvailable(context))
-                          .build();
+                    .actionID(getActionID())
+                    .label(getLabel())
+                    .resultMessage(successMessage())
+                    .base64Screenshot(captureScreenshotIfAvailable(context))
+                    .build();
         } catch (Exception exception) {
             return generateTechnicalFailureResult(exception, failureMessage(), context);
         }

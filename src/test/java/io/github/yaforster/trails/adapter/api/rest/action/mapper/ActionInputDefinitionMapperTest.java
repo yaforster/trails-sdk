@@ -1,50 +1,66 @@
 package io.github.yaforster.trails.adapter.api.rest.action.mapper;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.api.rest.common.mapper.PositionMapper;
 import io.github.yaforster.trails.adapter.api.rest.common.mapper.ValueComputationInstructionMapper;
-import io.github.yaforster.trails.adapter.api.rest.model.*;
+import io.github.yaforster.trails.adapter.api.rest.model.ActionDefinitionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.DownloadedDocumentTextCheckDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ElementValueCheckDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ElementValueCheckSourceDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.FixedValueDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.PositionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.SelectionDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.SwitchWebsiteDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.TextCheckDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.TypingDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ValueComputationTypeDTO;
 import io.github.yaforster.trails.app.services.ElementDatabaseService;
 import io.github.yaforster.trails.core.test.Action;
 import io.github.yaforster.trails.core.test.Position;
+import io.github.yaforster.trails.core.test.action.browser.SwitchWebsiteAction;
 import io.github.yaforster.trails.core.test.action.document.CheckDownloadedDocumentTextAction;
-import io.github.yaforster.trails.core.test.action.browser.*;
-import io.github.yaforster.trails.core.test.action.download.*;
-import io.github.yaforster.trails.core.test.action.element.*;
-import io.github.yaforster.trails.core.test.action.value.*;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-
+import io.github.yaforster.trails.core.test.action.element.ElementValueCheckAction;
+import io.github.yaforster.trails.core.test.action.element.ElementValueSource;
+import io.github.yaforster.trails.core.test.action.element.Locator;
+import io.github.yaforster.trails.core.test.action.element.LocatorType;
+import io.github.yaforster.trails.core.test.action.element.SelectAction;
+import io.github.yaforster.trails.core.test.action.element.TextCheckAction;
+import io.github.yaforster.trails.core.test.action.element.TypingAction;
+import io.github.yaforster.trails.core.test.action.value.FixedValueInstruction;
+import io.github.yaforster.trails.core.test.action.value.ValueComputationInstruction;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 class ActionInputDefinitionMapperTest {
 
     private final ElementDatabaseService elementDatabaseService = Mockito.mock(ElementDatabaseService.class);
     private final PositionMapper positionMapper = Mockito.mock(PositionMapper.class);
-    private final ValueComputationInstructionMapper instructionMapper = Mockito.mock(
-            ValueComputationInstructionMapper.class);
+    private final ValueComputationInstructionMapper instructionMapper = Mockito
+            .mock(ValueComputationInstructionMapper.class);
     private final ActionDetailsMapper detailsMapper = new ActionDetailsMapper(positionMapper, instructionMapper,
             ActionDetailsMappers.all());
 
     @DisplayName("Should map selection action when mapping an action definition")
     @Test
     void fromDefinitionDTO_ShouldMapSelectionAction() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         SelectionDetailsDTO details = new SelectionDetailsDTO();
         details.setElementID(103L);
         details.setValueComputation(new FixedValueDTO(ValueComputationTypeDTO.FIXED, "x"));
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         Locator locator = new Locator(LocatorType.CSS, "#locator");
         ValueComputationInstruction mappedInstruction = new FixedValueInstruction("x");
         when(instructionMapper.fromDTO(details.getValueComputation())).thenReturn(mappedInstruction);
@@ -58,17 +74,16 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map typing action when mapping an action definition")
     @Test
     void fromDefinitionDTO_ShouldMapTypingAction() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         TypingDetailsDTO details = new TypingDetailsDTO();
         details.setElementID(104L);
         details.setValueComputation(new FixedValueDTO(ValueComputationTypeDTO.FIXED, "x"));
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         Locator locator = new Locator(LocatorType.CSS, "#locator");
         ValueComputationInstruction mappedInstruction = new FixedValueInstruction("x");
         when(instructionMapper.fromDTO(details.getValueComputation())).thenReturn(mappedInstruction);
@@ -82,16 +97,15 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map switch website action when mapping an action definition")
     @Test
     void fromDefinitionDTO_ShouldMapSwitchWebsiteAction() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         SwitchWebsiteDetailsDTO details = new SwitchWebsiteDetailsDTO();
         details.setValueComputation(new FixedValueDTO(ValueComputationTypeDTO.FIXED, "u"));
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         ValueComputationInstruction mappedInstruction = new FixedValueInstruction("u");
         when(instructionMapper.fromDTO(details.getValueComputation())).thenReturn(mappedInstruction);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
@@ -104,17 +118,16 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map text check action when mapping an action definition")
     @Test
     void fromDefinitionDTO_ShouldMapTextCheckAction() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         TextCheckDetailsDTO details = new TextCheckDetailsDTO();
         details.setElementID(105L);
         details.setValueComputation(new FixedValueDTO(ValueComputationTypeDTO.FIXED, "x"));
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         Locator locator = new Locator(LocatorType.CSS, "#locator");
         ValueComputationInstruction mappedInstruction = new FixedValueInstruction("x");
         when(instructionMapper.fromDTO(details.getValueComputation())).thenReturn(mappedInstruction);
@@ -128,8 +141,7 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map element value check action when mapping an action definition — action id")
     @Test
     void fromDefinitionDTO_ShouldMapElementValueCheckAction_ActionId() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ElementValueCheckDetailsDTO details = new ElementValueCheckDetailsDTO();
         details.setElementID(106L);
@@ -137,10 +149,10 @@ class ActionInputDefinitionMapperTest {
         details.setValueName("display");
         details.setValueComputation(new FixedValueDTO(ValueComputationTypeDTO.FIXED, "block"));
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         Locator locator = new Locator(LocatorType.CSS, "#locator");
         ValueComputationInstruction mappedInstruction = new FixedValueInstruction("block");
         when(instructionMapper.fromDTO(details.getValueComputation())).thenReturn(mappedInstruction);
@@ -155,8 +167,7 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map element value check action when mapping an action definition — label")
     @Test
     void fromDefinitionDTO_ShouldMapElementValueCheckAction_Label() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ElementValueCheckDetailsDTO details = new ElementValueCheckDetailsDTO();
         details.setElementID(106L);
@@ -164,10 +175,10 @@ class ActionInputDefinitionMapperTest {
         details.setValueName("display");
         details.setValueComputation(new FixedValueDTO(ValueComputationTypeDTO.FIXED, "block"));
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         Locator locator = new Locator(LocatorType.CSS, "#locator");
         ValueComputationInstruction mappedInstruction = new FixedValueInstruction("block");
         when(instructionMapper.fromDTO(details.getValueComputation())).thenReturn(mappedInstruction);
@@ -182,8 +193,7 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map element value check action when mapping an action definition — next actions")
     @Test
     void fromDefinitionDTO_ShouldMapElementValueCheckAction_NextActions() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ElementValueCheckDetailsDTO details = new ElementValueCheckDetailsDTO();
         details.setElementID(106L);
@@ -191,10 +201,10 @@ class ActionInputDefinitionMapperTest {
         details.setValueName("display");
         details.setValueComputation(new FixedValueDTO(ValueComputationTypeDTO.FIXED, "block"));
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         Locator locator = new Locator(LocatorType.CSS, "#locator");
         ValueComputationInstruction mappedInstruction = new FixedValueInstruction("block");
         when(instructionMapper.fromDTO(details.getValueComputation())).thenReturn(mappedInstruction);
@@ -209,8 +219,7 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map element value check action when mapping an action definition — locator for element to act on")
     @Test
     void fromDefinitionDTO_ShouldMapElementValueCheckAction_LocatorForElementToActOn() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ElementValueCheckDetailsDTO details = new ElementValueCheckDetailsDTO();
         details.setElementID(106L);
@@ -218,10 +227,10 @@ class ActionInputDefinitionMapperTest {
         details.setValueName("display");
         details.setValueComputation(new FixedValueDTO(ValueComputationTypeDTO.FIXED, "block"));
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         Locator locator = new Locator(LocatorType.CSS, "#locator");
         ValueComputationInstruction mappedInstruction = new FixedValueInstruction("block");
         when(instructionMapper.fromDTO(details.getValueComputation())).thenReturn(mappedInstruction);
@@ -236,8 +245,7 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map element value check action when mapping an action definition — value source")
     @Test
     void fromDefinitionDTO_ShouldMapElementValueCheckAction_ValueSource() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ElementValueCheckDetailsDTO details = new ElementValueCheckDetailsDTO();
         details.setElementID(106L);
@@ -245,10 +253,10 @@ class ActionInputDefinitionMapperTest {
         details.setValueName("display");
         details.setValueComputation(new FixedValueDTO(ValueComputationTypeDTO.FIXED, "block"));
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         Locator locator = new Locator(LocatorType.CSS, "#locator");
         ValueComputationInstruction mappedInstruction = new FixedValueInstruction("block");
         when(instructionMapper.fromDTO(details.getValueComputation())).thenReturn(mappedInstruction);
@@ -263,8 +271,7 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map element value check action when mapping an action definition — value name")
     @Test
     void fromDefinitionDTO_ShouldMapElementValueCheckAction_ValueName() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ElementValueCheckDetailsDTO details = new ElementValueCheckDetailsDTO();
         details.setElementID(106L);
@@ -272,10 +279,10 @@ class ActionInputDefinitionMapperTest {
         details.setValueName("display");
         details.setValueComputation(new FixedValueDTO(ValueComputationTypeDTO.FIXED, "block"));
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         Locator locator = new Locator(LocatorType.CSS, "#locator");
         ValueComputationInstruction mappedInstruction = new FixedValueInstruction("block");
         when(instructionMapper.fromDTO(details.getValueComputation())).thenReturn(mappedInstruction);
@@ -290,8 +297,7 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map element value check action when mapping an action definition — computation instruction")
     @Test
     void fromDefinitionDTO_ShouldMapElementValueCheckAction_ComputationInstruction() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ElementValueCheckDetailsDTO details = new ElementValueCheckDetailsDTO();
         details.setElementID(106L);
@@ -299,10 +305,10 @@ class ActionInputDefinitionMapperTest {
         details.setValueName("display");
         details.setValueComputation(new FixedValueDTO(ValueComputationTypeDTO.FIXED, "block"));
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         Locator locator = new Locator(LocatorType.CSS, "#locator");
         ValueComputationInstruction mappedInstruction = new FixedValueInstruction("block");
         when(instructionMapper.fromDTO(details.getValueComputation())).thenReturn(mappedInstruction);
@@ -317,8 +323,7 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map element value check action when mapping an action definition — position")
     @Test
     void fromDefinitionDTO_ShouldMapElementValueCheckAction_Position() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ElementValueCheckDetailsDTO details = new ElementValueCheckDetailsDTO();
         details.setElementID(106L);
@@ -326,10 +331,10 @@ class ActionInputDefinitionMapperTest {
         details.setValueName("display");
         details.setValueComputation(new FixedValueDTO(ValueComputationTypeDTO.FIXED, "block"));
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         Locator locator = new Locator(LocatorType.CSS, "#locator");
         ValueComputationInstruction mappedInstruction = new FixedValueInstruction("block");
         when(instructionMapper.fromDTO(details.getValueComputation())).thenReturn(mappedInstruction);
@@ -344,18 +349,17 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map downloaded document text check action when mapping an action definition — action id")
     @Test
     void fromDefinitionDTO_ShouldMapDownloadedDocumentTextCheckAction_ActionId() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         DownloadedDocumentTextCheckDetailsDTO details = new DownloadedDocumentTextCheckDetailsDTO();
         details.setFileName("report.pdf");
         details.setExpectedText("approved");
         details.setCaseSensitive(true);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -367,18 +371,17 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map downloaded document text check action when mapping an action definition — label")
     @Test
     void fromDefinitionDTO_ShouldMapDownloadedDocumentTextCheckAction_Label() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         DownloadedDocumentTextCheckDetailsDTO details = new DownloadedDocumentTextCheckDetailsDTO();
         details.setFileName("report.pdf");
         details.setExpectedText("approved");
         details.setCaseSensitive(true);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -390,18 +393,17 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map downloaded document text check action when mapping an action definition — next actions")
     @Test
     void fromDefinitionDTO_ShouldMapDownloadedDocumentTextCheckAction_NextActions() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         DownloadedDocumentTextCheckDetailsDTO details = new DownloadedDocumentTextCheckDetailsDTO();
         details.setFileName("report.pdf");
         details.setExpectedText("approved");
         details.setCaseSensitive(true);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -413,18 +415,17 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map downloaded document text check action when mapping an action definition — file name")
     @Test
     void fromDefinitionDTO_ShouldMapDownloadedDocumentTextCheckAction_FileName() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         DownloadedDocumentTextCheckDetailsDTO details = new DownloadedDocumentTextCheckDetailsDTO();
         details.setFileName("report.pdf");
         details.setExpectedText("approved");
         details.setCaseSensitive(true);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -436,18 +437,17 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map downloaded document text check action when mapping an action definition — expected text")
     @Test
     void fromDefinitionDTO_ShouldMapDownloadedDocumentTextCheckAction_ExpectedText() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         DownloadedDocumentTextCheckDetailsDTO details = new DownloadedDocumentTextCheckDetailsDTO();
         details.setFileName("report.pdf");
         details.setExpectedText("approved");
         details.setCaseSensitive(true);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -459,18 +459,17 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map downloaded document text check action when mapping an action definition — case sensitive")
     @Test
     void fromDefinitionDTO_ShouldMapDownloadedDocumentTextCheckAction_CaseSensitive() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         DownloadedDocumentTextCheckDetailsDTO details = new DownloadedDocumentTextCheckDetailsDTO();
         details.setFileName("report.pdf");
         details.setExpectedText("approved");
         details.setCaseSensitive(true);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -482,18 +481,17 @@ class ActionInputDefinitionMapperTest {
     @DisplayName("Should map downloaded document text check action when mapping an action definition — position")
     @Test
     void fromDefinitionDTO_ShouldMapDownloadedDocumentTextCheckAction_Position() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         DownloadedDocumentTextCheckDetailsDTO details = new DownloadedDocumentTextCheckDetailsDTO();
         details.setFileName("report.pdf");
         details.setExpectedText("approved");
         details.setCaseSensitive(true);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);

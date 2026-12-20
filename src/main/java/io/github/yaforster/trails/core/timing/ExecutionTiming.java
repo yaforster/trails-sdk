@@ -8,8 +8,8 @@ import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.LongAdder;
-import java.util.function.Supplier;
 import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -102,25 +102,16 @@ public final class ExecutionTiming {
     private static void record(TimedOperation operation, long nanos, boolean completed) {
         Optional<Context> context = capture();
         if (operation.includeInRunSummary()) {
-            context.map(Context::measurements)
-                   .ifPresent(measurements -> measurements.add(operation, nanos));
+            context.map(Context::measurements).ifPresent(measurements -> measurements.add(operation, nanos));
         }
         long millis = TimeUnit.NANOSECONDS.toMillis(nanos);
         if (millis < SLOW_OPERATION_MILLIS && !LOGGER.isDebugEnabled()) {
             return;
         }
-        String executionId = context.map(Context::executionId)
-                                    .map(UUID::toString)
-                                    .orElse("unavailable");
-        String browser = context.flatMap(Context::browser)
-                                .map(Enum::name)
-                                .orElse("unavailable");
-        String path = context.map(Context::path)
-                             .map(ExecutionTiming::positionForLog)
-                             .orElse("unavailable");
-        String action = context.map(Context::action)
-                               .map(ExecutionTiming::positionForLog)
-                               .orElse("unavailable");
+        String executionId = context.map(Context::executionId).map(UUID::toString).orElse("unavailable");
+        String browser = context.flatMap(Context::browser).map(Enum::name).orElse("unavailable");
+        String path = context.map(Context::path).map(ExecutionTiming::positionForLog).orElse("unavailable");
+        String action = context.map(Context::action).map(ExecutionTiming::positionForLog).orElse("unavailable");
         if (millis >= SLOW_OPERATION_MILLIS) {
             LOGGER.warn(
                     "Execution timing executionId={} browser={} path={} action={} operation={} durationMs={} returnedNormally={}",
@@ -170,8 +161,7 @@ public final class ExecutionTiming {
         }
 
         private void add(TimedOperation operation, long nanos) {
-            totals.get(operation)
-                  .add(nanos);
+            totals.get(operation).add(nanos);
         }
 
         private Map<TimedOperation, Measurement> totals() {
@@ -186,8 +176,7 @@ public final class ExecutionTiming {
         }
     }
 
-    private record Measurement(long count, long millis) {
-    }
+    private record Measurement(long count, long millis) {}
 
     private static final class OperationTotals {
         private final LongAdder count = new LongAdder();

@@ -24,8 +24,8 @@ final class UserProfileRequestValidator {
         if (size == null) {
             violations.add(new ValidationViolation("USER_SIZE_NULL", "Size must not be null.", "/size"));
         } else if (size < 1 || size > 100) {
-            violations.add(
-                    new ValidationViolation("USER_SIZE_OUT_OF_RANGE", "Size must be between 1 and 100.", "/size"));
+            violations
+                    .add(new ValidationViolation("USER_SIZE_OUT_OF_RANGE", "Size must be between 1 and 100.", "/size"));
         }
         rejectIfInvalid(violations);
     }
@@ -67,8 +67,7 @@ final class UserProfileRequestValidator {
     }
 
     private boolean isInvalidEmail(String email) {
-        return email != null && !email.isBlank() && !EMAIL_PATTERN.matcher(email)
-                                                                  .matches();
+        return email != null && !email.isBlank() && !EMAIL_PATTERN.matcher(email).matches();
     }
 
     private void rejectIfInvalid(List<ValidationViolation> violations) {

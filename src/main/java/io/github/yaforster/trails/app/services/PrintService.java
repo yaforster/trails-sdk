@@ -15,13 +15,10 @@ public interface PrintService {
 
     void renderTestRunPdf(TestRunPdf testRunPdf) throws IOException;
 
-    record TestPathPdf(TestPathPrintContext testPathPrintContext, OutputStream outputStream) {
-    }
+    record TestPathPdf(TestPathPrintContext testPathPrintContext, OutputStream outputStream) {}
 
-    record TestSetPdf(TestSetPrintContext testSetPrintContext, OutputStream outputStream) {
-    }
+    record TestSetPdf(TestSetPrintContext testSetPrintContext, OutputStream outputStream) {}
 
-    record TestRunPdf(TestRunPrintContext testRunPrintContext, OutputStream outputStream) {
-    }
+    record TestRunPdf(TestRunPrintContext testRunPrintContext, OutputStream outputStream) {}
 
 }

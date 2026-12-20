@@ -27,12 +27,12 @@ class SwitchWebsiteActionDetailsMapper
     protected Action fromVariantDTO(ActionDefinitionDTO dto, SwitchWebsiteDetailsDTO details,
             ActionDetailsMappingContext context) {
         return SwitchWebsiteAction.builder()
-                                  .actionID(dto.getReferenceID())
-                                  .label(dto.getLabel())
-                                  .nextActions(dto.getNextActions())
-                                  .computationInstruction(context.fromDTO(details.getValueComputation()))
-                                  .position(context.position(dto))
-                                  .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .computationInstruction(context.fromDTO(details.getValueComputation()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

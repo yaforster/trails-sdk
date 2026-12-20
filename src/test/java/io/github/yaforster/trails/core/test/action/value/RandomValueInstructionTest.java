@@ -1,7 +1,7 @@
 package io.github.yaforster.trails.core.test.action.value;
 
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class RandomValueInstructionTest {
@@ -84,8 +84,7 @@ class RandomValueInstructionTest {
         var charPool = "ABC123";
         var instruction = new RandomValueInstruction("", "", charPool, 20);
         String result = instruction.computeValue();
-        Assertions.assertTrue(result.chars()
-                                    .allMatch(c -> charPool.indexOf(c) >= 0));
+        Assertions.assertTrue(result.chars().allMatch(c -> charPool.indexOf(c) >= 0));
     }
 
     @DisplayName("Should have correct total length when given valid input")

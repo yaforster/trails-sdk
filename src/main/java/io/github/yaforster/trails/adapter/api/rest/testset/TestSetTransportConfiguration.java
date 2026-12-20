@@ -21,10 +21,8 @@ public class TestSetTransportConfiguration {
     @Bean
     TestSetController testSetController(TrailsComposition composition, TestSetRequestValidator validator,
             TestSetResponseAssembler responses) {
-        return new TestSetController(composition.persistence()
-                                                .ports()
-                                                .testSetResultQueryService(),
-                validator, responses);
+        return new TestSetController(composition.persistence().ports().testSetResultQueryService(), validator,
+                responses);
     }
 
 }

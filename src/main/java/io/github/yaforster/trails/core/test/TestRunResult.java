@@ -19,11 +19,8 @@ public record TestRunResult(List<TestSetResult> testResults, Timestamp timestamp
         Objects.requireNonNull(testPlanID, "Test plan identifier is required");
         Objects.requireNonNull(label, "Test plan label is required");
         tagIds = List.copyOf(Objects.requireNonNull(tagIds, "Run tag IDs are required"));
-        if (tagIds.stream()
-                  .anyMatch(id -> id == null || id < 1)
-                || tagIds.stream()
-                         .distinct()
-                         .count() != tagIds.size()) {
+        if (tagIds.stream().anyMatch(id -> id == null || id < 1)
+                || tagIds.stream().distinct().count() != tagIds.size()) {
             throw new IllegalArgumentException("Run tag IDs must be positive and unique");
         }
     }

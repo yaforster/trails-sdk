@@ -28,13 +28,13 @@ class SessionStorageSearchActionDetailsMapper
     protected Action fromVariantDTO(ActionDefinitionDTO dto, SessionStorageSearchDetailsDTO details,
             ActionDetailsMappingContext context) {
         return CheckSessionStorageAction.builder()
-                                        .actionID(dto.getReferenceID())
-                                        .label(dto.getLabel())
-                                        .nextActions(dto.getNextActions())
-                                        .sessionStorageItemKey(details.getStorageKey())
-                                        .computationInstruction(context.fromDTO(details.getValueComputation()))
-                                        .position(context.position(dto))
-                                        .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .sessionStorageItemKey(details.getStorageKey())
+                .computationInstruction(context.fromDTO(details.getValueComputation()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

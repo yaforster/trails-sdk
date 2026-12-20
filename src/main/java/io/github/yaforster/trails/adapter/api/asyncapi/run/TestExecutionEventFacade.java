@@ -32,9 +32,7 @@ public final class TestExecutionEventFacade {
             case COMPLETED -> new TerminalEvent(new TestExecutionCompletedEventAsyncDTO(executionId.toString(),
                     TestExecutionCompletedEventAsyncDTO.Status.COMPLETED,
                     TestExecutionCompletedEventAsyncDTO.Outcome.TEST_COMPLETED, "Test execution completed",
-                    outcome.result()
-                           .id(),
-                    terminalLinks.links()), terminalLinks.resultUri());
+                    outcome.result().id(), terminalLinks.links()), terminalLinks.resultUri());
             case FAILED -> new TerminalEvent(
                     new TestExecutionFailedEventAsyncDTO(executionId.toString(),
                             TestExecutionFailedEventAsyncDTO.Status.FAILED,

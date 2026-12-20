@@ -2,8 +2,6 @@ package io.github.yaforster.trails.sdk.notification;
 
 import io.github.yaforster.trails.core.timing.ExecutionTiming;
 import io.github.yaforster.trails.core.timing.TimedOperation;
-import org.jspecify.annotations.NonNull;
-
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
@@ -14,6 +12,7 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,10 +29,9 @@ public final class NotifierDispatcher implements AutoCloseable {
     public NotifierDispatcher(List<Notifier> notifiers, NotifierDispatchLimits limits) {
         Objects.requireNonNull(limits, "Notifier dispatch limits are required");
         this.notifiers = List.copyOf(Objects.requireNonNull(notifiers, "Notifiers are required"))
-                             .stream()
-                             .sorted(Comparator.comparing(notifier -> notifier.adapterId()
-                                                                              .value()))
-                             .toList();
+                .stream()
+                .sorted(Comparator.comparing(notifier -> notifier.adapterId().value()))
+                .toList();
         this.shutdownTimeout = limits.shutdownTimeout();
         this.executor = createExecutor(limits);
     }
@@ -98,17 +96,14 @@ public final class NotifierDispatcher implements AutoCloseable {
             }
         } catch (InterruptedException exception) {
             executor.shutdownNow();
-            Thread.currentThread()
-                  .interrupt();
+            Thread.currentThread().interrupt();
         }
     }
 
     private static void log(TerminalRunNotification notification, Notifier notifier, RuntimeException exception) {
         LOGGER.warn("Terminal notifier failed: executionId={}, testRunId={}, notifier={}, failure={}",
-                notification.executionId(), notification.testRunId(), notifier.adapterId()
-                                                                              .value(),
-                exception.getClass()
-                         .getName());
+                notification.executionId(), notification.testRunId(), notifier.adapterId().value(),
+                exception.getClass().getName());
     }
 
     private static final class NotifierThreadFactory implements ThreadFactory {
@@ -118,9 +113,9 @@ public final class NotifierDispatcher implements AutoCloseable {
         @Override
         public Thread newThread(@NonNull Runnable task) {
             return Thread.ofPlatform()
-                         .daemon()
-                         .name("trails-notifier-" + threadNumber.incrementAndGet())
-                         .unstarted(task);
+                    .daemon()
+                    .name("trails-notifier-" + threadNumber.incrementAndGet())
+                    .unstarted(task);
         }
 
     }

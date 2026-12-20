@@ -32,10 +32,8 @@ public final class TrailsCompositionValidator {
         if (!violations.isEmpty()) {
             throw new IllegalStateException("Invalid Trails composition: " + String.join("; ", violations));
         }
-        return new TrailsComposition(
-                persistence.getFirst(), browser.getFirst(), printing.getFirst(), authentication.stream()
-                                                                                               .findFirst(),
-                notifierSnapshot);
+        return new TrailsComposition(persistence.getFirst(), browser.getFirst(), printing.getFirst(),
+                authentication.stream().findFirst(), notifierSnapshot);
     }
 
     private static void requireExactlyOne(String capability, int registrations, List<String> violations) {

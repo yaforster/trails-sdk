@@ -17,18 +17,10 @@ public class PrintTransportConfiguration {
     @Bean
     PrintFacadeService printFacadeService(TrailsComposition composition, HierarchyValidationService hierarchies) {
         TrailsPersistenceRegistration persistence = composition.persistence();
-        return new PrintFacade(persistence.ports()
-                                          .testSetResultQueryService(),
-                persistence.ports()
-                           .testPathResultQueryService(),
-                persistence.ports()
-                           .actionResultQueryService(),
-                persistence.ports()
-                           .testRunResultDatabaseService(),
-                composition.printing()
-                           .printService(),
-                hierarchies, persistence.ports()
-                                        .tagDatabaseService());
+        return new PrintFacade(persistence.ports().testSetResultQueryService(),
+                persistence.ports().testPathResultQueryService(), persistence.ports().actionResultQueryService(),
+                persistence.ports().testRunResultDatabaseService(), composition.printing().printService(), hierarchies,
+                persistence.ports().tagDatabaseService());
     }
 
     @Bean

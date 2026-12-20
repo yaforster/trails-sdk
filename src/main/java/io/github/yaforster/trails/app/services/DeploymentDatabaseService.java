@@ -8,14 +8,11 @@ import java.util.Optional;
 
 public interface DeploymentDatabaseService {
 
-    record StageDeployment(Long applicationId, Long stageId, DeploymentDefinition definition) {
-    }
+    record StageDeployment(Long applicationId, Long stageId, DeploymentDefinition definition) {}
 
-    record DeploymentDetails(Long applicationId, Long stageId, Long deploymentId) {
-    }
+    record DeploymentDetails(Long applicationId, Long stageId, Long deploymentId) {}
 
-    record StageDeploymentPage(Long applicationId, Long stageId, int page, int size) {
-    }
+    record StageDeploymentPage(Long applicationId, Long stageId, int page, int size) {}
 
     Optional<PersistedDeployment> storeDeployment(StageDeployment stageDeployment);
 

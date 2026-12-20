@@ -1,12 +1,11 @@
 package io.github.yaforster.trails.sdk.notification;
-import io.github.yaforster.trails.core.notification.EmailRecipients;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import io.github.yaforster.trails.core.notification.EmailRecipients;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 class EmailRecipientsTest {
 
@@ -21,8 +20,8 @@ class EmailRecipientsTest {
     @DisplayName("Should reject duplicate recipients after normalization")
     @Test
     void shouldRejectDuplicateRecipientsAfterNormalization() {
-        assertThatIllegalArgumentException().isThrownBy(
-                () -> new EmailRecipients(List.of("recipient@Example.com", "recipient@example.com")));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new EmailRecipients(List.of("recipient@Example.com", "recipient@example.com")));
     }
 
     @DisplayName("Should reject invalid recipient")

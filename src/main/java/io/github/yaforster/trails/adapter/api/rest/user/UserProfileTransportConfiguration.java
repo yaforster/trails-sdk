@@ -29,10 +29,8 @@ public class UserProfileTransportConfiguration {
     UserProfileController userProfileController(TrailsComposition composition, TrailsIdentityService identity,
             UserProfileRequestValidator requests, ScreenshotFileRequestMapper uploads,
             UserProfileResponseAssembler responses) {
-        return new UserProfileController(composition.persistence()
-                                                    .ports()
-                                                    .userProfileService(),
-                identity, requests, uploads, responses);
+        return new UserProfileController(composition.persistence().ports().userProfileService(), identity, requests,
+                uploads, responses);
     }
 
 }

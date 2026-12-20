@@ -65,8 +65,8 @@ public class UserProfileController implements UserApi {
     @Override
     public ResponseEntity<Resource> getProfilePicture() {
         return profiles.getProfilePicture(currentUserId())
-                       .map(this::profilePictureResponse)
-                       .orElseThrow(RestProblems::missing);
+                .map(this::profilePictureResponse)
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -81,46 +81,39 @@ public class UserProfileController implements UserApi {
     public ResponseEntity<ProfilePictureResourceDTO> updateProfilePicture(MultipartFile file) {
         requests.validateProfilePicture(file);
         TrailsScreenshotFile picture = uploads.from(file);
-        UserProfilePictureResource resource = profiles.updateProfilePicture(
-                new UserProfileService.UserProfilePictureChange(currentUserId(), picture));
+        UserProfilePictureResource resource = profiles
+                .updateProfilePicture(new UserProfileService.UserProfilePictureChange(currentUserId(), picture));
         return ResponseEntity.ok(responses.profilePicture(resource));
     }
 
     @Override
     public ResponseEntity<Void> deleteProfilePicture() {
         profiles.deleteProfilePicture(currentUserId());
-        return ResponseEntity.noContent()
-                             .build();
+        return ResponseEntity.noContent().build();
     }
 
     @Override
     @PreAuthorize("@trailsAuthorization.canManageUsers(authentication)")
     public ResponseEntity<Void> deleteUserData(UUID userId) {
         profiles.deleteUserData(userId);
-        return ResponseEntity.noContent()
-                             .build();
+        return ResponseEntity.noContent().build();
     }
 
     private ResponseEntity<Resource> profilePictureResponse(UserProfilePicture picture) {
-        byte[] content = picture.content()
-                                .bytes();
+        byte[] content = picture.content().bytes();
         String filename = profilePictureFilename(picture.fileName());
-        String disposition = ContentDisposition.inline()
-                                               .filename(filename, StandardCharsets.UTF_8)
-                                               .build()
-                                               .toString();
+        String disposition = ContentDisposition.inline().filename(filename, StandardCharsets.UTF_8).build().toString();
         return ResponseEntity.ok()
-                             .contentType(MediaType.parseMediaType(picture.contentType()))
-                             .contentLength(content.length)
-                             .header(HttpHeaders.CONTENT_DISPOSITION, disposition)
-                             .body(new ByteArrayResource(content));
+                .contentType(MediaType.parseMediaType(picture.contentType()))
+                .contentLength(content.length)
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition)
+                .body(new ByteArrayResource(content));
     }
 
     private UUID currentUserId() {
         return identity.currentIdentity()
-                       .map(TrailsUserIdentity::userId)
-                       .orElseThrow(
-                               () -> new AuthorizationDeniedException("An authenticated Trails identity is required"));
+                .map(TrailsUserIdentity::userId)
+                .orElseThrow(() -> new AuthorizationDeniedException("An authenticated Trails identity is required"));
     }
 
     private String profilePictureFilename(String filename) {

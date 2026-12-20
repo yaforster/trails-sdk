@@ -22,10 +22,8 @@ public class TestDataTransportConfiguration {
     @Bean
     TestDataController testDataController(TrailsComposition composition, TrailsAuthorization authorization,
             TestDataRequestValidator validator, TestDataResponseAssembler responses) {
-        return new TestDataController(composition.persistence()
-                                                 .ports()
-                                                 .testDataDatabaseService(),
-                authorization, validator, responses);
+        return new TestDataController(composition.persistence().ports().testDataDatabaseService(), authorization,
+                validator, responses);
     }
 
 }

@@ -1,14 +1,13 @@
 package io.github.yaforster.trails.adapter.api.rest.print;
 
 import io.github.yaforster.trails.core.GeneratedFile;
-import org.jspecify.annotations.NonNull;
-
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.PipedInputStream;
 import java.io.PipedOutputStream;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import org.jspecify.annotations.NonNull;
 
 /** A connected, bounded pipe whose EOF also confirms successful rendering. Closing cancels the producer. */
 final class GeneratedFileStream extends FilterInputStream {
@@ -19,8 +18,7 @@ final class GeneratedFileStream extends FilterInputStream {
 
     private GeneratedFileStream(GeneratedFile file, PipedInputStream input, PipedOutputStream output) {
         super(input);
-        producer = Thread.ofVirtual()
-                         .unstarted(() -> render(file, output));
+        producer = Thread.ofVirtual().unstarted(() -> render(file, output));
         producer.start();
     }
 

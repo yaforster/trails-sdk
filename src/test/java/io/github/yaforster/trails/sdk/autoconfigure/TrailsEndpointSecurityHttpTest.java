@@ -1,5 +1,7 @@
 package io.github.yaforster.trails.sdk.autoconfigure;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import io.github.yaforster.trails.sdk.security.TrailsEndpointSecurity;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.CookieManager;
@@ -17,16 +19,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(classes = {TrailsSecurityTestApplication.class,
         TrailsEndpointSecurityHttpTest.Endpoints.class}, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
@@ -82,12 +82,9 @@ class TrailsEndpointSecurityHttpTest {
     @DisplayName("Should require credentials on every request when client retains cookies")
     @Test
     void shouldRequireCredentialsOnEveryRequest_whenClientRetainsCookies() throws Exception {
-        HttpClient client = HttpClient.newBuilder()
-                                      .cookieHandler(new CookieManager())
-                                      .build();
+        HttpClient client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
         HttpResponse<String> authenticated = get(client, "/agent", "X-Agent", "first-key");
-        assertThat(List.of(authenticated.statusCode(), authenticated.headers()
-                                                                    .allValues("Set-Cookie"),
+        assertThat(List.of(authenticated.statusCode(), authenticated.headers().allValues("Set-Cookie"),
                 get(client, "/agent").statusCode())).containsExactly(200, List.of(), 401);
     }
 
@@ -101,23 +98,18 @@ class TrailsEndpointSecurityHttpTest {
     @DisplayName("Should reject user credentials when accessing endpoint")
     @Test
     void shouldRejectUserCredentials_whenAccessingEndpoint() throws Exception {
-        assertThat(
-                get(HttpClient.newHttpClient(), "/agent", "Authorization", basicCredentials()).statusCode()).isEqualTo(
-                        401);
+        assertThat(get(HttpClient.newHttpClient(), "/agent", "Authorization", basicCredentials()).statusCode())
+                .isEqualTo(401);
     }
 
     @DisplayName("Should ignore and preserve user session when authenticating endpoint")
     @Test
     void shouldIgnoreAndPreserveUserSession_whenAuthenticatingEndpoint() throws Exception {
-        HttpClient client = HttpClient.newBuilder()
-                                      .cookieHandler(new CookieManager())
-                                      .build();
+        HttpClient client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
         HttpResponse<String> userSession = get(client, "/user/session-probe", "Authorization", basicCredentials());
-        assertThat(
-                List.of(userSession.body(), get(client, "/agent").statusCode(),
-                        get(client, "/agent", "X-Agent", "first-key").body(),
-                        get(client, "/user/session-probe").body())).containsExactly("tester", 401, "first:true",
-                                "tester");
+        assertThat(List.of(userSession.body(), get(client, "/agent").statusCode(),
+                get(client, "/agent", "X-Agent", "first-key").body(), get(client, "/user/session-probe").body()))
+                .containsExactly("tester", 401, "first:true", "tester");
     }
 
     @DisplayName("Should match only exact endpoint when request uses longer path")
@@ -127,20 +119,17 @@ class TrailsEndpointSecurityHttpTest {
     }
 
     private HttpResponse<String> get(HttpClient client, String path, String... headers) throws Exception {
-        HttpRequest.Builder request = HttpRequest.newBuilder(
-                URI.create("http://localhost:" + port + "/wrapper" + path));
+        HttpRequest.Builder request = HttpRequest
+                .newBuilder(URI.create("http://localhost:" + port + "/wrapper" + path));
         if (headers.length > 0) {
             request.headers(headers);
         }
-        return client.send(request.GET()
-                                  .build(),
-                HttpResponse.BodyHandlers.ofString());
+        return client.send(request.GET().build(), HttpResponse.BodyHandlers.ofString());
     }
 
     private String basicCredentials() {
         return "Basic " + java.util.Base64.getEncoder()
-                                          .encodeToString(
-                                                  "tester:password".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                .encodeToString("tester:password".getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     @TestConfiguration(proxyBeanMethods = false)
@@ -188,8 +177,8 @@ class TrailsEndpointSecurityHttpTest {
         @GetMapping("/user/session-probe")
         String userSession(Authentication authentication, HttpServletRequest request) {
             request.getSession()
-                   .setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                           SecurityContextHolder.getContext());
+                    .setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                            SecurityContextHolder.getContext());
             return authentication.getName();
         }
     }

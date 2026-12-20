@@ -56,9 +56,9 @@ public class TestCase {
 
     List<TestPathResult> executeActionsAndCollectResults(DriverProvider webdriverProvider) {
         return startStep.getTestPathsFromThisStep()
-                        .stream()
-                        .map(steps -> runTestsUntilFailure(webdriverProvider, steps))
-                        .toList();
+                .stream()
+                .map(steps -> runTestsUntilFailure(webdriverProvider, steps))
+                .toList();
     }
 
     private List<TestPathResult> executePaths(DriverProvider webdriverProvider, Browser browser) {
@@ -79,15 +79,13 @@ public class TestCase {
         List<List<TestStep>> paths = startStep.getTestPathsFromThisStep();
         var context = ExecutionTiming.capture();
         List<Callable<TestPathResult>> pathTasks = IntStream.range(0, paths.size())
-                                                            .mapToObj(index -> pathTask(webdriverProvider, browser,
-                                                                    paths.get(index), index + 1, context))
-                                                            .toList();
+                .mapToObj(index -> pathTask(webdriverProvider, browser, paths.get(index), index + 1, context))
+                .toList();
         try {
             List<Future<TestPathResult>> completedPaths = pathExecutor.invokeAll(pathTasks);
             return pathResultsInExecutionOrder(completedPaths);
         } catch (InterruptedException exception) {
-            Thread.currentThread()
-                  .interrupt();
+            Thread.currentThread().interrupt();
             throw new IllegalStateException("Parallel test path execution was interrupted", exception);
         }
     }
@@ -99,17 +97,14 @@ public class TestCase {
     }
 
     private List<TestPathResult> pathResultsInExecutionOrder(List<Future<TestPathResult>> completedPaths) {
-        return completedPaths.stream()
-                             .map(this::completedPathResult)
-                             .toList();
+        return completedPaths.stream().map(this::completedPathResult).toList();
     }
 
     private TestPathResult completedPathResult(Future<TestPathResult> completedPath) {
         try {
             return completedPath.get();
         } catch (InterruptedException exception) {
-            Thread.currentThread()
-                  .interrupt();
+            Thread.currentThread().interrupt();
             throw new IllegalStateException("Interrupted while collecting test path results", exception);
         } catch (ExecutionException exception) {
             throw new IllegalStateException("Test path execution failed", exception.getCause());

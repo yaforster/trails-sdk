@@ -41,29 +41,21 @@ public interface ElementDatabaseService {
 
     Optional<Long> findPromotionTargetElementId(ElementPromotionTarget elementPromotionTarget);
 
-    record ElementCreation(Long applicationId, Long stageId, ElementDefinition elementDefinition) {
-    }
+    record ElementCreation(Long applicationId, Long stageId, ElementDefinition elementDefinition) {}
 
-    record ElementUpdate(Long applicationId, Long stageId, Long elementId, ElementDefinition elementDefinition) {
-    }
+    record ElementUpdate(Long applicationId, Long stageId, Long elementId, ElementDefinition elementDefinition) {}
 
-    record ElementReference(Long applicationId, Long stageId, Long elementId) {
-    }
+    record ElementReference(Long applicationId, Long stageId, Long elementId) {}
 
-    record ElementDetails(Long applicationId, Long stageId, Long elementId, boolean includeRetired) {
-    }
+    record ElementDetails(Long applicationId, Long stageId, Long elementId, boolean includeRetired) {}
 
-    record ElementPromotion(Long applicationId, Long sourceStageId, Long elementId, Long targetStageId) {
-    }
+    record ElementPromotion(Long applicationId, Long sourceStageId, Long elementId, Long targetStageId) {}
 
-    record ElementPromotionTarget(Long applicationId, Long sourceElementId, Long targetStageId) {
-    }
+    record ElementPromotionTarget(Long applicationId, Long sourceElementId, Long targetStageId) {}
 
-    record ElementPage(Long applicationId, Long stageId, Integer page, Integer size, boolean includeRetired) {
-    }
+    record ElementPage(Long applicationId, Long stageId, Integer page, Integer size, boolean includeRetired) {}
 
-    record StageReference(Long applicationId, Long stageId) {
-    }
+    record StageReference(Long applicationId, Long stageId) {}
 
     record CandidateStages(Long applicationId, Collection<Long> stageIds) {
 
@@ -73,13 +65,10 @@ public interface ElementDatabaseService {
 
     }
 
-    record ElementLabel(Long applicationId, Long stageId, String label) {
-    }
+    record ElementLabel(Long applicationId, Long stageId, String label) {}
 
-    record ElementLocatorText(Long applicationId, Long stageId, String locatorString) {
-    }
+    record ElementLocatorText(Long applicationId, Long stageId, String locatorString) {}
 
-    record ElementLocator(Long applicationId, Long stageId, String locator) {
-    }
+    record ElementLocator(Long applicationId, Long stageId, String locator) {}
 
 }

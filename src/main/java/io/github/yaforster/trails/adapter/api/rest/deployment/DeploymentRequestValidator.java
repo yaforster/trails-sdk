@@ -12,8 +12,7 @@ final class DeploymentRequestValidator {
     void validateReport(Long applicationId, Long stageId, DeploymentDefinitionDTO request) {
         List<ValidationViolation> violations = new ArrayList<>();
         validateStageReference(applicationId, stageId, violations);
-        if (request == null || request.getVersion() == null || request.getVersion()
-                                                                      .isBlank()) {
+        if (request == null || request.getVersion() == null || request.getVersion().isBlank()) {
             violations.add(new ValidationViolation("DEPLOYMENT_VERSION_EMPTY", "Deployment version must not be empty.",
                     "/version"));
         }
@@ -38,8 +37,8 @@ final class DeploymentRequestValidator {
         List<ValidationViolation> violations = new ArrayList<>();
         validateStageReference(applicationId, stageId, violations);
         if (page == null || page < 0) {
-            violations.add(
-                    new ValidationViolation("PAGE_INVALID", "Page must be greater than or equal to 0.", "/page"));
+            violations
+                    .add(new ValidationViolation("PAGE_INVALID", "Page must be greater than or equal to 0.", "/page"));
         }
         if (size == null || size < 1 || size > 100) {
             violations.add(new ValidationViolation("SIZE_INVALID", "Size must be between 1 and 100.", "/size"));
@@ -53,8 +52,8 @@ final class DeploymentRequestValidator {
                     "/applicationId"));
         }
         if (stageId == null) {
-            violations.add(
-                    new ValidationViolation("DEPLOYMENT_STAGE_ID_NULL", "Stage id must not be null.", "/stageId"));
+            violations
+                    .add(new ValidationViolation("DEPLOYMENT_STAGE_ID_NULL", "Stage id must not be null.", "/stageId"));
         }
     }
 

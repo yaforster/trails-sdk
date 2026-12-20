@@ -9,9 +9,9 @@ import io.github.yaforster.trails.core.timing.TimedOperation;
 import io.github.yaforster.trails.sdk.notification.NotifierDispatcher;
 import io.github.yaforster.trails.sdk.notification.TerminalRunNotification;
 import java.net.URI;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.List;
 
 /**
  * Coordinates lifecycle events and notification admission around SDK-owned test execution.
@@ -31,9 +31,7 @@ public final class TestExecutionCoordinator implements TestExecutionFacadeServic
 
     @Override
     public void executeTests(List<TestExecution> executions) {
-        testService.runTests(executions.stream()
-                                       .map(this::executionWithLifecycle)
-                                       .toList());
+        testService.runTests(executions.stream().map(this::executionWithLifecycle).toList());
     }
 
     private TestService.TestRunExecution executionWithLifecycle(TestExecution execution) {
@@ -53,10 +51,8 @@ public final class TestExecutionCoordinator implements TestExecutionFacadeServic
 
     private void dispatchNotification(TestExecution execution, TestRunTerminalOutcome outcome,
             Optional<URI> resultUri) {
-        Long resultId = outcome.result()
-                               .id();
-        var resultIndicator = outcome.result()
-                                     .status();
+        Long resultId = outcome.result().id();
+        var resultIndicator = outcome.result().status();
         TerminalRunNotification notification = new TerminalRunNotification(execution.executionId(), resultId,
                 outcome.status(), resultIndicator, resultUri, execution.emailRecipients());
         notifiers.dispatch(notification);

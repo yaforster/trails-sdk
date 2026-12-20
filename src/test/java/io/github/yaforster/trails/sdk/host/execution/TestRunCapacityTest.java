@@ -1,9 +1,9 @@
 package io.github.yaforster.trails.sdk.host.execution;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TestRunCapacityTest {
 
@@ -14,8 +14,7 @@ class TestRunCapacityTest {
         capacity.reserve(2);
 
         assertThatThrownBy(() -> capacity.reserve(1)).isInstanceOfSatisfying(TestRunCapacityException.class,
-                exception -> org.assertj.core.api.Assertions.assertThat(exception.exceedsMaximumCapacity())
-                                                            .isFalse());
+                exception -> org.assertj.core.api.Assertions.assertThat(exception.exceedsMaximumCapacity()).isFalse());
 
         capacity.release();
         capacity.release();
@@ -28,7 +27,6 @@ class TestRunCapacityTest {
         TestRunCapacity capacity = new TestRunCapacity(1, 1);
 
         assertThatThrownBy(() -> capacity.ensureWithinMaximum(3)).isInstanceOfSatisfying(TestRunCapacityException.class,
-                exception -> org.assertj.core.api.Assertions.assertThat(exception.exceedsMaximumCapacity())
-                                                            .isTrue());
+                exception -> org.assertj.core.api.Assertions.assertThat(exception.exceedsMaximumCapacity()).isTrue());
     }
 }

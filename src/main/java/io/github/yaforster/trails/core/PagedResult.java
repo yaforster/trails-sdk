@@ -58,10 +58,7 @@ public record PagedResult<T>(List<T> items, int page, int size, long totalItems)
 
     public <R> PagedResult<R> map(Function<T, R> mapper) {
         Objects.requireNonNull(mapper, "Mapper must not be null.");
-        return new PagedResult<>(items.stream()
-                                      .map(mapper)
-                                      .toList(),
-                page, size, totalItems);
+        return new PagedResult<>(items.stream().map(mapper).toList(), page, size, totalItems);
     }
 
 }

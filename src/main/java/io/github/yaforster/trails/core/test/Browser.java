@@ -13,8 +13,7 @@ public enum Browser {
             throw new IllegalArgumentException("Browser must not be null or blank");
         }
         try {
-            return Browser.valueOf(browserName.trim()
-                                              .toUpperCase(Locale.ROOT));
+            return Browser.valueOf(browserName.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException ex) {
             throw new IllegalArgumentException("Unsupported browser value: " + browserName, ex);
         }

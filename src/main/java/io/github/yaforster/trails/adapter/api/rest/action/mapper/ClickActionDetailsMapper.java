@@ -25,12 +25,12 @@ class ClickActionDetailsMapper extends AbstractActionDetailsVariantMapper<ClickA
     protected Action fromVariantDTO(ActionDefinitionDTO dto, ClickDetailsDTO details,
             ActionDetailsMappingContext context) {
         return ClickAction.builder()
-                          .actionID(dto.getReferenceID())
-                          .label(dto.getLabel())
-                          .nextActions(dto.getNextActions())
-                          .locatorForElementToActOn(context.elementLocator(details.getElementID()))
-                          .position(context.position(dto))
-                          .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .locatorForElementToActOn(context.elementLocator(details.getElementID()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

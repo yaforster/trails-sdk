@@ -85,13 +85,11 @@ final class ElementRequestValidator {
         if (request == null || request.getType() == null) {
             violations.add(new ValidationViolation("ELEMENT_TYPE_NULL", "Element type must not be null.", "/type"));
         }
-        if (request == null || request.getLabel() == null || request.getLabel()
-                                                                    .isBlank()) {
-            violations.add(
-                    new ValidationViolation("ELEMENT_LABEL_EMPTY", "Element label must not be empty.", "/label"));
+        if (request == null || request.getLabel() == null || request.getLabel().isBlank()) {
+            violations
+                    .add(new ValidationViolation("ELEMENT_LABEL_EMPTY", "Element label must not be empty.", "/label"));
         }
-        if (request == null || request.getLocatorString() == null || request.getLocatorString()
-                                                                            .isBlank()) {
+        if (request == null || request.getLocatorString() == null || request.getLocatorString().isBlank()) {
             violations.add(new ValidationViolation("ELEMENT_LOCATOR_STRING_EMPTY",
                     "Element locator string must not be empty.", "/locatorString"));
         }
@@ -106,15 +104,12 @@ final class ElementRequestValidator {
         if (applicationId == null || stageId == null || request == null) {
             return;
         }
-        if (request.getLabel() != null && !request.getLabel()
-                                                  .isBlank()
-                && elements.existsByLabel(
-                        new ElementDatabaseService.ElementLabel(applicationId, stageId, request.getLabel()))) {
+        if (request.getLabel() != null && !request.getLabel().isBlank() && elements
+                .existsByLabel(new ElementDatabaseService.ElementLabel(applicationId, stageId, request.getLabel()))) {
             violations.add(new ValidationViolation("ELEMENT_LABEL_ALREADY_EXISTS",
                     "Element label must be unique within the stage.", "/label"));
         }
-        if (request.getLocatorString() != null && !request.getLocatorString()
-                                                          .isBlank()
+        if (request.getLocatorString() != null && !request.getLocatorString().isBlank()
                 && elements.existsByLocatorString(new ElementDatabaseService.ElementLocatorText(applicationId, stageId,
                         request.getLocatorString()))) {
             violations.add(new ValidationViolation("ELEMENT_LOCATOR_STRING_ALREADY_EXISTS",

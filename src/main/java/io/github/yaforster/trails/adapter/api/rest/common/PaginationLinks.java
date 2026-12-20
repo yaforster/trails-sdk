@@ -27,8 +27,6 @@ public final class PaginationLinks {
     }
 
     private static LinkDTO link(String uri) {
-        return new LinkDTO().href(uri)
-                            .method(HttpMethod.GET.name())
-                            .templated(false);
+        return new LinkDTO().href(uri).method(HttpMethod.GET.name()).templated(false);
     }
 }

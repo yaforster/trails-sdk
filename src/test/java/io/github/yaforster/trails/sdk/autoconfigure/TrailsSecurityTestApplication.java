@@ -1,9 +1,11 @@
 package io.github.yaforster.trails.sdk.autoconfigure;
 
-import io.github.yaforster.trails.app.services.ApplicationDatabaseService;
+import static org.mockito.Mockito.mock;
+
 import io.github.yaforster.trails.app.services.ActionQueryService;
 import io.github.yaforster.trails.app.services.ActionResultQueryService;
 import io.github.yaforster.trails.app.services.ActionResultScreenshotQueryService;
+import io.github.yaforster.trails.app.services.ApplicationDatabaseService;
 import io.github.yaforster.trails.app.services.ArtifactQueryService;
 import io.github.yaforster.trails.app.services.CapabilityContribution;
 import io.github.yaforster.trails.app.services.CapabilityContributor;
@@ -13,18 +15,18 @@ import io.github.yaforster.trails.app.services.PrintService;
 import io.github.yaforster.trails.app.services.ScreenshotDatabaseService;
 import io.github.yaforster.trails.app.services.StageDatabaseService;
 import io.github.yaforster.trails.app.services.TestDataDatabaseService;
+import io.github.yaforster.trails.app.services.TestPathResultQueryService;
 import io.github.yaforster.trails.app.services.TestPlanDatabaseService;
 import io.github.yaforster.trails.app.services.TestRunResultDatabaseService;
 import io.github.yaforster.trails.app.services.TestSetResultQueryService;
-import io.github.yaforster.trails.app.services.TestPathResultQueryService;
 import io.github.yaforster.trails.app.services.UserProfileService;
+import io.github.yaforster.trails.core.CapabilityLabel;
 import io.github.yaforster.trails.sdk.composition.AdapterId;
 import io.github.yaforster.trails.sdk.composition.TrailsAuthenticationRegistration;
 import io.github.yaforster.trails.sdk.composition.TrailsBrowserRegistration;
 import io.github.yaforster.trails.sdk.composition.TrailsPersistenceRegistration;
 import io.github.yaforster.trails.sdk.composition.TrailsPrintingRegistration;
 import io.github.yaforster.trails.sdk.composition.TrailsUserIdentity;
-import io.github.yaforster.trails.core.CapabilityLabel;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.springframework.boot.SpringBootConfiguration;
@@ -40,8 +42,6 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import static org.mockito.Mockito.mock;
 
 @SpringBootConfiguration(proxyBeanMethods = false)
 @EnableAutoConfiguration
@@ -159,40 +159,27 @@ class TrailsSecurityTestApplication {
 
     @Bean
     CapabilityContributor browserCapabilityContributor() {
-        return () -> java.util.List.of(
-                new CapabilityContribution(CapabilityLabel.FILE_DOWNLOAD_TIMEOUT_MILLIS, "30000"));
+        return () -> java.util.List
+                .of(new CapabilityContribution(CapabilityLabel.FILE_DOWNLOAD_TIMEOUT_MILLIS, "30000"));
     }
 
     @Bean
     @ConditionalOnProperty(name = "trails.test.authentication.enabled", havingValue = "true")
     TrailsAuthenticationRegistration authenticationRegistration() {
         return new TrailsAuthenticationRegistration(new AdapterId("test-authentication"),
-                httpSecurity -> httpSecurity.httpBasic(Customizer.withDefaults())
-                                            .csrf(AbstractHttpConfigurer::disable),
-                authentication -> new TrailsUserIdentity(UUID.nameUUIDFromBytes(authentication.getName()
-                                                                                              .getBytes(
-                                                                                                      StandardCharsets.UTF_8))));
+                httpSecurity -> httpSecurity.httpBasic(Customizer.withDefaults()).csrf(AbstractHttpConfigurer::disable),
+                authentication -> new TrailsUserIdentity(
+                        UUID.nameUUIDFromBytes(authentication.getName().getBytes(StandardCharsets.UTF_8))));
     }
 
     @Bean
     @ConditionalOnProperty(name = "trails.test.authentication.enabled", havingValue = "true")
     UserDetailsService userDetailsService() {
-        return new InMemoryUserDetailsManager(User.withUsername("tester")
-                                                  .password("{noop}password")
-                                                  .authorities("tester")
-                                                  .build(),
-                User.withUsername("manager")
-                    .password("{noop}password")
-                    .authorities("manager")
-                    .build(),
-                User.withUsername("admin")
-                    .password("{noop}password")
-                    .authorities("admin")
-                    .build(),
-                User.withUsername("reporter")
-                    .password("{noop}password")
-                    .authorities("reporter")
-                    .build());
+        return new InMemoryUserDetailsManager(
+                User.withUsername("tester").password("{noop}password").authorities("tester").build(),
+                User.withUsername("manager").password("{noop}password").authorities("manager").build(),
+                User.withUsername("admin").password("{noop}password").authorities("admin").build(),
+                User.withUsername("reporter").password("{noop}password").authorities("reporter").build());
     }
 
     @RestController

@@ -31,15 +31,14 @@ final class ArtifactResponseAssembler {
             Long pathResultId, PagedResult<PersistedArtifact> page) {
         Objects.requireNonNull(page, "Artifact page is required");
         PagedArtifactDTO response = new PagedArtifactDTO().page(page.page())
-                                                          .size(page.size())
-                                                          .totalElements(Math.toIntExact(page.totalItems()))
-                                                          .totalPages(page.totalPages())
-                                                          .items(page.items()
-                                                                     .stream()
-                                                                     .map(artifact -> artifact(applicationId, stageId,
-                                                                             testRunId, testSetResultId, pathResultId,
-                                                                             artifact))
-                                                                     .toList());
+                .size(page.size())
+                .totalElements(Math.toIntExact(page.totalItems()))
+                .totalPages(page.totalPages())
+                .items(page.items()
+                        .stream()
+                        .map(artifact -> artifact(applicationId, stageId, testRunId, testSetResultId, pathResultId,
+                                artifact))
+                        .toList());
         response.setLinks(pagingLinks(applicationId, stageId, testRunId, testSetResultId, pathResultId, page));
         return response;
     }
@@ -49,11 +48,10 @@ final class ArtifactResponseAssembler {
         byte[] content = Objects.requireNonNull(file.content(), "Artifact file content is required");
         Resource resource = new ByteArrayResource(content);
         return ResponseEntity.ok()
-                             .contentType(mediaType(file.contentType()))
-                             .contentLength(content.length)
-                             .header(HttpHeaders.CONTENT_DISPOSITION,
-                                     contentDisposition(file.fileName(), inline).toString())
-                             .body(resource);
+                .contentType(mediaType(file.contentType()))
+                .contentLength(content.length)
+                .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition(file.fileName(), inline).toString())
+                .body(resource);
     }
 
     private ArtifactDTO artifact(Long applicationId, Long stageId, Long testRunId, Long testSetResultId,
@@ -66,11 +64,11 @@ final class ArtifactResponseAssembler {
             case FILE -> ArtifactDTO.TypeEnum.OTHER;
         };
         return new ArtifactDTO().id(artifact.id())
-                                .type(type)
-                                .filename(artifact.filename())
-                                .links(Map.of("self", link(artifactUri), "collection", link(
-                                        artifactsUri(applicationId, stageId, testRunId, testSetResultId, pathResultId)
-                                                + "?page=0&size=20")));
+                .type(type)
+                .filename(artifact.filename())
+                .links(Map.of("self", link(artifactUri), "collection",
+                        link(artifactsUri(applicationId, stageId, testRunId, testSetResultId, pathResultId)
+                                + "?page=0&size=20")));
     }
 
     private Map<String, LinkDTO> pagingLinks(Long applicationId, Long stageId, Long testRunId, Long testSetResultId,
@@ -104,14 +102,11 @@ final class ArtifactResponseAssembler {
         } else {
             disposition = ContentDisposition.attachment();
         }
-        return disposition.filename(displayFilename, StandardCharsets.UTF_8)
-                          .build();
+        return disposition.filename(displayFilename, StandardCharsets.UTF_8).build();
     }
 
     private LinkDTO link(String uri) {
-        return new LinkDTO().href(uri)
-                            .method(HttpMethod.GET.name())
-                            .templated(false);
+        return new LinkDTO().href(uri).method(HttpMethod.GET.name()).templated(false);
     }
 
     private String artifactsUri(Long applicationId, Long stageId, Long testRunId, Long testSetResultId,

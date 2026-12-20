@@ -12,10 +12,8 @@ public interface ArtifactQueryService {
 
     Optional<PersistedArtifactFile> findArtifactInPath(PathArtifact pathArtifact);
 
-    record PathArtifactPage(Long testPathResultId, int page, int size) {
-    }
+    record PathArtifactPage(Long testPathResultId, int page, int size) {}
 
-    record PathArtifact(Long pathResultId, Long artifactId) {
-    }
+    record PathArtifact(Long pathResultId, Long artifactId) {}
 
 }

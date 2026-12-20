@@ -19,8 +19,7 @@ final class ApplicationRequestValidator {
 
     void validateCreate(ApplicationDefinitionDTO request) {
         List<ValidationViolation> violations = new ArrayList<>();
-        if (request == null || request.getLabel() == null || request.getLabel()
-                                                                    .isBlank()) {
+        if (request == null || request.getLabel() == null || request.getLabel().isBlank()) {
             violations.add(new ValidationViolation("APPLICATION_LABEL_EMPTY", "Application label must not be empty.",
                     "/label"));
         } else if (applications.existsByLabel(request.getLabel())) {

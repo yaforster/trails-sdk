@@ -22,10 +22,8 @@ public class DeploymentTransportConfiguration {
     @Bean
     DeploymentController deploymentController(TrailsComposition composition, TrailsAuthorization authorization,
             DeploymentRequestValidator validator, DeploymentResponseAssembler responses) {
-        return new DeploymentController(composition.persistence()
-                                                   .ports()
-                                                   .deploymentDatabaseService(),
-                authorization, validator, responses);
+        return new DeploymentController(composition.persistence().ports().deploymentDatabaseService(), authorization,
+                validator, responses);
     }
 
 }

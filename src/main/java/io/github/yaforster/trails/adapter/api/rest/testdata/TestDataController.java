@@ -9,12 +9,11 @@ import io.github.yaforster.trails.app.services.TestDataDatabaseService;
 import io.github.yaforster.trails.core.data.TestDataSet;
 import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
 import io.github.yaforster.trails.sdk.security.TrailsAuthorization;
+import java.util.Objects;
 import org.openapitools.api.TestDataApi;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Objects;
 
 /**
  * Exposes the contract-defined test-data resource through the validated persistence composition.
@@ -41,7 +40,7 @@ public class TestDataController implements TestDataApi {
         requests.validateDefinition(request);
         TestDataSet stored = testData.storeTestData(responses.definition(request));
         return ResponseEntity.created(responses.location(stored))
-                             .body(responses.testData(stored, false, authorization.canAccessTestData()));
+                .body(responses.testData(stored, false, authorization.canAccessTestData()));
     }
 
     @Override
@@ -55,12 +54,13 @@ public class TestDataController implements TestDataApi {
     @PreAuthorize("@trailsAuthorization.canAccessTestData(authentication)")
     public ResponseEntity<TestDataSetDTO> getTestData(Long testDataId, Boolean includeRetired) {
         requests.validateTestDataId(testDataId);
-        return testData.getTestData(
-                new TestDataDatabaseService.TestDataDetails(testDataId, Boolean.TRUE.equals(includeRetired)))
-                       .map(dataSet -> responses.testData(dataSet, Boolean.TRUE.equals(includeRetired),
-                               authorization.canAccessTestData()))
-                       .map(ResponseEntity::ok)
-                       .orElseThrow(RestProblems::missing);
+        return testData
+                .getTestData(
+                        new TestDataDatabaseService.TestDataDetails(testDataId, Boolean.TRUE.equals(includeRetired)))
+                .map(dataSet -> responses.testData(dataSet, Boolean.TRUE.equals(includeRetired),
+                        authorization.canAccessTestData()))
+                .map(ResponseEntity::ok)
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -84,16 +84,15 @@ public class TestDataController implements TestDataApi {
     @PreAuthorize("@trailsAuthorization.canAccessTestData(authentication)")
     public ResponseEntity<TestDataSetDTO> updateTestData(Long testDataId, TestDataSetDefinitionDTO request) {
         requests.validateUpdate(testDataId, request);
-        return testData.updateTestData(
-                new TestDataDatabaseService.TestDataUpdate(testDataId, responses.definition(request)))
-                       .map(dataSet -> responses.testData(dataSet, false, authorization.canAccessTestData()))
-                       .map(ResponseEntity::ok)
-                       .orElseThrow(RestProblems::missing);
+        return testData
+                .updateTestData(new TestDataDatabaseService.TestDataUpdate(testDataId, responses.definition(request)))
+                .map(dataSet -> responses.testData(dataSet, false, authorization.canAccessTestData()))
+                .map(ResponseEntity::ok)
+                .orElseThrow(RestProblems::missing);
     }
 
     private ResponseEntity<DatabaseDeletionResultDTO> deletionResponse(DatabaseDeletionResult result) {
-        return ResponseEntity.status(responses.deletionStatus(result))
-                             .body(responses.deletion(result));
+        return ResponseEntity.status(responses.deletionStatus(result)).body(responses.deletion(result));
     }
 
 }

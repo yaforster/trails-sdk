@@ -1,10 +1,15 @@
 package io.github.yaforster.trails.adapter.api.rest.element;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import io.github.yaforster.trails.adapter.api.rest.common.mapper.ScreenshotFileRequestMapper;
+import io.github.yaforster.trails.adapter.api.rest.model.ArtifactDTO;
 import io.github.yaforster.trails.app.services.ElementDatabaseService;
 import io.github.yaforster.trails.app.services.ScreenshotDatabaseService;
 import io.github.yaforster.trails.app.services.StageDatabaseService;
-import io.github.yaforster.trails.adapter.api.rest.common.mapper.ScreenshotFileRequestMapper;
-import io.github.yaforster.trails.adapter.api.rest.model.ArtifactDTO;
 import io.github.yaforster.trails.core.TrailsTest;
 import io.github.yaforster.trails.core.data.ElementType;
 import io.github.yaforster.trails.core.data.TrailsScreenshotFileBuilder;
@@ -18,11 +23,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 class ElementControllerTest extends TrailsTest {
 
     @Test
@@ -32,8 +32,8 @@ class ElementControllerTest extends TrailsTest {
         ScreenshotDatabaseService screenshots = mock(ScreenshotDatabaseService.class);
         PersistedElement element = new PersistedElement(34L, "Login", LocatorType.CSS, 12L, 23L, "#login",
                 ElementType.BUTTON);
-        when(elements.getElement(new ElementDatabaseService.ElementDetails(12L, 23L, 34L, false))).thenReturn(
-                Optional.of(element));
+        when(elements.getElement(new ElementDatabaseService.ElementDetails(12L, 23L, 34L, false)))
+                .thenReturn(Optional.of(element));
         when(screenshots.findIdByElementId(34L)).thenReturn(Optional.of(56L));
         TrailsAuthorization authorization = mock(TrailsAuthorization.class);
         TrailsScreenshotFileBuilder files = new TrailsScreenshotFileBuilder(TEST_USER_IMAGE_MAX_SIZE_BYTES,
@@ -55,8 +55,8 @@ class ElementControllerTest extends TrailsTest {
         ScreenshotDatabaseService screenshots = mock(ScreenshotDatabaseService.class);
         PersistedElement element = new PersistedElement(34L, "Login", LocatorType.CSS, 12L, 23L, "#login",
                 ElementType.BUTTON);
-        when(elements.getElement(new ElementDatabaseService.ElementDetails(12L, 23L, 34L, false))).thenReturn(
-                Optional.of(element));
+        when(elements.getElement(new ElementDatabaseService.ElementDetails(12L, 23L, 34L, false)))
+                .thenReturn(Optional.of(element));
         when(screenshots.findIdByElementId(34L)).thenReturn(Optional.of(56L));
         TrailsAuthorization authorization = mock(TrailsAuthorization.class);
         TrailsScreenshotFileBuilder files = new TrailsScreenshotFileBuilder(TEST_USER_IMAGE_MAX_SIZE_BYTES,
@@ -68,8 +68,7 @@ class ElementControllerTest extends TrailsTest {
 
         ResponseEntity<ArtifactDTO> response = controller.uploadElementScreenshot(12L, 23L, 34L, upload);
 
-        assertThat(response.getBody()
-                           .getId()).isEqualTo(56L);
+        assertThat(response.getBody().getId()).isEqualTo(56L);
     }
 
     @Test
@@ -79,8 +78,8 @@ class ElementControllerTest extends TrailsTest {
         ScreenshotDatabaseService screenshots = mock(ScreenshotDatabaseService.class);
         PersistedElement element = new PersistedElement(34L, "Login", LocatorType.CSS, 12L, 23L, "#login",
                 ElementType.BUTTON);
-        when(elements.getElement(new ElementDatabaseService.ElementDetails(12L, 23L, 34L, false))).thenReturn(
-                Optional.of(element));
+        when(elements.getElement(new ElementDatabaseService.ElementDetails(12L, 23L, 34L, false)))
+                .thenReturn(Optional.of(element));
         when(screenshots.findIdByElementId(34L)).thenReturn(Optional.of(56L));
         TrailsAuthorization authorization = mock(TrailsAuthorization.class);
         TrailsScreenshotFileBuilder files = new TrailsScreenshotFileBuilder(TEST_USER_IMAGE_MAX_SIZE_BYTES,
@@ -92,9 +91,7 @@ class ElementControllerTest extends TrailsTest {
 
         ResponseEntity<ArtifactDTO> response = controller.uploadElementScreenshot(12L, 23L, 34L, upload);
 
-        assertThat(response.getBody()
-                           .getType()
-                           .name()).isEqualTo("SCREENSHOT");
+        assertThat(response.getBody().getType().name()).isEqualTo("SCREENSHOT");
     }
 
     @Test
@@ -104,8 +101,8 @@ class ElementControllerTest extends TrailsTest {
         ScreenshotDatabaseService screenshots = mock(ScreenshotDatabaseService.class);
         PersistedElement element = new PersistedElement(34L, "Login", LocatorType.CSS, 12L, 23L, "#login",
                 ElementType.BUTTON);
-        when(elements.getElement(new ElementDatabaseService.ElementDetails(12L, 23L, 34L, false))).thenReturn(
-                Optional.of(element));
+        when(elements.getElement(new ElementDatabaseService.ElementDetails(12L, 23L, 34L, false)))
+                .thenReturn(Optional.of(element));
         when(screenshots.findIdByElementId(34L)).thenReturn(Optional.of(56L));
         TrailsAuthorization authorization = mock(TrailsAuthorization.class);
         TrailsScreenshotFileBuilder files = new TrailsScreenshotFileBuilder(TEST_USER_IMAGE_MAX_SIZE_BYTES,
@@ -117,8 +114,7 @@ class ElementControllerTest extends TrailsTest {
 
         ResponseEntity<ArtifactDTO> response = controller.uploadElementScreenshot(12L, 23L, 34L, upload);
 
-        assertThat(response.getBody()
-                           .getFilename()).isEqualTo("login.png");
+        assertThat(response.getBody().getFilename()).isEqualTo("login.png");
     }
 
     @Test
@@ -128,8 +124,8 @@ class ElementControllerTest extends TrailsTest {
         ScreenshotDatabaseService screenshots = mock(ScreenshotDatabaseService.class);
         PersistedElement element = new PersistedElement(34L, "Login", LocatorType.CSS, 12L, 23L, "#login",
                 ElementType.BUTTON);
-        when(elements.getElement(new ElementDatabaseService.ElementDetails(12L, 23L, 34L, false))).thenReturn(
-                Optional.of(element));
+        when(elements.getElement(new ElementDatabaseService.ElementDetails(12L, 23L, 34L, false)))
+                .thenReturn(Optional.of(element));
         when(screenshots.findIdByElementId(34L)).thenReturn(Optional.of(56L));
         TrailsAuthorization authorization = mock(TrailsAuthorization.class);
         TrailsScreenshotFileBuilder files = new TrailsScreenshotFileBuilder(TEST_USER_IMAGE_MAX_SIZE_BYTES,
@@ -141,10 +137,8 @@ class ElementControllerTest extends TrailsTest {
 
         ResponseEntity<ArtifactDTO> response = controller.uploadElementScreenshot(12L, 23L, 34L, upload);
 
-        assertThat(response.getBody()
-                           .getLinks()
-                           .get("self")
-                           .getHref()).isEqualTo("/api/applications/12/stages/23/elements/34/screenshot");
+        assertThat(response.getBody().getLinks().get("self").getHref())
+                .isEqualTo("/api/applications/12/stages/23/elements/34/screenshot");
     }
 
     @Test
@@ -154,8 +148,8 @@ class ElementControllerTest extends TrailsTest {
         ScreenshotDatabaseService screenshots = mock(ScreenshotDatabaseService.class);
         PersistedElement element = new PersistedElement(34L, "Login", LocatorType.CSS, 12L, 23L, "#login",
                 ElementType.BUTTON);
-        when(elements.getElement(new ElementDatabaseService.ElementDetails(12L, 23L, 34L, false))).thenReturn(
-                Optional.of(element));
+        when(elements.getElement(new ElementDatabaseService.ElementDetails(12L, 23L, 34L, false)))
+                .thenReturn(Optional.of(element));
         when(screenshots.findIdByElementId(34L)).thenReturn(Optional.of(56L));
         TrailsAuthorization authorization = mock(TrailsAuthorization.class);
         TrailsScreenshotFileBuilder files = new TrailsScreenshotFileBuilder(TEST_USER_IMAGE_MAX_SIZE_BYTES,
@@ -167,12 +161,7 @@ class ElementControllerTest extends TrailsTest {
 
         ResponseEntity<ArtifactDTO> response = controller.uploadElementScreenshot(12L, 23L, 34L, upload);
 
-        verify(screenshots).setScreenshot(org.mockito.ArgumentMatchers.argThat(saved -> saved.elementId()
-                                                                                             .equals(34L)
-                && saved.file()
-                        .filename()
-                        .equals("login.png")
-                && saved.file()
-                        .content().length == pngBytes().length));
+        verify(screenshots).setScreenshot(org.mockito.ArgumentMatchers.argThat(saved -> saved.elementId().equals(34L)
+                && saved.file().filename().equals("login.png") && saved.file().content().length == pngBytes().length));
     }
 }

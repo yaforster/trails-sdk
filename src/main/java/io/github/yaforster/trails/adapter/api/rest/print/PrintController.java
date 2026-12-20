@@ -28,9 +28,7 @@ public class PrintController implements PrintApi {
         requests.path(applicationId, stageId, testRunId, testSetResultId, pathResultId);
         PrintFacadeService.TestPathPrintData testPathPrintData = new PrintFacadeService.TestPathPrintData(applicationId,
                 stageId, testRunId, testSetResultId, pathResultId);
-        return prints.printPath(testPathPrintData)
-                     .map(responses::pdf)
-                     .orElseThrow(RestProblems::missing);
+        return prints.printPath(testPathPrintData).map(responses::pdf).orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -39,9 +37,7 @@ public class PrintController implements PrintApi {
         requests.testSet(applicationId, stageId, testRunId, testSetResultId);
         PrintFacadeService.TestSetPrintData testSetPrintData = new PrintFacadeService.TestSetPrintData(applicationId,
                 stageId, testRunId, testSetResultId);
-        return prints.printTestSet(testSetPrintData)
-                     .map(responses::pdf)
-                     .orElseThrow(RestProblems::missing);
+        return prints.printTestSet(testSetPrintData).map(responses::pdf).orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -49,9 +45,7 @@ public class PrintController implements PrintApi {
         requests.testRun(applicationId, stageId, testRunId);
         PrintFacadeService.TestRunPrintData testRunPrintData = new PrintFacadeService.TestRunPrintData(applicationId,
                 stageId, testRunId);
-        return prints.printTestRun(testRunPrintData)
-                     .map(responses::pdf)
-                     .orElseThrow(RestProblems::missing);
+        return prints.printTestRun(testRunPrintData).map(responses::pdf).orElseThrow(RestProblems::missing);
     }
 
 }

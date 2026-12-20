@@ -1,19 +1,22 @@
 package io.github.yaforster.trails.adapter.api.rest.stage;
 
-import io.github.yaforster.trails.adapter.api.rest.deletion.DeletionResponseMapper;
 import io.github.yaforster.trails.adapter.api.rest.common.PaginationLinks;
-import io.github.yaforster.trails.adapter.api.rest.model.*;
+import io.github.yaforster.trails.adapter.api.rest.deletion.DeletionResponseMapper;
+import io.github.yaforster.trails.adapter.api.rest.model.DatabaseDeletionResultDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.LinkDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.PagedStageDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.PersistedStageDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.StageDTO;
 import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
 import io.github.yaforster.trails.core.persisted.PersistedStage;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-
 import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 
 /**
  * Maps stage outcomes to contract DTOs and their Trails-controlled links.
@@ -38,10 +41,10 @@ final class StageResponseAssembler {
         response.setTotalElements(Math.toIntExact(page.totalItems()));
         response.setTotalPages(page.totalPages());
         response.setItems(page.items()
-                              .stream()
-                              .map(stage -> assembleStage(applicationId, stage,
-                                      stageIdsWithElements.contains(stage.id()), includeRetired, canManageResources))
-                              .toList());
+                .stream()
+                .map(stage -> assembleStage(applicationId, stage, stageIdsWithElements.contains(stage.id()),
+                        includeRetired, canManageResources))
+                .toList());
         response.setLinks(pagingLinks(applicationId, page, includeRetired, canManageResources));
         return response;
     }
@@ -49,14 +52,12 @@ final class StageResponseAssembler {
     PersistedStageDTO persistedStage(Long applicationId, PersistedStage stage) {
         Objects.requireNonNull(stage, "Persisted stage is required");
         return new PersistedStageDTO().id(stage.id())
-                                      .label(stage.label())
-                                      .url(URI.create(stage.url()))
-                                      .retired(stage.retired())
-                                      .links(Map.of("testPlans",
-                                              link(testPlansUri(applicationId, stage.id(), stage.retired()),
-                                                      HttpMethod.GET),
-                                              "testRuns",
-                                              link(testRunsUri(applicationId, stage.id()), HttpMethod.GET)));
+                .label(stage.label())
+                .url(URI.create(stage.url()))
+                .retired(stage.retired())
+                .links(Map.of("testPlans",
+                        link(testPlansUri(applicationId, stage.id(), stage.retired()), HttpMethod.GET), "testRuns",
+                        link(testRunsUri(applicationId, stage.id()), HttpMethod.GET)));
     }
 
     DatabaseDeletionResultDTO deletion(Long applicationId, DatabaseDeletionResult result) {
@@ -87,10 +88,10 @@ final class StageResponseAssembler {
             }
         }
         return new StageDTO().id(stage.id())
-                             .label(stage.label())
-                             .url(stage.url())
-                             .retired(stage.retired())
-                             .links(links);
+                .label(stage.label())
+                .url(stage.url())
+                .retired(stage.retired())
+                .links(links);
     }
 
     private Map<String, LinkDTO> pagingLinks(Long applicationId, PagedResult<PersistedStage> page,
@@ -105,9 +106,7 @@ final class StageResponseAssembler {
     }
 
     private LinkDTO link(String uri, HttpMethod method) {
-        return new LinkDTO().href(uri)
-                            .method(method.name())
-                            .templated(false);
+        return new LinkDTO().href(uri).method(method.name()).templated(false);
     }
 
     private String collectionUri(Long applicationId, int page, int size, boolean includeRetired) {

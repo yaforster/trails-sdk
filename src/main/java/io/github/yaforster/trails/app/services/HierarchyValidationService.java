@@ -6,11 +6,9 @@ public interface HierarchyValidationService {
 
     boolean pathBelongsToHierarchy(TestPathHierarchy testPathHierarchy);
 
-    record TestSetHierarchy(Long applicationId, Long stageId, Long testRunId, Long testSetResultId) {
-    }
+    record TestSetHierarchy(Long applicationId, Long stageId, Long testRunId, Long testSetResultId) {}
 
     record TestPathHierarchy(Long applicationId, Long stageId, Long testRunId, Long testSetResultId,
-            Long pathResultId) {
-    }
+            Long pathResultId) {}
 
 }

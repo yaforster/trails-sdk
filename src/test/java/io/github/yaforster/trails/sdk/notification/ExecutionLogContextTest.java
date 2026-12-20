@@ -1,6 +1,8 @@
 package io.github.yaforster.trails.sdk.notification;
 
-import org.junit.jupiter.api.DisplayName;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -20,12 +22,10 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ExecutionLogContextTest {
     private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(ExecutionLogContextTest.class);
@@ -37,38 +37,33 @@ class ExecutionLogContextTest {
         UUID second = UUID.randomUUID();
         CyclicBarrier overlap = new CyclicBarrier(2);
         try (LogCapture logs = new LogCapture(); var workers = Executors.newFixedThreadPool(2)) {
-            var tasks = List.of(first, second)
-                            .stream()
-                            .map(id -> workers.submit(() -> {
-                                ExecutionTiming.run(id, 10L, 20L, 30L, () -> ExecutionTiming.inPath(Browser.FIREFOX, 2,
-                                        () -> ExecutionTiming.inAction(3, () -> {
-                                            try {
-                                                overlap.await(5, TimeUnit.SECONDS);
-                                            } catch (Exception exception) {
-                                                throw new AssertionError(exception);
-                                            }
-                                            LOG.info("action");
-                                            return true;
-                                        })));
-                                return null;
-                            }))
-                            .toList();
+            var tasks = List.of(first, second).stream().map(id -> workers.submit(() -> {
+                ExecutionTiming.run(id, 10L, 20L, 30L,
+                        () -> ExecutionTiming.inPath(Browser.FIREFOX, 2, () -> ExecutionTiming.inAction(3, () -> {
+                            try {
+                                overlap.await(5, TimeUnit.SECONDS);
+                            } catch (Exception exception) {
+                                throw new AssertionError(exception);
+                            }
+                            LOG.info("action");
+                            return true;
+                        })));
+                return null;
+            })).toList();
             for (var task : tasks) {
                 task.get(10, TimeUnit.SECONDS);
             }
             for (UUID id : List.of(first, second)) {
                 var action = logs.events()
-                                 .stream()
-                                 .filter(event -> event.getMessage()
-                                                       .equals("action"))
-                                 .map(ILoggingEvent::getMDCPropertyMap)
-                                 .filter(values -> id.toString()
-                                                     .equals(values.get("executionId")))
-                                 .toList();
+                        .stream()
+                        .filter(event -> event.getMessage().equals("action"))
+                        .map(ILoggingEvent::getMDCPropertyMap)
+                        .filter(values -> id.toString().equals(values.get("executionId")))
+                        .toList();
                 Map<String, String> expectedContext = Map.of("applicationId", "10", "stageId", "20", "testPlanId",
                         "30");
                 assertThat(action).singleElement()
-                                  .satisfies(values -> assertThat(values).containsAllEntriesOf(expectedContext));
+                        .satisfies(values -> assertThat(values).containsAllEntriesOf(expectedContext));
             }
         }
     }
@@ -80,37 +75,32 @@ class ExecutionLogContextTest {
         UUID second = UUID.randomUUID();
         CyclicBarrier overlap = new CyclicBarrier(2);
         try (LogCapture logs = new LogCapture(); var workers = Executors.newFixedThreadPool(2)) {
-            var tasks = List.of(first, second)
-                            .stream()
-                            .map(id -> workers.submit(() -> {
-                                ExecutionTiming.run(id, 10L, 20L, 30L, () -> ExecutionTiming.inPath(Browser.FIREFOX, 2,
-                                        () -> ExecutionTiming.inAction(3, () -> {
-                                            try {
-                                                overlap.await(5, TimeUnit.SECONDS);
-                                            } catch (Exception exception) {
-                                                throw new AssertionError(exception);
-                                            }
-                                            LOG.info("action");
-                                            return true;
-                                        })));
-                                return null;
-                            }))
-                            .toList();
+            var tasks = List.of(first, second).stream().map(id -> workers.submit(() -> {
+                ExecutionTiming.run(id, 10L, 20L, 30L,
+                        () -> ExecutionTiming.inPath(Browser.FIREFOX, 2, () -> ExecutionTiming.inAction(3, () -> {
+                            try {
+                                overlap.await(5, TimeUnit.SECONDS);
+                            } catch (Exception exception) {
+                                throw new AssertionError(exception);
+                            }
+                            LOG.info("action");
+                            return true;
+                        })));
+                return null;
+            })).toList();
             for (var task : tasks) {
                 task.get(10, TimeUnit.SECONDS);
             }
             for (UUID id : List.of(first, second)) {
                 var action = logs.events()
-                                 .stream()
-                                 .filter(event -> event.getMessage()
-                                                       .equals("action"))
-                                 .map(ILoggingEvent::getMDCPropertyMap)
-                                 .filter(values -> id.toString()
-                                                     .equals(values.get("executionId")))
-                                 .toList();
+                        .stream()
+                        .filter(event -> event.getMessage().equals("action"))
+                        .map(ILoggingEvent::getMDCPropertyMap)
+                        .filter(values -> id.toString().equals(values.get("executionId")))
+                        .toList();
                 Map<String, String> expectedContext = Map.of("browser", "FIREFOX", "path", "2", "action", "3");
                 assertThat(action).singleElement()
-                                  .satisfies(values -> assertThat(values).containsAllEntriesOf(expectedContext));
+                        .satisfies(values -> assertThat(values).containsAllEntriesOf(expectedContext));
             }
         }
     }
@@ -122,42 +112,37 @@ class ExecutionLogContextTest {
         UUID second = UUID.randomUUID();
         CyclicBarrier overlap = new CyclicBarrier(2);
         try (LogCapture logs = new LogCapture(); var workers = Executors.newFixedThreadPool(2)) {
-            var tasks = List.of(first, second)
-                            .stream()
-                            .map(id -> workers.submit(() -> {
-                                MDC.put("host", "preserved");
+            var tasks = List.of(first, second).stream().map(id -> workers.submit(() -> {
+                MDC.put("host", "preserved");
+                try {
+                    ExecutionTiming.run(id, 10L, 20L, 30L,
+                            () -> ExecutionTiming.inPath(Browser.FIREFOX, 2, () -> ExecutionTiming.inAction(3, () -> {
                                 try {
-                                    ExecutionTiming.run(id, 10L, 20L, 30L, () -> ExecutionTiming.inPath(Browser.FIREFOX,
-                                            2, () -> ExecutionTiming.inAction(3, () -> {
-                                                try {
-                                                    overlap.await(5, TimeUnit.SECONDS);
-                                                } catch (Exception exception) {
-                                                    throw new AssertionError(exception);
-                                                }
-                                                LOG.info("action");
-                                                return true;
-                                            })));
-                                } finally {
-                                    MDC.remove("host");
+                                    overlap.await(5, TimeUnit.SECONDS);
+                                } catch (Exception exception) {
+                                    throw new AssertionError(exception);
                                 }
-                                return null;
-                            }))
-                            .toList();
+                                LOG.info("action");
+                                return true;
+                            })));
+                } finally {
+                    MDC.remove("host");
+                }
+                return null;
+            })).toList();
             for (var task : tasks) {
                 task.get(10, TimeUnit.SECONDS);
             }
             for (UUID id : List.of(first, second)) {
                 var action = logs.events()
-                                 .stream()
-                                 .filter(event -> event.getMessage()
-                                                       .equals("action"))
-                                 .map(ILoggingEvent::getMDCPropertyMap)
-                                 .filter(values -> id.toString()
-                                                     .equals(values.get("executionId")))
-                                 .toList();
+                        .stream()
+                        .filter(event -> event.getMessage().equals("action"))
+                        .map(ILoggingEvent::getMDCPropertyMap)
+                        .filter(values -> id.toString().equals(values.get("executionId")))
+                        .toList();
                 Map<String, String> expectedContext = Map.of("host", "preserved");
                 assertThat(action).singleElement()
-                                  .satisfies(values -> assertThat(values).containsAllEntriesOf(expectedContext));
+                        .satisfies(values -> assertThat(values).containsAllEntriesOf(expectedContext));
             }
         }
     }
@@ -175,14 +160,12 @@ class ExecutionLogContextTest {
                 LOG.info("after action");
             });
             var afterAction = logs.events()
-                                  .stream()
-                                  .filter(event -> event.getMessage()
-                                                        .equals("after action"))
-                                  .map(ILoggingEvent::getMDCPropertyMap)
-                                  .toList();
+                    .stream()
+                    .filter(event -> event.getMessage().equals("after action"))
+                    .map(ILoggingEvent::getMDCPropertyMap)
+                    .toList();
             assertThat(afterAction).singleElement()
-                                   .satisfies(values -> assertThat(values).doesNotContainKeys("browser", "path",
-                                           "action"));
+                    .satisfies(values -> assertThat(values).doesNotContainKeys("browser", "path", "action"));
         }
     }
 
@@ -195,13 +178,11 @@ class ExecutionLogContextTest {
             ExecutionTiming.run(first, 10L, 20L, 30L, () -> LOG.info("first run"));
             ExecutionTiming.run(second, 10L, 20L, 30L, () -> LOG.info("second run"));
             var summaries = logs.events()
-                                .stream()
-                                .filter(event -> event.getMessage()
-                                                      .startsWith("Execution timing"))
-                                .map(ILoggingEvent::getMDCPropertyMap)
-                                .toList();
-            assertThat(summaries).hasSize(2)
-                                 .allSatisfy(values -> assertThat(values).containsEntry("testPlanId", "30"));
+                    .stream()
+                    .filter(event -> event.getMessage().startsWith("Execution timing"))
+                    .map(ILoggingEvent::getMDCPropertyMap)
+                    .toList();
+            assertThat(summaries).hasSize(2).allSatisfy(values -> assertThat(values).containsEntry("testPlanId", "30"));
         }
     }
 
@@ -213,8 +194,8 @@ class ExecutionLogContextTest {
         MDC.put("executionId", "previous");
         try (LogCapture logs = new LogCapture()) {
             ExecutionTiming.run(id, 10L, 20L, 30L, () -> LOG.info("run"));
-            assertThat(MDC.getCopyOfContextMap()).containsExactlyInAnyOrderEntriesOf(
-                    Map.of("host", "preserved", "executionId", "previous"));
+            assertThat(MDC.getCopyOfContextMap())
+                    .containsExactlyInAnyOrderEntriesOf(Map.of("host", "preserved", "executionId", "previous"));
         } finally {
             MDC.remove("executionId");
             MDC.remove("host");
@@ -248,13 +229,12 @@ class ExecutionLogContextTest {
             }
             dispatcher.close();
             var deliveries = logs.events()
-                                 .stream()
-                                 .filter(event -> event.getMessage()
-                                                       .equals("delivery"))
-                                 .map(ILoggingEvent::getMDCPropertyMap)
-                                 .toList();
+                    .stream()
+                    .filter(event -> event.getMessage().equals("delivery"))
+                    .map(ILoggingEvent::getMDCPropertyMap)
+                    .toList();
             assertThat(deliveries.getFirst()).containsEntry("executionId", id.toString())
-                                             .containsEntry("testPlanId", "30");
+                    .containsEntry("testPlanId", "30");
         }
     }
 
@@ -287,11 +267,10 @@ class ExecutionLogContextTest {
                     ResultIndicator.SUCCESS, Optional.empty(), Optional.empty()));
             dispatcher.close();
             var deliveries = logs.events()
-                                 .stream()
-                                 .filter(event -> event.getMessage()
-                                                       .equals("delivery"))
-                                 .map(ILoggingEvent::getMDCPropertyMap)
-                                 .toList();
+                    .stream()
+                    .filter(event -> event.getMessage().equals("delivery"))
+                    .map(ILoggingEvent::getMDCPropertyMap)
+                    .toList();
             assertThat(deliveries.getLast()).doesNotContainKeys("executionId", "testPlanId", "browser", "path");
         }
     }
@@ -318,13 +297,12 @@ class ExecutionLogContextTest {
                         TestRunTerminalStatus.COMPLETED, ResultIndicator.SUCCESS, Optional.empty(), Optional.empty())));
             }
             var failure = logs.events()
-                              .stream()
-                              .filter(event -> event.getMessage()
-                                                    .startsWith("Terminal notifier failed"))
-                              .toList();
+                    .stream()
+                    .filter(event -> event.getMessage().startsWith("Terminal notifier failed"))
+                    .toList();
             ILoggingEvent event = failure.getFirst();
             assertThat(event.getMDCPropertyMap()).containsEntry("executionId", id.toString())
-                                                 .containsEntry("testPlanId", "30");
+                    .containsEntry("testPlanId", "30");
         }
     }
 
@@ -350,11 +328,10 @@ class ExecutionLogContextTest {
                         TestRunTerminalStatus.COMPLETED, ResultIndicator.SUCCESS, Optional.empty(), Optional.empty())));
             }
             var failures = logs.events()
-                               .stream()
-                               .filter(event -> event.getMessage()
-                                                     .startsWith("Terminal notifier failed"))
-                               .map(ILoggingEvent::getLevel)
-                               .toList();
+                    .stream()
+                    .filter(event -> event.getMessage().startsWith("Terminal notifier failed"))
+                    .map(ILoggingEvent::getLevel)
+                    .toList();
             assertThat(failures).containsExactly(Level.WARN);
         }
     }
@@ -381,14 +358,11 @@ class ExecutionLogContextTest {
                         TestRunTerminalStatus.COMPLETED, ResultIndicator.SUCCESS, Optional.empty(), Optional.empty())));
             }
             var failures = logs.events()
-                               .stream()
-                               .filter(event -> event.getMessage()
-                                                     .startsWith("Terminal notifier failed"))
-                               .map(ILoggingEvent::getFormattedMessage)
-                               .toList();
-            assertThat(failures).singleElement()
-                                .asString()
-                                .doesNotContain("private details");
+                    .stream()
+                    .filter(event -> event.getMessage().startsWith("Terminal notifier failed"))
+                    .map(ILoggingEvent::getFormattedMessage)
+                    .toList();
+            assertThat(failures).singleElement().asString().doesNotContain("private details");
         }
     }
 

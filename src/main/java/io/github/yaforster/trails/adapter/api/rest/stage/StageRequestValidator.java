@@ -23,22 +23,19 @@ final class StageRequestValidator {
     void validateCreate(Long applicationId, StageDefinitionDTO request) {
         List<ValidationViolation> violations = new ArrayList<>();
         validateApplicationId(applicationId, violations);
-        if (request == null || request.getLabel() == null || request.getLabel()
-                                                                    .isBlank()) {
+        if (request == null || request.getLabel() == null || request.getLabel().isBlank()) {
             violations.add(new ValidationViolation("STAGE_LABEL_EMPTY", "Stage label must not be empty.", "/label"));
         }
         if (request == null || request.getUrl() == null) {
             violations.add(new ValidationViolation("STAGE_URL_EMPTY", "Stage url must not be empty.", "/url"));
         }
-        if (applicationId != null && request != null && request.getLabel() != null && !request.getLabel()
-                                                                                              .isBlank()
+        if (applicationId != null && request != null && request.getLabel() != null && !request.getLabel().isBlank()
                 && stages.existsByLabel(new StageDatabaseService.StageLabel(applicationId, request.getLabel()))) {
             violations.add(new ValidationViolation("STAGE_LABEL_ALREADY_EXISTS",
                     "Stage label must be unique within the application.", "/label"));
         }
         if (applicationId != null && request != null && request.getUrl() != null
-                && stages.existsByUrl(new StageDatabaseService.StageUrl(applicationId, request.getUrl()
-                                                                                              .toString()))) {
+                && stages.existsByUrl(new StageDatabaseService.StageUrl(applicationId, request.getUrl().toString()))) {
             violations.add(new ValidationViolation("STAGE_URL_ALREADY_EXISTS",
                     "Stage url must be unique within the application.", "/url"));
         }

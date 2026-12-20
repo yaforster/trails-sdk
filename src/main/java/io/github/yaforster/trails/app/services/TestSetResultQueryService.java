@@ -11,7 +11,6 @@ public interface TestSetResultQueryService {
 
     Optional<PersistedTestSetResult> getTestSetResult(Long testSetResultId);
 
-    record TestRunBrowserResults(Long applicationId, Long stageId, Long testRunId, int page, int size) {
-    }
+    record TestRunBrowserResults(Long applicationId, Long stageId, Long testRunId, int page, int size) {}
 
 }

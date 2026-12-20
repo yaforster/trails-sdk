@@ -23,13 +23,10 @@ public final class HierarchyValidationServiceImpl implements HierarchyValidation
     @Override
     public boolean testSetBelongsToRun(TestSetHierarchy testSetHierarchy) {
         return testSetResultQueryService.getTestSetResult(testSetHierarchy.testSetResultId())
-                                        .map(setResult -> setResult.applicationId()
-                                                                   .equals(testSetHierarchy.applicationId())
-                                                && setResult.stageId()
-                                                            .equals(testSetHierarchy.stageId())
-                                                && setResult.testRunId()
-                                                            .equals(testSetHierarchy.testRunId()))
-                                        .orElse(false);
+                .map(setResult -> setResult.applicationId().equals(testSetHierarchy.applicationId())
+                        && setResult.stageId().equals(testSetHierarchy.stageId())
+                        && setResult.testRunId().equals(testSetHierarchy.testRunId()))
+                .orElse(false);
     }
 
     @Override
@@ -39,9 +36,8 @@ public final class HierarchyValidationServiceImpl implements HierarchyValidation
             return false;
         }
         return testPathResultQueryService.getPathResult(testPathHierarchy.pathResultId())
-                                         .map(pathResult -> pathResult.testSetResultId()
-                                                                      .equals(testPathHierarchy.testSetResultId()))
-                                         .orElse(false);
+                .map(pathResult -> pathResult.testSetResultId().equals(testPathHierarchy.testSetResultId()))
+                .orElse(false);
     }
 
 }

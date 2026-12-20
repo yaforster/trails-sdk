@@ -16,18 +16,15 @@ public final class ImageTypeDetector {
     private ImageTypeDetector() {}
 
     public static List<ImageType> supportedImageTypes() {
-        return SUPPORTED_IMAGE_SIGNATURES.stream()
-                                         .map(ImageSignature::imageType)
-                                         .distinct()
-                                         .toList();
+        return SUPPORTED_IMAGE_SIGNATURES.stream().map(ImageSignature::imageType).distinct().toList();
     }
 
     static ImageType detect(byte[] content) {
         return SUPPORTED_IMAGE_SIGNATURES.stream()
-                                         .filter(imageSignature -> imageSignature.matches(content))
-                                         .map(ImageSignature::imageType)
-                                         .findFirst()
-                                         .orElse(ImageType.UNSUPPORTED);
+                .filter(imageSignature -> imageSignature.matches(content))
+                .map(ImageSignature::imageType)
+                .findFirst()
+                .orElse(ImageType.UNSUPPORTED);
     }
 
     private static byte[] ascii(String value) {

@@ -1,7 +1,7 @@
 package io.github.yaforster.trails.core.test.action.value;
 
-import java.time.LocalDateTime;
 import java.time.Clock;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public record TimeStampInstruction(String formatPattern) implements ValueComputationInstruction {

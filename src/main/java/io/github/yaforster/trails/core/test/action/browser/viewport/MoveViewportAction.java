@@ -22,19 +22,18 @@ public class MoveViewportAction extends Action {
         try {
             moveViewport(context);
             return Success.builder()
-                          .actionID(getActionID())
-                          .label(getLabel())
-                          .resultMessage(resultMessage())
-                          .base64Screenshot(getPageScreenshot(context))
-                          .build();
+                    .actionID(getActionID())
+                    .label(getLabel())
+                    .resultMessage(resultMessage())
+                    .base64Screenshot(getPageScreenshot(context))
+                    .build();
         } catch (Exception exception) {
             return generateTechnicalFailureResult(exception, "Could not move the viewport.", context);
         }
     }
 
     private void moveViewport(TestExecutionContext context) throws InterruptedException {
-        context.browser()
-               .moveViewport(safeMovement(), safeDirection(), safeAmount(), safeUnit());
+        context.browser().moveViewport(safeMovement(), safeDirection(), safeAmount(), safeUnit());
         waitAfterMove();
     }
 
@@ -44,8 +43,7 @@ public class MoveViewportAction extends Action {
             try {
                 Thread.sleep(safeDelayMillis);
             } catch (InterruptedException interruption) {
-                Thread.currentThread()
-                      .interrupt();
+                Thread.currentThread().interrupt();
                 throw interruption;
             }
         }
@@ -78,11 +76,8 @@ public class MoveViewportAction extends Action {
 
     private String resultMessage() {
         return switch (safeMovement()) {
-            case SCROLL_BY -> "Moved viewport " + safeDirection().name()
-                                                                 .toLowerCase()
-                    + " by " + safeAmount() + " " + safeUnit().name()
-                                                              .toLowerCase()
-                    + ".";
+            case SCROLL_BY -> "Moved viewport " + safeDirection().name().toLowerCase() + " by " + safeAmount() + " "
+                    + safeUnit().name().toLowerCase() + ".";
             case PAGE_FLIP ->
                 "Sent " + safeDirectionPageKey() + " " + Math.max(0, (int) Math.round(safeAmount())) + " times.";
             case SCROLL_TO_TOP -> "Moved viewport to the top.";

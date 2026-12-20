@@ -1,39 +1,75 @@
 package io.github.yaforster.trails.adapter.api.rest.action.mapper;
 
-import io.github.yaforster.trails.adapter.api.rest.common.mapper.PositionMapper;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.api.rest.action.ActionElementReferenceResolver;
+import io.github.yaforster.trails.adapter.api.rest.common.mapper.PositionMapper;
 import io.github.yaforster.trails.adapter.api.rest.common.mapper.ValueComputationInstructionMapper;
+import io.github.yaforster.trails.adapter.api.rest.model.ActionDefinitionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ActionDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ActionDetailsTypeDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.CheckExistenceDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ClickDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.CookieSearchDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.CoordinateClickDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.DownloadedDocumentTextCheckDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.DownloadedFileCheckDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ElementValueCheckDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ExplicitWaitDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.FixedValueDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.LocalStorageSearchDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.PositionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ResizeViewportDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.SelectionDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.SessionStorageSearchDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.SwitchWebsiteDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.TextCheckDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.TypingDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ValueComputationInstructionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ValueComputationTypeDTO;
+import io.github.yaforster.trails.app.services.ElementDatabaseService;
 import io.github.yaforster.trails.core.MappingException;
 import io.github.yaforster.trails.core.persisted.PersistedAction;
-import io.github.yaforster.trails.adapter.api.rest.model.*;
-import io.github.yaforster.trails.app.services.ElementDatabaseService;
 import io.github.yaforster.trails.core.test.Action;
+import io.github.yaforster.trails.core.test.action.browser.CoordinateClickAction;
+import io.github.yaforster.trails.core.test.action.browser.ExplicitWaitAction;
+import io.github.yaforster.trails.core.test.action.browser.ResizeViewportAction;
+import io.github.yaforster.trails.core.test.action.browser.SwitchWebsiteAction;
+import io.github.yaforster.trails.core.test.action.browser.ViewportCoordinates;
 import io.github.yaforster.trails.core.test.action.browser.storage.CheckCookieAction;
 import io.github.yaforster.trails.core.test.action.browser.storage.CheckLocalStorageAction;
 import io.github.yaforster.trails.core.test.action.browser.storage.CheckSessionStorageAction;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDimensions;
 import io.github.yaforster.trails.core.test.action.document.CheckDownloadedDocumentTextAction;
-import io.github.yaforster.trails.core.test.action.browser.*;
-import io.github.yaforster.trails.core.test.action.download.*;
-import io.github.yaforster.trails.core.test.action.element.*;
-import io.github.yaforster.trails.core.test.action.value.*;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-
+import io.github.yaforster.trails.core.test.action.download.CheckDownloadedFileAction;
+import io.github.yaforster.trails.core.test.action.element.CheckExistenceAction;
+import io.github.yaforster.trails.core.test.action.element.ClickAction;
+import io.github.yaforster.trails.core.test.action.element.ElementValueCheckAction;
+import io.github.yaforster.trails.core.test.action.element.ElementValueSource;
+import io.github.yaforster.trails.core.test.action.element.Locator;
+import io.github.yaforster.trails.core.test.action.element.LocatorType;
+import io.github.yaforster.trails.core.test.action.element.SelectAction;
+import io.github.yaforster.trails.core.test.action.element.TextCheckAction;
+import io.github.yaforster.trails.core.test.action.element.TypingAction;
+import io.github.yaforster.trails.core.test.action.value.FixedValueInstruction;
+import io.github.yaforster.trails.core.test.action.value.ValueComputationInstruction;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 class ActionDetailsMapperTest {
 
     private final ElementDatabaseService elementDatabaseService = Mockito.mock(ElementDatabaseService.class);
     private final PositionMapper positionMapper = Mockito.mock(PositionMapper.class);
-    private final ValueComputationInstructionMapper instructionMapper = Mockito.mock(
-            ValueComputationInstructionMapper.class);
+    private final ValueComputationInstructionMapper instructionMapper = Mockito
+            .mock(ValueComputationInstructionMapper.class);
     private final ActionDetailsMapper detailsMapper = new ActionDetailsMapper(positionMapper, instructionMapper,
             ActionDetailsMappers.all());
 
@@ -65,8 +101,8 @@ class ActionDetailsMapperTest {
     @DisplayName("Should map coordinate click action without element lookup when mapping action details — details type")
     void getDetails_ShouldMapCoordinateClickActionWithoutElementLookup_DetailsType() {
         CoordinateClickAction action = CoordinateClickAction.builder()
-                                                            .viewportCoordinates(new ViewportCoordinates(12, 34))
-                                                            .build();
+                .viewportCoordinates(new ViewportCoordinates(12, 34))
+                .build();
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         CoordinateClickDetailsDTO details = assertInstanceOf(CoordinateClickDetailsDTO.class,
                 detailsMapper.toDTO(action, references));
@@ -78,8 +114,8 @@ class ActionDetailsMapperTest {
     @DisplayName("Should map coordinate click action without element lookup when mapping action details — x coordinate")
     void getDetails_ShouldMapCoordinateClickActionWithoutElementLookup_XCoordinate() {
         CoordinateClickAction action = CoordinateClickAction.builder()
-                                                            .viewportCoordinates(new ViewportCoordinates(12, 34))
-                                                            .build();
+                .viewportCoordinates(new ViewportCoordinates(12, 34))
+                .build();
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         CoordinateClickDetailsDTO details = assertInstanceOf(CoordinateClickDetailsDTO.class,
                 detailsMapper.toDTO(action, references));
@@ -91,8 +127,8 @@ class ActionDetailsMapperTest {
     @DisplayName("Should map coordinate click action without element lookup when mapping action details — y coordinate")
     void getDetails_ShouldMapCoordinateClickActionWithoutElementLookup_YCoordinate() {
         CoordinateClickAction action = CoordinateClickAction.builder()
-                                                            .viewportCoordinates(new ViewportCoordinates(12, 34))
-                                                            .build();
+                .viewportCoordinates(new ViewportCoordinates(12, 34))
+                .build();
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         CoordinateClickDetailsDTO details = assertInstanceOf(CoordinateClickDetailsDTO.class,
                 detailsMapper.toDTO(action, references));
@@ -104,8 +140,8 @@ class ActionDetailsMapperTest {
     @DisplayName("Should map coordinate click action without element lookup when mapping action details — avoid element lookup")
     void getDetails_ShouldMapCoordinateClickActionWithoutElementLookup_AvoidElementLookup() {
         CoordinateClickAction action = CoordinateClickAction.builder()
-                                                            .viewportCoordinates(new ViewportCoordinates(12, 34))
-                                                            .build();
+                .viewportCoordinates(new ViewportCoordinates(12, 34))
+                .build();
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         CoordinateClickDetailsDTO details = assertInstanceOf(CoordinateClickDetailsDTO.class,
                 detailsMapper.toDTO(action, references));
@@ -117,8 +153,8 @@ class ActionDetailsMapperTest {
     @DisplayName("Should map resize viewport action without element lookup when mapping action details — details type")
     void getDetails_ShouldMapResizeViewportActionWithoutElementLookup_DetailsType() {
         ResizeViewportAction action = ResizeViewportAction.builder()
-                                                          .viewportDimensions(new ViewportDimensions(800, 600))
-                                                          .build();
+                .viewportDimensions(new ViewportDimensions(800, 600))
+                .build();
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         ResizeViewportDetailsDTO details = assertInstanceOf(ResizeViewportDetailsDTO.class,
                 detailsMapper.toDTO(action, references));
@@ -130,8 +166,8 @@ class ActionDetailsMapperTest {
     @DisplayName("Should map resize viewport action without element lookup when mapping action details — viewport width")
     void getDetails_ShouldMapResizeViewportActionWithoutElementLookup_ViewportWidth() {
         ResizeViewportAction action = ResizeViewportAction.builder()
-                                                          .viewportDimensions(new ViewportDimensions(800, 600))
-                                                          .build();
+                .viewportDimensions(new ViewportDimensions(800, 600))
+                .build();
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         ResizeViewportDetailsDTO details = assertInstanceOf(ResizeViewportDetailsDTO.class,
                 detailsMapper.toDTO(action, references));
@@ -143,8 +179,8 @@ class ActionDetailsMapperTest {
     @DisplayName("Should map resize viewport action without element lookup when mapping action details — viewport height")
     void getDetails_ShouldMapResizeViewportActionWithoutElementLookup_ViewportHeight() {
         ResizeViewportAction action = ResizeViewportAction.builder()
-                                                          .viewportDimensions(new ViewportDimensions(800, 600))
-                                                          .build();
+                .viewportDimensions(new ViewportDimensions(800, 600))
+                .build();
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         ResizeViewportDetailsDTO details = assertInstanceOf(ResizeViewportDetailsDTO.class,
                 detailsMapper.toDTO(action, references));
@@ -156,8 +192,8 @@ class ActionDetailsMapperTest {
     @DisplayName("Should map resize viewport action without element lookup when mapping action details — avoid element lookup")
     void getDetails_ShouldMapResizeViewportActionWithoutElementLookup_AvoidElementLookup() {
         ResizeViewportAction action = ResizeViewportAction.builder()
-                                                          .viewportDimensions(new ViewportDimensions(800, 600))
-                                                          .build();
+                .viewportDimensions(new ViewportDimensions(800, 600))
+                .build();
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         ResizeViewportDetailsDTO details = assertInstanceOf(ResizeViewportDetailsDTO.class,
                 detailsMapper.toDTO(action, references));
@@ -170,8 +206,8 @@ class ActionDetailsMapperTest {
     void getDetails_ShouldResolveElementIdWithinApplicationStage_WhenScopeIsProvided() {
         ClickAction action = Mockito.mock(ClickAction.class);
         when(action.getLocatorForElementToActOn()).thenReturn(new Locator(LocatorType.CSS, "#locator"));
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, "#locator"))).thenReturn(21L);
+        when(elementDatabaseService
+                .getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, "#locator"))).thenReturn(21L);
 
         ActionElementReferences references = new ActionElementReferenceResolver(elementDatabaseService).forPage(1L, 2L,
                 List.of(new PersistedAction(1L, 1L, 1L, action)));
@@ -408,14 +444,13 @@ class ActionDetailsMapperTest {
     @DisplayName("Should throw for unknown details type when mapping an action definition")
     @Test
     void fromDefinitionDTO_ShouldThrowForUnknownDetailsType() {
-        PositionDTO position = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                .yCoordinate(BigDecimal.TEN);
+        PositionDTO position = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         ActionDetailsDTO details = Mockito.mock(ActionDetailsDTO.class);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(position)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(position)
+                .details(details);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         assertThrows(MappingException.class, () -> detailsMapper.fromDTO(dto, references));
     }

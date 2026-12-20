@@ -1,5 +1,8 @@
 package io.github.yaforster.trails.sdk.host.capability;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+
 import io.github.yaforster.trails.app.services.CapabilityContribution;
 import io.github.yaforster.trails.app.services.CapabilityContributor;
 import io.github.yaforster.trails.core.Capability;
@@ -7,9 +10,6 @@ import io.github.yaforster.trails.core.CapabilityLabel;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 class SdkCapabilitiesServiceTest {
 
@@ -43,23 +43,23 @@ class SdkCapabilitiesServiceTest {
     @DisplayName("Should reject missing capability labels")
     @Test
     void shouldRejectMissingCapabilityLabels() {
-        CapabilityContributor incomplete = () -> List.of(
-                new CapabilityContribution(CapabilityLabel.USER_FEATURES_ACTIVE, "true"));
+        CapabilityContributor incomplete = () -> List
+                .of(new CapabilityContribution(CapabilityLabel.USER_FEATURES_ACTIVE, "true"));
 
         assertThatIllegalStateException().isThrownBy(() -> new SdkCapabilitiesService(List.of(incomplete)))
-                                         .withMessageContaining("Missing capability labels");
+                .withMessageContaining("Missing capability labels");
     }
 
     @DisplayName("Should reject duplicate capability labels")
     @Test
     void shouldRejectDuplicateCapabilityLabels() {
-        CapabilityContributor first = () -> List.of(
-                new CapabilityContribution(CapabilityLabel.USER_FEATURES_ACTIVE, "true"));
-        CapabilityContributor second = () -> List.of(
-                new CapabilityContribution(CapabilityLabel.USER_FEATURES_ACTIVE, "false"));
+        CapabilityContributor first = () -> List
+                .of(new CapabilityContribution(CapabilityLabel.USER_FEATURES_ACTIVE, "true"));
+        CapabilityContributor second = () -> List
+                .of(new CapabilityContribution(CapabilityLabel.USER_FEATURES_ACTIVE, "false"));
 
         assertThatIllegalStateException().isThrownBy(() -> new SdkCapabilitiesService(List.of(first, second)))
-                                         .withMessageContaining("Duplicate capability labels");
+                .withMessageContaining("Duplicate capability labels");
     }
 
 }

@@ -1,19 +1,18 @@
 package io.github.yaforster.trails.sdk.host.execution;
 
-import io.github.yaforster.trails.core.test.Browser;
 import io.github.yaforster.trails.core.test.ActionGraphLimits;
+import io.github.yaforster.trails.core.test.Browser;
 import java.time.Duration;
 import java.util.Objects;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.Future;
-
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -99,8 +98,7 @@ final class TestExecutionExecutors implements AutoCloseable {
             }
         } catch (InterruptedException exception) {
             cancelQueuedTasks(executor);
-            Thread.currentThread()
-                  .interrupt();
+            Thread.currentThread().interrupt();
         }
     }
 
@@ -114,8 +112,7 @@ final class TestExecutionExecutors implements AutoCloseable {
                 }
             } catch (RuntimeException exception) {
                 // One lifecycle callback must not prevent terminal handling of the remaining admitted runs.
-                LOGGER.warn("Queued execution cancellation failed ({})", exception.getClass()
-                                                                                  .getName());
+                LOGGER.warn("Queued execution cancellation failed ({})", exception.getClass().getName());
             }
         }
     }
@@ -131,9 +128,7 @@ final class TestExecutionExecutors implements AutoCloseable {
 
         @Override
         public Thread newThread(@NonNull Runnable task) {
-            return Thread.ofPlatform()
-                         .name(threadPrefix + threadNumber.incrementAndGet())
-                         .unstarted(task);
+            return Thread.ofPlatform().name(threadPrefix + threadNumber.incrementAndGet()).unstarted(task);
         }
 
     }

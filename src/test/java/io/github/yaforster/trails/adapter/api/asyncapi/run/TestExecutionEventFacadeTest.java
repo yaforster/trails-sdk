@@ -1,5 +1,8 @@
 package io.github.yaforster.trails.adapter.api.asyncapi.run;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import io.github.yaforster.trails.adapter.api.asyncapi.model.TestExecutionCompletedEventAsyncDTO;
 import io.github.yaforster.trails.adapter.api.asyncapi.model.TestExecutionFailedEventAsyncDTO;
 import io.github.yaforster.trails.adapter.api.rest.run.TestExecutionLinkFactory;
@@ -11,9 +14,6 @@ import java.sql.Timestamp;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TestExecutionEventFacadeTest {
 
@@ -61,9 +61,7 @@ class TestExecutionEventFacadeTest {
                 outcome(TestRunTerminalStatus.COMPLETED));
         TestExecutionCompletedEventAsyncDTO completed = (TestExecutionCompletedEventAsyncDTO) event.payload();
 
-        assertThat(completed.links()
-                            .get("result")
-                            .href()).isEqualTo("/api/testruns/1/2/99");
+        assertThat(completed.links().get("result").href()).isEqualTo("/api/testruns/1/2/99");
     }
 
     @Test
@@ -118,9 +116,7 @@ class TestExecutionEventFacadeTest {
                 outcome(TestRunTerminalStatus.FAILED));
         TestExecutionFailedEventAsyncDTO failed = (TestExecutionFailedEventAsyncDTO) event.payload();
 
-        assertThat(failed.links()
-                         .get("result")
-                         .href()).isEqualTo("/api/testruns/1/2/99");
+        assertThat(failed.links().get("result").href()).isEqualTo("/api/testruns/1/2/99");
     }
 
     @DisplayName("Should omit persisted result link when technical failure could not be persisted")
@@ -139,9 +135,10 @@ class TestExecutionEventFacadeTest {
         TestExecutionFailedEventAsyncDTO failed = facade.unpersistedFailureEvent(executionId);
         String json = new tools.jackson.databind.ObjectMapper().writeValueAsString(failed);
 
-        assertThat(json).contains("\"executionId\":\"" + executionId + "\"", "\"outcome\":\"TECHNICAL_FAILURE\"",
-                "\"code\":\"TECHNICAL_FAILURE\"", "\"message\":\"Test execution could not be completed.\"")
-                        .doesNotContain("stacktrace", "problematicElement", "testRunId", "\"result\"");
+        assertThat(json)
+                .contains("\"executionId\":\"" + executionId + "\"", "\"outcome\":\"TECHNICAL_FAILURE\"",
+                        "\"code\":\"TECHNICAL_FAILURE\"", "\"message\":\"Test execution could not be completed.\"")
+                .doesNotContain("stacktrace", "problematicElement", "testRunId", "\"result\"");
     }
 
     @DisplayName("Should serialize persisted failure with safe result reference and no sensitive details")
@@ -154,9 +151,8 @@ class TestExecutionEventFacadeTest {
         String json = new tools.jackson.databind.ObjectMapper().writeValueAsString(event.payload());
 
         assertThat(json)
-                        .contains("\"outcome\":\"TECHNICAL_FAILURE\"", "\"code\":\"TECHNICAL_FAILURE\"",
-                                "/api/testruns/1/2/99")
-                        .doesNotContain("stacktrace", "problematicElement", "secret element value");
+                .contains("\"outcome\":\"TECHNICAL_FAILURE\"", "\"code\":\"TECHNICAL_FAILURE\"", "/api/testruns/1/2/99")
+                .doesNotContain("stacktrace", "problematicElement", "secret element value");
     }
 
     @DisplayName("Should serialize completed assertion failure as completed rather than technical error")
@@ -169,14 +165,15 @@ class TestExecutionEventFacadeTest {
         String json = new tools.jackson.databind.ObjectMapper().writeValueAsString(event.payload());
 
         assertThat(json).contains("\"outcome\":\"TEST_COMPLETED\"", "\"testRunId\":99", "/api/testruns/1/2/99")
-                        .doesNotContain("TECHNICAL_FAILURE", "\"error\"", "stacktrace", "problematicElement");
+                .doesNotContain("TECHNICAL_FAILURE", "\"error\"", "stacktrace", "problematicElement");
     }
 
     @DisplayName("Should reject untrusted technical error message")
     @Test
     void shouldRejectUntrustedTechnicalErrorMessage() {
-        assertThatThrownBy(() -> new TestExecutionFailedEventAsyncDTO.TechnicalError("TECHNICAL_FAILURE",
-                "secret element value")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(
+                () -> new TestExecutionFailedEventAsyncDTO.TechnicalError("TECHNICAL_FAILURE", "secret element value"))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     private TestRunTerminalOutcome outcome(TestRunTerminalStatus status) {

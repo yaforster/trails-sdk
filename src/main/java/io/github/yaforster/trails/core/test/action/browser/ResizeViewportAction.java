@@ -5,12 +5,11 @@ import io.github.yaforster.trails.core.test.Result;
 import io.github.yaforster.trails.core.test.TestExecutionContext;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDimensions;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportResizeOutcome;
-import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import io.github.yaforster.trails.core.test.result.Success;
+import io.github.yaforster.trails.core.test.result.TechnicalFailure;
+import java.util.Optional;
 import lombok.Getter;
 import lombok.experimental.SuperBuilder;
-
-import java.util.Optional;
 
 @Getter
 @SuperBuilder
@@ -21,8 +20,7 @@ public class ResizeViewportAction extends Action {
     @Override
     public Result execute(TestExecutionContext context) {
         try {
-            ViewportResizeOutcome outcome = context.browser()
-                                                   .resizeViewport(viewportDimensions);
+            ViewportResizeOutcome outcome = context.browser().resizeViewport(viewportDimensions);
             if (outcome == null) {
                 throw new IllegalStateException("Browser did not return a viewport resize outcome.");
             }
@@ -39,27 +37,25 @@ public class ResizeViewportAction extends Action {
 
     private Success successfulResult(ViewportResizeOutcome.Success success, TestExecutionContext context) {
         return Success.builder()
-                      .actionID(getActionID())
-                      .label(getLabel())
-                      .resultMessage("Viewport was resized to " + dimensions(success.measured()) + ".")
-                      .base64Screenshot(captureScreenshotIfAvailable(context))
-                      .build();
+                .actionID(getActionID())
+                .label(getLabel())
+                .resultMessage("Viewport was resized to " + dimensions(success.measured()) + ".")
+                .base64Screenshot(captureScreenshotIfAvailable(context))
+                .build();
     }
 
     private TechnicalFailure technicalFailure(ViewportResizeOutcome.Failure failure, TestExecutionContext context) {
         return TechnicalFailure.builder()
-                               .actionID(getActionID())
-                               .label(getLabel())
-                               .resultMessage("Could not resize viewport to " + dimensions() + ".")
-                               .exceptionMessageFromAction(diagnostic(failure))
-                               .base64Screenshot(captureScreenshotIfAvailable(context))
-                               .build();
+                .actionID(getActionID())
+                .label(getLabel())
+                .resultMessage("Could not resize viewport to " + dimensions() + ".")
+                .exceptionMessageFromAction(diagnostic(failure))
+                .base64Screenshot(captureScreenshotIfAvailable(context))
+                .build();
     }
 
     private String diagnostic(ViewportResizeOutcome.Failure failure) {
-        String measured = failure.lastMeasured()
-                                 .map(this::dimensions)
-                                 .orElse("unavailable");
+        String measured = failure.lastMeasured().map(this::dimensions).orElse("unavailable");
         return "Requested viewport: " + dimensions(failure.requested()) + ". Last measured viewport: " + measured
                 + ". Cause: " + failure.cause();
     }

@@ -10,8 +10,7 @@ public record AdapterId(String value) {
 
     public AdapterId {
         Objects.requireNonNull(value, "Adapter identifier is required");
-        if (!VALID_VALUE.matcher(value)
-                        .matches()) {
+        if (!VALID_VALUE.matcher(value).matches()) {
             throw new IllegalArgumentException("Adapter identifier must be lowercase kebab-case");
         }
     }

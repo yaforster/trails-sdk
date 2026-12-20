@@ -1,6 +1,6 @@
 package io.github.yaforster.trails.core.data;
 
-import java.awt.*;
+import java.awt.Dimension;
 
 public class TrailsScreenshotFileBuilder {
 

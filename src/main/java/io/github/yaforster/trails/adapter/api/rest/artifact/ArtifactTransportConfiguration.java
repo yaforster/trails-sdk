@@ -24,13 +24,9 @@ public class ArtifactTransportConfiguration {
     @Bean
     ArtifactController artifactController(TrailsComposition composition, HierarchyValidationService hierarchies,
             ArtifactRequestValidator validator, ArtifactResponseAssembler responses) {
-        return new ArtifactController(composition.persistence()
-                                                 .ports()
-                                                 .artifactQueryService(),
-                composition.persistence()
-                           .ports()
-                           .actionResultScreenshotQueryService(),
-                hierarchies, validator, responses);
+        return new ArtifactController(composition.persistence().ports().artifactQueryService(),
+                composition.persistence().ports().actionResultScreenshotQueryService(), hierarchies, validator,
+                responses);
     }
 
 }

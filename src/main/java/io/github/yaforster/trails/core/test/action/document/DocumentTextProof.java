@@ -79,10 +79,10 @@ record DocumentTextProof(String title, String fileName, String expectedText, Str
 
     private static String escape(String value) {
         return StringUtils.defaultString(value)
-                          .replace("&", "&amp;")
-                          .replace("<", "&lt;")
-                          .replace(">", "&gt;")
-                          .replace("\"", "&quot;");
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;");
     }
 
     String toHtml() {
@@ -115,8 +115,8 @@ record DocumentTextProof(String title, String fileName, String expectedText, Str
                   </main>
                 </body>
                 </html>
-                """.formatted(
-                escape(title), escape(title), escape(fileName), escape(expectedText), escape(status), body);
+                """
+                .formatted(escape(title), escape(title), escape(fileName), escape(expectedText), escape(status), body);
     }
 
 }

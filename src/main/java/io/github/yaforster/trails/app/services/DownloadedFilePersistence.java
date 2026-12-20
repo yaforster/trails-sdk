@@ -6,7 +6,6 @@ public interface DownloadedFilePersistence {
 
     void store(DownloadedFile downloadedFile);
 
-    record DownloadedFile(Long testPathResultId, FileData file) {
-    }
+    record DownloadedFile(Long testPathResultId, FileData file) {}
 
 }

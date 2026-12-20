@@ -24,24 +24,21 @@ final class UserProfileResponseAssembler {
     UserProfileDTO profile(UserProfile profile) {
         Objects.requireNonNull(profile, "User profile is required");
         return new UserProfileDTO().userId(profile.userId())
-                                   .firstName(profile.firstName())
-                                   .lastName(profile.lastName())
-                                   .email(profile.email())
-                                   .phoneNumber(profile.phoneNumber())
-                                   .links(profileLinks(profile.hasProfilePicture()));
+                .firstName(profile.firstName())
+                .lastName(profile.lastName())
+                .email(profile.email())
+                .phoneNumber(profile.phoneNumber())
+                .links(profileLinks(profile.hasProfilePicture()));
     }
 
     PagedUserProfileDTO profiles(PagedResult<UserProfile> page) {
         Objects.requireNonNull(page, "User profile page is required");
         return new PagedUserProfileDTO().page(page.page())
-                                        .size(page.size())
-                                        .totalElements(Math.toIntExact(page.totalItems()))
-                                        .totalPages(page.totalPages())
-                                        .items(page.items()
-                                                   .stream()
-                                                   .map(this::adminProfile)
-                                                   .toList())
-                                        .links(pagingLinks(page));
+                .size(page.size())
+                .totalElements(Math.toIntExact(page.totalItems()))
+                .totalPages(page.totalPages())
+                .items(page.items().stream().map(this::adminProfile).toList())
+                .links(pagingLinks(page));
     }
 
     UserProfileUpdate profileUpdate(UserProfileUpdateDTO update) {
@@ -53,31 +50,27 @@ final class UserProfileResponseAssembler {
     ProfilePictureResourceDTO profilePicture(UserProfilePictureResource resource) {
         Objects.requireNonNull(resource, "User profile picture resource is required");
         return new ProfilePictureResourceDTO().href(URI.create(avatarUri()))
-                                              .contentType(resource.contentType())
-                                              .updatedAt(resource.updatedAt());
+                .contentType(resource.contentType())
+                .updatedAt(resource.updatedAt());
     }
 
     private UserProfileDTO adminProfile(UserProfile profile) {
         return new UserProfileDTO().userId(profile.userId())
-                                   .firstName(profile.firstName())
-                                   .lastName(profile.lastName())
-                                   .email(profile.email())
-                                   .phoneNumber(profile.phoneNumber())
-                                   .links(new ProfileLinksDTO(
-                                           link(userUri(profile.userId()), HttpMethod.DELETE)).deleteUserData(
-                                                   link(userUri(profile.userId()), HttpMethod.DELETE)));
+                .firstName(profile.firstName())
+                .lastName(profile.lastName())
+                .email(profile.email())
+                .phoneNumber(profile.phoneNumber())
+                .links(new ProfileLinksDTO(link(userUri(profile.userId()), HttpMethod.DELETE))
+                        .deleteUserData(link(userUri(profile.userId()), HttpMethod.DELETE)));
     }
 
     private ProfileLinksDTO profileLinks(boolean hasProfilePicture) {
         ProfileLinksDTO links = new ProfileLinksDTO(link(profileUri(), HttpMethod.GET))
-                                                                                       .update(link(profileUri(),
-                                                                                               HttpMethod.PUT))
-                                                                                       .uploadProfilePicture(
-                                                                                               link(avatarUri(),
-                                                                                                       HttpMethod.PUT));
+                .update(link(profileUri(), HttpMethod.PUT))
+                .uploadProfilePicture(link(avatarUri(), HttpMethod.PUT));
         if (hasProfilePicture) {
             links.getProfilePicture(link(avatarUri(), HttpMethod.GET))
-                 .deleteProfilePicture(link(avatarUri(), HttpMethod.DELETE));
+                    .deleteProfilePicture(link(avatarUri(), HttpMethod.DELETE));
         }
         return links;
     }
@@ -87,9 +80,7 @@ final class UserProfileResponseAssembler {
     }
 
     private LinkDTO link(String href, HttpMethod method) {
-        return new LinkDTO().href(href)
-                            .method(method.name())
-                            .templated(false);
+        return new LinkDTO().href(href).method(method.name()).templated(false);
     }
 
     private Optional<String> value(String value) {

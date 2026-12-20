@@ -8,13 +8,10 @@ import io.github.yaforster.trails.adapter.api.rest.model.TagAffectedTestPlanDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TagDefinitionDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TagReferenceDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TagResourceDTO;
-import io.github.yaforster.trails.app.services.TagDatabaseService;
 import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.data.Tag;
 import io.github.yaforster.trails.core.definition.TagDefinition;
 import io.github.yaforster.trails.core.persisted.TagAffectedTestPlan;
-import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpMethod;
 
@@ -37,13 +34,10 @@ final class TagResponseAssembler {
 
     PagedTagDTO tags(PagedResult<Tag> page, boolean includeRetired, String search) {
         PagedTagDTO response = new PagedTagDTO().page(page.page())
-                                                .size(page.size())
-                                                .totalElements(Math.toIntExact(page.totalItems()))
-                                                .totalPages(page.totalPages())
-                                                .items(page.items()
-                                                           .stream()
-                                                           .map(this::tag)
-                                                           .toList());
+                .size(page.size())
+                .totalElements(Math.toIntExact(page.totalItems()))
+                .totalPages(page.totalPages())
+                .items(page.items().stream().map(this::tag).toList());
         response.setLinks(PaginationLinks.forPage(page, pageNumber -> "/api/tags?page=" + pageNumber + "&size="
                 + page.size() + "&includeRetired=" + includeRetired + searchParameter(search)));
         return response;
@@ -51,37 +45,31 @@ final class TagResponseAssembler {
 
     PagedTagTestPlanDTO affectedPlans(Long tagId, PagedResult<TagAffectedTestPlan> page) {
         PagedTagTestPlanDTO response = new PagedTagTestPlanDTO().page(page.page())
-                                                                .size(page.size())
-                                                                .totalElements(Math.toIntExact(page.totalItems()))
-                                                                .totalPages(page.totalPages())
-                                                                .items(page.items()
-                                                                           .stream()
-                                                                           .map(this::affectedPlan)
-                                                                           .toList());
+                .size(page.size())
+                .totalElements(Math.toIntExact(page.totalItems()))
+                .totalPages(page.totalPages())
+                .items(page.items().stream().map(this::affectedPlan).toList());
         response.setLinks(PaginationLinks.forPage(page,
                 pageNumber -> "/api/tags/" + tagId + "/testPlans?page=" + pageNumber + "&size=" + page.size()));
         return response;
     }
 
     TagReferenceDTO reference(Long id, String label) {
-        return new TagReferenceDTO().id(id)
-                                    .label(label);
+        return new TagReferenceDTO().id(id).label(label);
     }
 
     private TagAffectedTestPlanDTO affectedPlan(TagAffectedTestPlan plan) {
         return new TagAffectedTestPlanDTO().id(plan.id())
-                                           .label(plan.label())
-                                           .applicationId(plan.applicationId())
-                                           .applicationLabel(plan.applicationLabel())
-                                           .stageId(plan.stageId())
-                                           .stageLabel(plan.stageLabel())
-                                           .retired(plan.retired());
+                .label(plan.label())
+                .applicationId(plan.applicationId())
+                .applicationLabel(plan.applicationLabel())
+                .stageId(plan.stageId())
+                .stageLabel(plan.stageLabel())
+                .retired(plan.retired());
     }
 
     private LinkDTO link(String href, HttpMethod method) {
-        return new LinkDTO().href(href)
-                            .method(method.name())
-                            .templated(false);
+        return new LinkDTO().href(href).method(method.name()).templated(false);
     }
 
     private String searchParameter(String search) {

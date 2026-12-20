@@ -1,8 +1,8 @@
 package io.github.yaforster.trails.adapter.api.rest.action;
 
-import io.github.yaforster.trails.adapter.api.rest.common.PaginationLinks;
-import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionMapper;
 import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionElementReferences;
+import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionMapper;
+import io.github.yaforster.trails.adapter.api.rest.common.PaginationLinks;
 import io.github.yaforster.trails.adapter.api.rest.model.ActionDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.LinkDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.PagedActionDTO;
@@ -27,13 +27,10 @@ final class ActionResponseAssembler {
             ActionElementReferences elements) {
         Objects.requireNonNull(page, "Action page is required");
         PagedActionDTO response = new PagedActionDTO().page(page.page())
-                                                      .size(page.size())
-                                                      .totalElements(Math.toIntExact(page.totalItems()))
-                                                      .totalPages(page.totalPages())
-                                                      .items(page.items()
-                                                                 .stream()
-                                                                 .map(action -> action(action, elements))
-                                                                 .toList());
+                .size(page.size())
+                .totalElements(Math.toIntExact(page.totalItems()))
+                .totalPages(page.totalPages())
+                .items(page.items().stream().map(action -> action(action, elements)).toList());
         response.setLinks(pagingLinks(applicationId, stageId, testPlanId, page));
         return response;
     }
@@ -53,9 +50,7 @@ final class ActionResponseAssembler {
     }
 
     private LinkDTO link(String uri) {
-        return new LinkDTO().href(uri)
-                            .method(HttpMethod.GET.name())
-                            .templated(false);
+        return new LinkDTO().href(uri).method(HttpMethod.GET.name()).templated(false);
     }
 
     private String collectionUri(Long applicationId, Long stageId, Long testPlanId, int page, int size) {

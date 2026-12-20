@@ -1,8 +1,19 @@
 package io.github.yaforster.trails.adapter.api.rest.action.mapper;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.api.rest.common.mapper.PositionMapper;
 import io.github.yaforster.trails.adapter.api.rest.common.mapper.ValueComputationInstructionMapper;
-import io.github.yaforster.trails.adapter.api.rest.model.*;
+import io.github.yaforster.trails.adapter.api.rest.model.ActionDefinitionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ActionDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ActionDetailsTypeDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.PositionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ViewportMoveDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ViewportMoveDetailsDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ViewportMoveDirectionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ViewportMoveUnitDTO;
 import io.github.yaforster.trails.app.services.ElementDatabaseService;
 import io.github.yaforster.trails.core.test.Action;
 import io.github.yaforster.trails.core.test.Position;
@@ -10,27 +21,19 @@ import io.github.yaforster.trails.core.test.action.browser.viewport.MoveViewport
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMove;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMoveDirection;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMoveUnit;
-import io.github.yaforster.trails.core.test.action.browser.*;
-import io.github.yaforster.trails.core.test.action.download.*;
-import io.github.yaforster.trails.core.test.action.element.*;
-import io.github.yaforster.trails.core.test.action.value.*;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 class ActionViewportDetailsMapperTest {
 
     private final ElementDatabaseService elementDatabaseService = Mockito.mock(ElementDatabaseService.class);
     private final PositionMapper positionMapper = Mockito.mock(PositionMapper.class);
-    private final ValueComputationInstructionMapper instructionMapper = Mockito.mock(
-            ValueComputationInstructionMapper.class);
+    private final ValueComputationInstructionMapper instructionMapper = Mockito
+            .mock(ValueComputationInstructionMapper.class);
     private final ActionDetailsMapper detailsMapper = new ActionDetailsMapper(positionMapper, instructionMapper,
             ActionDetailsMappers.all());
 
@@ -133,8 +136,7 @@ class ActionViewportDetailsMapperTest {
     @DisplayName("Should map move viewport action when mapping an action definition — action id")
     @Test
     void fromDefinitionDTO_ShouldMapMoveViewportAction_ActionId() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ViewportMoveDetailsDTO details = new ViewportMoveDetailsDTO();
         details.setMovement(ViewportMoveDTO.PAGE_FLIP);
@@ -143,10 +145,10 @@ class ActionViewportDetailsMapperTest {
         details.setUnit(ViewportMoveUnitDTO.VIEWPORTS);
         details.setDelayAfterMoveMillis(300L);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -158,8 +160,7 @@ class ActionViewportDetailsMapperTest {
     @DisplayName("Should map move viewport action when mapping an action definition — label")
     @Test
     void fromDefinitionDTO_ShouldMapMoveViewportAction_Label() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ViewportMoveDetailsDTO details = new ViewportMoveDetailsDTO();
         details.setMovement(ViewportMoveDTO.PAGE_FLIP);
@@ -168,10 +169,10 @@ class ActionViewportDetailsMapperTest {
         details.setUnit(ViewportMoveUnitDTO.VIEWPORTS);
         details.setDelayAfterMoveMillis(300L);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -183,8 +184,7 @@ class ActionViewportDetailsMapperTest {
     @DisplayName("Should map move viewport action when mapping an action definition — next actions")
     @Test
     void fromDefinitionDTO_ShouldMapMoveViewportAction_NextActions() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ViewportMoveDetailsDTO details = new ViewportMoveDetailsDTO();
         details.setMovement(ViewportMoveDTO.PAGE_FLIP);
@@ -193,10 +193,10 @@ class ActionViewportDetailsMapperTest {
         details.setUnit(ViewportMoveUnitDTO.VIEWPORTS);
         details.setDelayAfterMoveMillis(300L);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -208,8 +208,7 @@ class ActionViewportDetailsMapperTest {
     @DisplayName("Should map move viewport action when mapping an action definition — movement")
     @Test
     void fromDefinitionDTO_ShouldMapMoveViewportAction_Movement() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ViewportMoveDetailsDTO details = new ViewportMoveDetailsDTO();
         details.setMovement(ViewportMoveDTO.PAGE_FLIP);
@@ -218,10 +217,10 @@ class ActionViewportDetailsMapperTest {
         details.setUnit(ViewportMoveUnitDTO.VIEWPORTS);
         details.setDelayAfterMoveMillis(300L);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -233,8 +232,7 @@ class ActionViewportDetailsMapperTest {
     @DisplayName("Should map move viewport action when mapping an action definition — direction")
     @Test
     void fromDefinitionDTO_ShouldMapMoveViewportAction_Direction() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ViewportMoveDetailsDTO details = new ViewportMoveDetailsDTO();
         details.setMovement(ViewportMoveDTO.PAGE_FLIP);
@@ -243,10 +241,10 @@ class ActionViewportDetailsMapperTest {
         details.setUnit(ViewportMoveUnitDTO.VIEWPORTS);
         details.setDelayAfterMoveMillis(300L);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -258,8 +256,7 @@ class ActionViewportDetailsMapperTest {
     @DisplayName("Should map move viewport action when mapping an action definition — amount")
     @Test
     void fromDefinitionDTO_ShouldMapMoveViewportAction_Amount() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ViewportMoveDetailsDTO details = new ViewportMoveDetailsDTO();
         details.setMovement(ViewportMoveDTO.PAGE_FLIP);
@@ -268,10 +265,10 @@ class ActionViewportDetailsMapperTest {
         details.setUnit(ViewportMoveUnitDTO.VIEWPORTS);
         details.setDelayAfterMoveMillis(300L);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -283,8 +280,7 @@ class ActionViewportDetailsMapperTest {
     @DisplayName("Should map move viewport action when mapping an action definition — unit")
     @Test
     void fromDefinitionDTO_ShouldMapMoveViewportAction_Unit() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ViewportMoveDetailsDTO details = new ViewportMoveDetailsDTO();
         details.setMovement(ViewportMoveDTO.PAGE_FLIP);
@@ -293,10 +289,10 @@ class ActionViewportDetailsMapperTest {
         details.setUnit(ViewportMoveUnitDTO.VIEWPORTS);
         details.setDelayAfterMoveMillis(300L);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -308,8 +304,7 @@ class ActionViewportDetailsMapperTest {
     @DisplayName("Should map move viewport action when mapping an action definition — delay after move millis")
     @Test
     void fromDefinitionDTO_ShouldMapMoveViewportAction_DelayAfterMoveMillis() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ViewportMoveDetailsDTO details = new ViewportMoveDetailsDTO();
         details.setMovement(ViewportMoveDTO.PAGE_FLIP);
@@ -318,10 +313,10 @@ class ActionViewportDetailsMapperTest {
         details.setUnit(ViewportMoveUnitDTO.VIEWPORTS);
         details.setDelayAfterMoveMillis(300L);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);
@@ -333,8 +328,7 @@ class ActionViewportDetailsMapperTest {
     @DisplayName("Should map move viewport action when mapping an action definition — position")
     @Test
     void fromDefinitionDTO_ShouldMapMoveViewportAction_Position() {
-        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE)
-                                                   .yCoordinate(BigDecimal.TEN);
+        PositionDTO positionDTO = new PositionDTO().xCoordinate(BigDecimal.ONE).yCoordinate(BigDecimal.TEN);
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ViewportMoveDetailsDTO details = new ViewportMoveDetailsDTO();
         details.setMovement(ViewportMoveDTO.PAGE_FLIP);
@@ -343,10 +337,10 @@ class ActionViewportDetailsMapperTest {
         details.setUnit(ViewportMoveUnitDTO.VIEWPORTS);
         details.setDelayAfterMoveMillis(300L);
         ActionDefinitionDTO dto = new ActionDefinitionDTO().referenceID(99L)
-                                                           .label("label")
-                                                           .nextActions(List.of(1L, 2L))
-                                                           .position(positionDTO)
-                                                           .details(details);
+                .label("label")
+                .nextActions(List.of(1L, 2L))
+                .position(positionDTO)
+                .details(details);
         when(positionMapper.fromDTO(positionDTO)).thenReturn(mappedPosition);
         ActionElementReferences references = new ActionElementReferences(Map.of(), Map.of());
         Action result = detailsMapper.fromDTO(dto, references);

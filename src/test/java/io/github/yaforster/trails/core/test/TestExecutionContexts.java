@@ -1,10 +1,10 @@
 package io.github.yaforster.trails.core.test;
 
+import io.github.yaforster.trails.core.test.action.browser.ViewportCoordinates;
+import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDimensions;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMove;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMoveDirection;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMoveUnit;
-import io.github.yaforster.trails.core.test.action.browser.ViewportCoordinates;
-import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDimensions;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportResizeOutcome;
 import io.github.yaforster.trails.core.test.action.document.DocumentExecution;
 import io.github.yaforster.trails.core.test.action.document.DocumentTextExtractionException;
@@ -12,7 +12,6 @@ import io.github.yaforster.trails.core.test.action.document.ExtractedDocumentCon
 import io.github.yaforster.trails.core.test.action.document.PdfVisualProof;
 import io.github.yaforster.trails.core.test.action.element.ElementValueSource;
 import io.github.yaforster.trails.core.test.action.element.Locator;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -295,8 +294,7 @@ public final class TestExecutionContexts {
     }
 
     public record ViewportMoveCall(ViewportMove movement, ViewportMoveDirection direction, double amount,
-            ViewportMoveUnit unit) {
-    }
+            ViewportMoveUnit unit) {}
 
     public static final class FakeDocumentExecution implements DocumentExecution {
 

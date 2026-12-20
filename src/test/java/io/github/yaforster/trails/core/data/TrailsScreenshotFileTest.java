@@ -1,10 +1,10 @@
 package io.github.yaforster.trails.core.data;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import io.github.yaforster.trails.core.TrailsTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 class TrailsScreenshotFileTest extends TrailsTest {
 

@@ -21,13 +21,8 @@ public class TestRunTransportConfiguration {
     @Bean
     TestRunController testRunController(TrailsComposition composition, TestRunRequestValidator validator,
             TestRunResponseAssembler responses) {
-        return new TestRunController(composition.persistence()
-                                                .ports()
-                                                .testRunResultDatabaseService(),
-                composition.persistence()
-                           .ports()
-                           .tagDatabaseService(),
-                validator, responses);
+        return new TestRunController(composition.persistence().ports().testRunResultDatabaseService(),
+                composition.persistence().ports().tagDatabaseService(), validator, responses);
     }
 
 }

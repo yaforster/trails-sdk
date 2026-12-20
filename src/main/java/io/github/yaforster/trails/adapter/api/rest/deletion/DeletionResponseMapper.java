@@ -1,7 +1,7 @@
 package io.github.yaforster.trails.adapter.api.rest.deletion;
 
-import io.github.yaforster.trails.adapter.api.rest.model.DatabaseDeletionResultDTO;
 import io.github.yaforster.trails.adapter.api.rest.RestProblems;
+import io.github.yaforster.trails.adapter.api.rest.model.DatabaseDeletionResultDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.LinkDTO;
 import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
 import io.github.yaforster.trails.core.deletion.DeletionFailure;
@@ -42,9 +42,9 @@ public final class DeletionResponseMapper {
     private static DatabaseDeletionResultDTO response(Long id, boolean deletionResult, String message,
             Map<String, LinkDTO> links) {
         return new DatabaseDeletionResultDTO().deletionRequestedForID(id)
-                                              .deletionResult(deletionResult)
-                                              .message(message)
-                                              .links(Map.copyOf(links));
+                .deletionResult(deletionResult)
+                .message(message)
+                .links(Map.copyOf(links));
     }
 
 }

@@ -22,8 +22,7 @@ public interface ScreenshotDatabaseService {
 
     void setScreenshot(ElementScreenshot elementScreenshot);
 
-    record ElementScreenshot(Long elementId, TrailsScreenshotFile file) {
-    }
+    record ElementScreenshot(Long elementId, TrailsScreenshotFile file) {}
 
     record ElementScreenshotIds(List<Long> elementIds) {
 

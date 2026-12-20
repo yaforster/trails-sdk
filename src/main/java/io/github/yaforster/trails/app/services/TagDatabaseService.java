@@ -29,10 +29,8 @@ public interface TagDatabaseService {
 
     List<TagReference> findTagReferences(Collection<Long> tagIds);
 
-    record TagPage(int page, int size, boolean includeRetired, String search) {
-    }
+    record TagPage(int page, int size, boolean includeRetired, String search) {}
 
-    record TagAffectedPlanPage(Long tagId, int page, int size) {
-    }
+    record TagAffectedPlanPage(Long tagId, int page, int size) {}
 
 }

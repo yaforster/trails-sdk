@@ -2,14 +2,14 @@ package io.github.yaforster.trails.adapter.api;
 
 import io.github.yaforster.trails.app.services.TimeSource;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.ArrayList;
-import java.util.HashMap;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
@@ -47,8 +47,7 @@ public final class TestExecutionEventHub {
             removeExpiredTerminalEvents();
             terminal = terminalEventsByExecutionId.get(executionId);
             if (terminal == null) {
-                emittersByExecutionId.computeIfAbsent(executionId, _ -> new ArrayList<>())
-                                     .add(emitter);
+                emittersByExecutionId.computeIfAbsent(executionId, _ -> new ArrayList<>()).add(emitter);
             }
         }
         if (terminal != null) {
@@ -120,14 +119,11 @@ public final class TestExecutionEventHub {
 
     private void removeExpiredTerminalEvents() {
         long expiryTimestamp = timeSource.currentTimeMillis() - TERMINAL_EVENT_REPLAY_WINDOW_MS;
-        terminalEventsByExecutionId.entrySet()
-                                   .removeIf(entry -> entry.getValue()
-                                                           .publishedAt() <= expiryTimestamp);
+        terminalEventsByExecutionId.entrySet().removeIf(entry -> entry.getValue().publishedAt() <= expiryTimestamp);
     }
 
     private void removeOldestTerminalEventsAboveCapacity() {
-        Iterator<UUID> executionIds = terminalEventsByExecutionId.keySet()
-                                                                 .iterator();
+        Iterator<UUID> executionIds = terminalEventsByExecutionId.keySet().iterator();
         while (terminalEventsByExecutionId.size() > MAXIMUM_TERMINAL_EVENT_COUNT && executionIds.hasNext()) {
             executionIds.next();
             executionIds.remove();
@@ -148,9 +144,7 @@ public final class TestExecutionEventHub {
 
     private boolean trySend(SseEmitter emitter, String eventName, Object event) {
         try {
-            emitter.send(SseEmitter.event()
-                                   .name(eventName)
-                                   .data(event));
+            emitter.send(SseEmitter.event().name(eventName).data(event));
             return true;
         } catch (IOException exception) {
             emitter.completeWithError(exception);

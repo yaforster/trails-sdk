@@ -1,32 +1,31 @@
 package io.github.yaforster.trails.sdk.autoconfigure;
 
 import io.github.yaforster.trails.sdk.security.TrailsEndpointSecurity;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import org.jspecify.annotations.NonNull;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManagerResolver;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.AuthenticationFilter;
-import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
-import org.springframework.security.web.context.NullSecurityContextRepository;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import java.io.IOException;
-import org.springframework.security.authentication.AuthenticationManagerResolver;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
+import org.springframework.security.web.authentication.AuthenticationFilter;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.context.NullSecurityContextRepository;
 
 /** Builds the SDK-owned isolated transport credential boundary. */
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
@@ -54,11 +53,10 @@ class TrailsEndpointSecurityConfiguration {
     }
 
     private AuthenticationFilter endpointAuthenticationFilter(Map<String, TrailsEndpointSecurity> endpointsByPath) {
-        AuthenticationManagerResolver<HttpServletRequest> managers = request -> endpointFor(request,
-                endpointsByPath).authenticationManager();
+        AuthenticationManagerResolver<HttpServletRequest> managers = request -> endpointFor(request, endpointsByPath)
+                .authenticationManager();
         AuthenticationFilter authentication = new AuthenticationFilter(managers,
-                request -> endpointFor(request, endpointsByPath).authenticationConverter()
-                                                                .convert(request));
+                request -> endpointFor(request, endpointsByPath).authenticationConverter().convert(request));
         authentication.setSecurityContextRepository(new NullSecurityContextRepository());
         authentication.setSuccessHandler(continueAuthenticatedRequest());
         authentication.setFailureHandler(unauthorizedFailureHandler());
@@ -92,15 +90,14 @@ class TrailsEndpointSecurityConfiguration {
     private void configureEndpointChain(HttpSecurity http, Map<String, TrailsEndpointSecurity> endpointsByPath,
             AuthenticationFilter authentication) {
         http.securityMatcher(request -> endpointsByPath.containsKey(endpointPath(request)))
-            .csrf(AbstractHttpConfigurer::disable)
-            .cors(AbstractHttpConfigurer::disable)
-            .requestCache(AbstractHttpConfigurer::disable)
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .securityContext(context -> context.securityContextRepository(new NullSecurityContextRepository()))
-            .addFilterBefore(authentication, AnonymousAuthenticationFilter.class)
-            .exceptionHandling(errors -> errors.authenticationEntryPoint(UNAUTHORIZED))
-            .authorizeHttpRequests(authorize -> authorize.anyRequest()
-                                                         .authenticated());
+                .csrf(AbstractHttpConfigurer::disable)
+                .cors(AbstractHttpConfigurer::disable)
+                .requestCache(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .securityContext(context -> context.securityContextRepository(new NullSecurityContextRepository()))
+                .addFilterBefore(authentication, AnonymousAuthenticationFilter.class)
+                .exceptionHandling(errors -> errors.authenticationEntryPoint(UNAUTHORIZED))
+                .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated());
     }
 
     private TrailsEndpointSecurity endpointFor(HttpServletRequest request,
@@ -111,7 +108,6 @@ class TrailsEndpointSecurityConfiguration {
 
     private String endpointPath(HttpServletRequest request) {
         // Match the container's decoded servlet routing, including encoded spellings of the endpoint.
-        return request.getServletPath() + java.util.Optional.ofNullable(request.getPathInfo())
-                                                            .orElse("");
+        return request.getServletPath() + java.util.Optional.ofNullable(request.getPathInfo()).orElse("");
     }
 }

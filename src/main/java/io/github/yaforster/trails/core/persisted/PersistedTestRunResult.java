@@ -1,9 +1,8 @@
 package io.github.yaforster.trails.core.persisted;
 
 import io.github.yaforster.trails.core.data.ResultIndicator;
-import java.util.List;
-
 import java.sql.Timestamp;
+import java.util.List;
 
 public record PersistedTestRunResult(Long id, Long applicationId, Long stageId, Long testPlanId, Timestamp timestamp,
         ResultIndicator status, String label, List<Long> tagIds) {

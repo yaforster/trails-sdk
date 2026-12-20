@@ -9,8 +9,8 @@ import io.github.yaforster.trails.adapter.api.rest.model.PersistedApplicationDTO
 import io.github.yaforster.trails.app.services.ApplicationDatabaseService;
 import io.github.yaforster.trails.app.services.StageDatabaseService;
 import io.github.yaforster.trails.core.PagedResult;
-import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
 import io.github.yaforster.trails.core.definition.ApplicationDefinition;
+import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
 import io.github.yaforster.trails.core.persisted.PersistedApplication;
 import io.github.yaforster.trails.sdk.security.TrailsAuthorization;
 import java.util.Objects;
@@ -59,13 +59,14 @@ public class ApplicationController implements ApplicationApi {
 
     @Override
     public ResponseEntity<ApplicationDTO> getApplication(Long applicationId, Boolean includeRetired) {
-        return applications.getApplication(
-                new ApplicationDatabaseService.ApplicationDetails(applicationId, Boolean.TRUE.equals(includeRetired)))
-                           .map(application -> responses.application(application,
-                                   stages.hasStages(new StageDatabaseService.ApplicationReference(application.id())),
-                                   Boolean.TRUE.equals(includeRetired), authorization.canManageResources()))
-                           .map(ResponseEntity::ok)
-                           .orElseThrow(RestProblems::missing);
+        return applications
+                .getApplication(new ApplicationDatabaseService.ApplicationDetails(applicationId,
+                        Boolean.TRUE.equals(includeRetired)))
+                .map(application -> responses.application(application,
+                        stages.hasStages(new StageDatabaseService.ApplicationReference(application.id())),
+                        Boolean.TRUE.equals(includeRetired), authorization.canManageResources()))
+                .map(ResponseEntity::ok)
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -75,11 +76,9 @@ public class ApplicationController implements ApplicationApi {
         ApplicationDatabaseService.ApplicationPage query = new ApplicationDatabaseService.ApplicationPage(page, size,
                 retirementIncluded);
         PagedResult<PersistedApplication> applicationsPage = applications.getApplications(query);
-        Set<Long> applicationIdsWithStages = stages.findApplicationIdsWithStages(
-                new StageDatabaseService.ApplicationsWithStages(applicationsPage.items()
-                                                                                .stream()
-                                                                                .map(PersistedApplication::id)
-                                                                                .toList()));
+        Set<Long> applicationIdsWithStages = stages
+                .findApplicationIdsWithStages(new StageDatabaseService.ApplicationsWithStages(
+                        applicationsPage.items().stream().map(PersistedApplication::id).toList()));
         return ResponseEntity.ok(responses.applications(applicationsPage, applicationIdsWithStages, retirementIncluded,
                 authorization.canManageResources()));
     }
@@ -92,8 +91,7 @@ public class ApplicationController implements ApplicationApi {
     }
 
     private ResponseEntity<DatabaseDeletionResultDTO> deletionResponse(DatabaseDeletionResult result) {
-        return ResponseEntity.status(responses.deletionStatus(result))
-                             .body(responses.deletion(result));
+        return ResponseEntity.status(responses.deletionStatus(result)).body(responses.deletion(result));
     }
 
 }

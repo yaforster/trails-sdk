@@ -38,8 +38,7 @@ public final class TestExecutionLinkFactory {
     }
 
     private String requireExecutionId(UUID executionId) {
-        return Objects.requireNonNull(executionId, "Execution identifier is required")
-                      .toString();
+        return Objects.requireNonNull(executionId, "Execution identifier is required").toString();
     }
 
     private String requireIdentifier(Long identifier, String label) {

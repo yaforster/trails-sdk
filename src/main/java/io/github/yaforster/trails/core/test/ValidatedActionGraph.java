@@ -49,14 +49,13 @@ public final class ValidatedActionGraph {
 
     private static Map<Long, Integer> countIncomingEdges(Map<Long, List<Long>> successors) {
         Map<Long, Integer> remainingPredecessorsByActionId = new LinkedHashMap<>();
-        successors.keySet()
-                  .forEach(id -> {
-                      if (id == null) {
-                          throw new ActionGraphValidationException(ActionGraphValidationException.Reason.IDENTIFIER,
-                                  "Action identifier is required");
-                      }
-                      remainingPredecessorsByActionId.put(id, 0);
-                  });
+        successors.keySet().forEach(id -> {
+            if (id == null) {
+                throw new ActionGraphValidationException(ActionGraphValidationException.Reason.IDENTIFIER,
+                        "Action identifier is required");
+            }
+            remainingPredecessorsByActionId.put(id, 0);
+        });
         successors.forEach((id, next) -> {
             if (next == null || new HashSet<>(next).size() != next.size()) {
                 throw new ActionGraphValidationException(ActionGraphValidationException.Reason.SUCCESSORS,

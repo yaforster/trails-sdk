@@ -7,7 +7,7 @@ public record EnvInstruction(String variableName, String defaultValue) implement
     @Override
     public String computeValue() {
         return Optional.ofNullable(System.getenv(variableName))
-                       .or(() -> Optional.ofNullable(System.getProperty(variableName)))
-                       .orElse(defaultValue);
+                .or(() -> Optional.ofNullable(System.getProperty(variableName)))
+                .orElse(defaultValue);
     }
 }

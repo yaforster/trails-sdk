@@ -1,5 +1,7 @@
 package io.github.yaforster.trails.core.test.action.value;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import io.github.yaforster.trails.core.test.BrowserExecution;
 import io.github.yaforster.trails.core.test.TestExecutionContext;
 import io.github.yaforster.trails.core.test.TestExecutionContexts;
@@ -8,8 +10,6 @@ import java.time.Instant;
 import java.time.ZoneId;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 class ExecutionClockTest {
     @DisplayName("Should use execution zone when computing relative date")

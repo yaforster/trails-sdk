@@ -20,23 +20,19 @@ final class ActionResultResponseAssembler {
         Objects.requireNonNull(results, "Ordered action results are required");
         String pathUri = pathUri(applicationId, stageId, testRunId, testSetResultId, pathResultId);
         String chainUri = pathUri + "/actions/chain";
-        return new ActionResultChainDTO().items(results.stream()
-                                                       .map(result -> actionResult(result, screenshotResultIds,
-                                                               chainUri, pathUri))
-                                                       .toList())
-                                         .links(Map.of("self", link(chainUri), "pathResult", link(pathUri)));
+        return new ActionResultChainDTO().items(
+                results.stream().map(result -> actionResult(result, screenshotResultIds, chainUri, pathUri)).toList())
+                .links(Map.of("self", link(chainUri), "pathResult", link(pathUri)));
     }
 
     private ActionResultDTO actionResult(PersistedActionResult result, Set<Long> screenshotResultIds, String chainUri,
             String pathUri) {
         Objects.requireNonNull(result, "Persisted action result is required");
         ActionResultDTO response = new ActionResultDTO().id(result.id())
-                                                        .actionID(result.actionId())
-                                                        .label(result.label())
-                                                        .resultMessage(result.message())
-                                                        .resultType(ActionResultDTO.ResultTypeEnum.valueOf(
-                                                                result.resultType()
-                                                                      .name()));
+                .actionID(result.actionId())
+                .label(result.label())
+                .resultMessage(result.message())
+                .resultType(ActionResultDTO.ResultTypeEnum.valueOf(result.resultType().name()));
         Map<String, LinkDTO> links = new java.util.LinkedHashMap<>();
         links.put("collection", link(chainUri));
         links.put("pathResult", link(pathUri));
@@ -48,9 +44,7 @@ final class ActionResultResponseAssembler {
     }
 
     private LinkDTO link(String uri) {
-        return new LinkDTO().href(uri)
-                            .method(HttpMethod.GET.name())
-                            .templated(false);
+        return new LinkDTO().href(uri).method(HttpMethod.GET.name()).templated(false);
     }
 
     private String pathUri(Long applicationId, Long stageId, Long testRunId, Long testSetResultId, Long pathResultId) {

@@ -20,13 +20,13 @@ final class PrintResponseAssembler {
         Objects.requireNonNull(file, "Generated print file is required");
         GeneratedFileStream input = openStream(file);
         return ResponseEntity.ok()
-                             .contentType(MediaType.APPLICATION_PDF)
-                             .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline()
-                                                                                        .filename(file.fileName(),
-                                                                                                StandardCharsets.UTF_8)
-                                                                                        .build()
-                                                                                        .toString())
-                             .body(new InputStreamResource(input));
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.inline()
+                                .filename(file.fileName(), StandardCharsets.UTF_8)
+                                .build()
+                                .toString())
+                .body(new InputStreamResource(input));
     }
 
     private GeneratedFileStream openStream(GeneratedFile file) {

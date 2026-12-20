@@ -38,14 +38,11 @@ public interface TestPlanDatabaseService {
 
     Optional<TestPlan> getExecutableTestPlan(Long testPlanId);
 
-    record TestPlanReference(Long applicationId, Long stageId, Long testPlanId) {
-    }
+    record TestPlanReference(Long applicationId, Long stageId, Long testPlanId) {}
 
-    record TestPlanPromotion(Long applicationId, Long sourceStageId, Long testPlanId, Long targetStageId) {
-    }
+    record TestPlanPromotion(Long applicationId, Long sourceStageId, Long testPlanId, Long targetStageId) {}
 
-    record PersistedTestPlanDetails(Long applicationId, Long stageId, Long testPlanId, boolean includeRetired) {
-    }
+    record PersistedTestPlanDetails(Long applicationId, Long stageId, Long testPlanId, boolean includeRetired) {}
 
     record TestPlanPage(Long applicationId, Long stageId, Integer page, Integer size, boolean includeRetired,
             TagFilter tagFilter) {
@@ -68,7 +65,6 @@ public interface TestPlanDatabaseService {
 
     }
 
-    record TestPlanLabel(Long applicationId, Long stageId, String label) {
-    }
+    record TestPlanLabel(Long applicationId, Long stageId, String label) {}
 
 }

@@ -1,10 +1,9 @@
 package io.github.yaforster.trails.app.services;
 
+import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.definition.ApplicationDefinition;
 import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
-import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.persisted.PersistedApplication;
-
 import java.util.Optional;
 
 public interface ApplicationDatabaseService {
@@ -21,10 +20,8 @@ public interface ApplicationDatabaseService {
 
     DatabaseDeletionResult restoreApplication(Long id);
 
-    record ApplicationPage(int page, int size, boolean includeRetired) {
-    }
+    record ApplicationPage(int page, int size, boolean includeRetired) {}
 
-    record ApplicationDetails(Long id, boolean includeRetired) {
-    }
+    record ApplicationDetails(Long id, boolean includeRetired) {}
 
 }

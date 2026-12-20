@@ -13,8 +13,8 @@ public record EmailRecipients(List<String> values) {
 
     public static final int MAXIMUM_RECIPIENTS = 100;
     public static final int MAXIMUM_ADDRESS_LENGTH = 254;
-    private static final Pattern LOCAL_PART = Pattern.compile(
-            "[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*");
+    private static final Pattern LOCAL_PART = Pattern
+            .compile("[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*");
     private static final Pattern DOMAIN = Pattern.compile(
             "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*");
 
@@ -43,8 +43,7 @@ public record EmailRecipients(List<String> values) {
         if (value == null) {
             throw new IllegalArgumentException("Invalid email recipient");
         }
-        if (value.chars()
-                 .anyMatch(character -> character < 32 || character > 126)) {
+        if (value.chars().anyMatch(character -> character < 32 || character > 126)) {
             throw new IllegalArgumentException("Invalid email recipient");
         }
         String recipient = value.trim();
@@ -53,14 +52,11 @@ public record EmailRecipients(List<String> values) {
         }
         int separator = recipient.indexOf('@');
         if (separator < 1 || separator > 64 || recipient.indexOf('@', separator + 1) >= 0
-                || !LOCAL_PART.matcher(recipient.substring(0, separator))
-                              .matches()
-                || !DOMAIN.matcher(recipient.substring(separator + 1))
-                          .matches()) {
+                || !LOCAL_PART.matcher(recipient.substring(0, separator)).matches()
+                || !DOMAIN.matcher(recipient.substring(separator + 1)).matches()) {
             throw new IllegalArgumentException("Invalid email recipient");
         }
-        return recipient.substring(0, separator) + "@" + recipient.substring(separator + 1)
-                                                                  .toLowerCase(Locale.ROOT);
+        return recipient.substring(0, separator) + "@" + recipient.substring(separator + 1).toLowerCase(Locale.ROOT);
     }
 
 }

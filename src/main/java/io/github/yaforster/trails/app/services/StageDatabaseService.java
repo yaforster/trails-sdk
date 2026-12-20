@@ -30,20 +30,15 @@ public interface StageDatabaseService {
 
     boolean existsByUrl(StageUrl stageUrl);
 
-    record StageCreation(Long applicationId, StageDefinition stageDefinition) {
-    }
+    record StageCreation(Long applicationId, StageDefinition stageDefinition) {}
 
-    record StageReference(Long applicationId, Long stageId) {
-    }
+    record StageReference(Long applicationId, Long stageId) {}
 
-    record StagePage(Long applicationId, int page, int size, boolean includeRetired) {
-    }
+    record StagePage(Long applicationId, int page, int size, boolean includeRetired) {}
 
-    record StageDetails(Long applicationId, Long stageId, boolean includeRetired) {
-    }
+    record StageDetails(Long applicationId, Long stageId, boolean includeRetired) {}
 
-    record ApplicationReference(Long applicationId) {
-    }
+    record ApplicationReference(Long applicationId) {}
 
     record ApplicationsWithStages(Collection<Long> applicationIds) {
 
@@ -53,10 +48,8 @@ public interface StageDatabaseService {
 
     }
 
-    record StageLabel(Long applicationId, String label) {
-    }
+    record StageLabel(Long applicationId, String label) {}
 
-    record StageUrl(Long applicationId, String url) {
-    }
+    record StageUrl(Long applicationId, String url) {}
 
 }

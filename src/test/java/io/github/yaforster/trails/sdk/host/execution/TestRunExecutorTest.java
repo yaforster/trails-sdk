@@ -1,28 +1,51 @@
 package io.github.yaforster.trails.sdk.host.execution;
 
-import io.github.yaforster.trails.app.services.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import io.github.yaforster.trails.app.services.TestPlanDatabaseService;
+import io.github.yaforster.trails.app.services.TestRunResultDatabaseService;
+import io.github.yaforster.trails.app.services.TestRunTerminalOutcome;
+import io.github.yaforster.trails.app.services.TestService;
+import io.github.yaforster.trails.app.services.TestStepArrangementService;
+import io.github.yaforster.trails.app.services.WebdriverConfigurationFactory;
 import io.github.yaforster.trails.core.EntityMissingException;
 import io.github.yaforster.trails.core.data.ResultIndicator;
 import io.github.yaforster.trails.core.data.TestPlan;
 import io.github.yaforster.trails.core.data.TestRunTerminalStatus;
 import io.github.yaforster.trails.core.persisted.PersistedTestRunResult;
-import io.github.yaforster.trails.core.test.*;
-import io.github.yaforster.trails.core.test.result.ValidationFailure;
+import io.github.yaforster.trails.core.test.Browser;
+import io.github.yaforster.trails.core.test.DriverProvider;
+import io.github.yaforster.trails.core.test.TestCase;
+import io.github.yaforster.trails.core.test.TestCaseResult;
+import io.github.yaforster.trails.core.test.TestExecutionData;
+import io.github.yaforster.trails.core.test.TestPathResult;
+import io.github.yaforster.trails.core.test.TestPlanRunDefinition;
+import io.github.yaforster.trails.core.test.TestRunResult;
+import io.github.yaforster.trails.core.test.TestSet;
+import io.github.yaforster.trails.core.test.TestSetResult;
+import io.github.yaforster.trails.core.test.WebDriverData;
 import io.github.yaforster.trails.core.test.result.Success;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-
+import io.github.yaforster.trails.core.test.result.ValidationFailure;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.AbstractExecutorService;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.*;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class TestRunExecutorTest {
 
@@ -37,11 +60,7 @@ class TestRunExecutorTest {
         TestRunResultDatabaseService results = mock();
         TestCase testCase = mock();
         DriverProvider driver = mock();
-        Success success = Success.builder()
-                                 .actionID(1L)
-                                 .label("action")
-                                 .resultMessage("ok")
-                                 .build();
+        Success success = Success.builder().actionID(1L).label("action").resultMessage("ok").build();
         TestCaseResult caseResult = new TestCaseResult(new Timestamp(1L), Browser.CHROME,
                 List.of(new TestPathResult(List.of(success), List.of())));
         when(testCase.run(eq(driver), eq(Browser.CHROME), any(ExecutorService.class))).thenReturn(caseResult);
@@ -57,9 +76,9 @@ class TestRunExecutorTest {
         AtomicReference<TestRunTerminalOutcome> terminal = new AtomicReference<>();
 
         new TestRunExecutor(browser, testPlans, testSteps, () -> 1700000000000L, results, Runnable::run,
-                new DirectExecutorService(), new DirectExecutorService()).runTests(
-                        List.of(new TestService.TestRunExecution(
-                                new TestPlanRunDefinition(77L, List.of(Browser.CHROME)),
+                new DirectExecutorService(), new DirectExecutorService())
+                .runTests(List
+                        .of(new TestService.TestRunExecution(new TestPlanRunDefinition(77L, List.of(Browser.CHROME)),
                                 new TestService.TestRunLifecycle(() -> {
                                 }, terminal::set, ignored -> {
                                 }))));
@@ -78,17 +97,17 @@ class TestRunExecutorTest {
         WebdriverConfigurationFactory browser = mock();
         TestStepArrangementService testSteps = mock();
         TestRunResultDatabaseService results = mock();
-        when(browser.getTestExecutionData(new TestPlanRunDefinition(77L, List.of(Browser.CHROME)))).thenThrow(
-                new IllegalStateException("browser unavailable"));
+        when(browser.getTestExecutionData(new TestPlanRunDefinition(77L, List.of(Browser.CHROME))))
+                .thenThrow(new IllegalStateException("browser unavailable"));
         PersistedTestRunResult persisted = new PersistedTestRunResult(99L, 123L, 456L, 77L,
                 new Timestamp(1700000000000L), ResultIndicator.FAILURE, "Plan label");
         when(results.storeTestRunResult(org.mockito.ArgumentMatchers.any())).thenReturn(persisted);
         AtomicReference<TestRunTerminalOutcome> terminal = new AtomicReference<>();
 
         new TestRunExecutor(browser, testPlans, testSteps, () -> 1700000000000L, results, Runnable::run,
-                new DirectExecutorService(), new DirectExecutorService()).runTests(
-                        List.of(new TestService.TestRunExecution(
-                                new TestPlanRunDefinition(77L, List.of(Browser.CHROME)),
+                new DirectExecutorService(), new DirectExecutorService())
+                .runTests(List
+                        .of(new TestService.TestRunExecution(new TestPlanRunDefinition(77L, List.of(Browser.CHROME)),
                                 new TestService.TestRunLifecycle(() -> {
                                 }, terminal::set, ignored -> {
                                 }))));
@@ -96,7 +115,7 @@ class TestRunExecutorTest {
         ArgumentCaptor<TestRunResult> resultCaptor = ArgumentCaptor.forClass(TestRunResult.class);
         verify(results).storeTestRunResult(resultCaptor.capture());
         assertThat(resultCaptor.getValue()).extracting(TestRunResult::indicator, TestRunResult::testResults)
-                                           .containsExactly(ResultIndicator.FAILURE, List.of());
+                .containsExactly(ResultIndicator.FAILURE, List.of());
         assertThat(terminal.get()).isEqualTo(new TestRunTerminalOutcome(persisted, TestRunTerminalStatus.FAILED));
     }
 
@@ -131,18 +150,18 @@ class TestRunExecutorTest {
     void shouldReportUnpersistedFailure_whenTestPlanDoesNotExistBeforeAdmission() {
         TestPlanDatabaseService testPlans = mock();
         TestRunResultDatabaseService results = mock();
-        when(testPlans.getExecutableTestPlan(
-                new TestPlanRunDefinition(77L, List.of(Browser.CHROME)).testPlanID())).thenReturn(Optional.empty());
+        when(testPlans.getExecutableTestPlan(new TestPlanRunDefinition(77L, List.of(Browser.CHROME)).testPlanID()))
+                .thenReturn(Optional.empty());
         AtomicReference<Exception> failure = new AtomicReference<>();
         TestService.TestRunLifecycle lifecycle = new TestService.TestRunLifecycle(() -> {
         }, ignored -> {
         }, failure::set);
 
         assertThatThrownBy(() -> new TestRunExecutor(mock(), testPlans, mock(), () -> 1700000000000L, results,
-                Runnable::run, new DirectExecutorService(), new DirectExecutorService()).runTests(
-                        List.of(new TestService.TestRunExecution(
-                                new TestPlanRunDefinition(77L, List.of(Browser.CHROME)), lifecycle)))).isInstanceOf(
-                                        EntityMissingException.class);
+                Runnable::run, new DirectExecutorService(), new DirectExecutorService())
+                .runTests(List.of(new TestService.TestRunExecution(
+                        new TestPlanRunDefinition(77L, List.of(Browser.CHROME)), lifecycle))))
+                .isInstanceOf(EntityMissingException.class);
 
         assertThat(failure.get()).isNull();
         verifyNoInteractions(results);
@@ -166,7 +185,8 @@ class TestRunExecutorTest {
                 })), new TestService.TestRunExecution(new TestPlanRunDefinition(2L, List.of(Browser.CHROME)),
                         new TestService.TestRunLifecycle(() -> {
                         }, new AtomicReference<>()::set, ignored -> {
-                        }))))).isInstanceOf(EntityMissingException.class);
+                        })))))
+                .isInstanceOf(EntityMissingException.class);
 
         assertThat(scheduledRuns).hasValue(0);
     }
@@ -179,19 +199,13 @@ class TestRunExecutorTest {
         TestRunExecutor executor = new TestRunExecutor(mock(), plans, mock(), () -> 1700000000000L, mock(),
                 ignored -> scheduledRuns.incrementAndGet(), new DirectExecutorService(), new DirectExecutorService());
         List<TestService.TestRunExecution> oversizedBatch = java.util.stream.IntStream.rangeClosed(1, 81)
-                                                                                      .mapToObj(
-                                                                                              id -> new TestService.TestRunExecution(
-                                                                                                      new TestPlanRunDefinition(
-                                                                                                              (long) id,
-                                                                                                              List.of(Browser.CHROME)),
-                                                                                                      new TestService.TestRunLifecycle(
-                                                                                                              () -> {
-                                                                                                              },
-                                                                                                              ignored -> {
-                                                                                                              },
-                                                                                                              ignored -> {
-                                                                                                              })))
-                                                                                      .toList();
+                .mapToObj(id -> new TestService.TestRunExecution(
+                        new TestPlanRunDefinition((long) id, List.of(Browser.CHROME)),
+                        new TestService.TestRunLifecycle(() -> {
+                        }, ignored -> {
+                        }, ignored -> {
+                        })))
+                .toList();
 
         assertThatThrownBy(() -> executor.runTests(oversizedBatch)).isInstanceOfSatisfying(
                 TestRunCapacityException.class, exception -> assertThat(exception.exceedsMaximumCapacity()).isTrue());
@@ -210,8 +224,8 @@ class TestRunExecutorTest {
         TestRunResultDatabaseService results = mock();
         IllegalStateException browserFailure = new IllegalStateException("browser unavailable");
         IllegalStateException persistenceFailure = new IllegalStateException("database unavailable");
-        when(browser.getTestExecutionData(new TestPlanRunDefinition(77L, List.of(Browser.CHROME)))).thenThrow(
-                browserFailure);
+        when(browser.getTestExecutionData(new TestPlanRunDefinition(77L, List.of(Browser.CHROME))))
+                .thenThrow(browserFailure);
         when(results.storeTestRunResult(org.mockito.ArgumentMatchers.any())).thenThrow(persistenceFailure);
         AtomicReference<TestRunTerminalOutcome> terminal = new AtomicReference<>();
         AtomicReference<Exception> unpersistedFailure = new AtomicReference<>();
@@ -219,13 +233,12 @@ class TestRunExecutorTest {
         }, terminal::set, unpersistedFailure::set);
 
         new TestRunExecutor(browser, testPlans, mock(), () -> 1700000000000L, results, Runnable::run,
-                new DirectExecutorService(), new DirectExecutorService()).runTests(
-                        List.of(new TestService.TestRunExecution(
-                                new TestPlanRunDefinition(77L, List.of(Browser.CHROME)), lifecycle)));
+                new DirectExecutorService(), new DirectExecutorService())
+                .runTests(List.of(new TestService.TestRunExecution(
+                        new TestPlanRunDefinition(77L, List.of(Browser.CHROME)), lifecycle)));
 
         assertThat(unpersistedFailure.get()).isSameAs(persistenceFailure);
-        assertThat(unpersistedFailure.get()
-                                     .getSuppressed()).containsExactly(browserFailure);
+        assertThat(unpersistedFailure.get().getSuppressed()).containsExactly(browserFailure);
         assertThat(terminal.get()).isNull();
     }
 
@@ -233,21 +246,14 @@ class TestRunExecutorTest {
     @Test
     void shouldClassifyMixedActionResultsAsPartialSuccess() {
         TestSetResult result = new TestSetResult(new TestCaseResult(new Timestamp(1L), Browser.CHROME,
-                List.of(new TestPathResult(List.of(Success.builder()
-                                                          .actionID(1L)
-                                                          .label("action")
-                                                          .resultMessage("ok")
-                                                          .build(),
-                        ValidationFailure.builder()
-                                         .actionID(1L)
-                                         .label("action")
-                                         .resultMessage("failed")
-                                         .build()),
+                List.of(new TestPathResult(List.of(
+                        Success.builder().actionID(1L).label("action").resultMessage("ok").build(),
+                        ValidationFailure.builder().actionID(1L).label("action").resultMessage("failed").build()),
                         List.of()))),
                 0, Browser.CHROME, "Plan label");
 
-        assertThat(TestRunExecutor.determineResultIndicator(List.of(result))).isEqualTo(
-                ResultIndicator.PARTIAL_SUCCESS);
+        assertThat(TestRunExecutor.determineResultIndicator(List.of(result)))
+                .isEqualTo(ResultIndicator.PARTIAL_SUCCESS);
     }
 
     @DisplayName("Should classify absent action results as failure")

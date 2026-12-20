@@ -13,13 +13,10 @@ public interface PrintFacadeService {
     Optional<GeneratedFile> printTestRun(TestRunPrintData testRunPrintData);
 
     record TestPathPrintData(Long applicationId, Long stageId, Long testRunId, Long testSetResultId,
-            Long pathResultId) {
-    }
+            Long pathResultId) {}
 
-    record TestSetPrintData(Long applicationId, Long stageId, Long testRunId, Long testSetResultId) {
-    }
+    record TestSetPrintData(Long applicationId, Long stageId, Long testRunId, Long testSetResultId) {}
 
-    record TestRunPrintData(Long applicationId, Long stageId, Long testRunId) {
-    }
+    record TestRunPrintData(Long applicationId, Long stageId, Long testRunId) {}
 
 }

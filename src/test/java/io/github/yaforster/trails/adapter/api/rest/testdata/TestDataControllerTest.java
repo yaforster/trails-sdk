@@ -1,5 +1,9 @@
 package io.github.yaforster.trails.adapter.api.rest.testdata;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.api.rest.model.TestDataEntryDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestDataSetDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestDataSetDefinitionDTO;
@@ -16,10 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 class TestDataControllerTest extends TrailsTest {
 
     @Test
@@ -35,8 +35,7 @@ class TestDataControllerTest extends TrailsTest {
         when(authorization.canAccessTestData()).thenReturn(true);
         TestDataController controller = new TestDataController(testData, authorization, new TestDataRequestValidator(),
                 new TestDataResponseAssembler());
-        TestDataEntryDTO entry = new TestDataEntryDTO().key("username")
-                                                       .value("alice");
+        TestDataEntryDTO entry = new TestDataEntryDTO().key("username").value("alice");
         TestDataSetDefinitionDTO request = new TestDataSetDefinitionDTO("Credentials", List.of(entry));
 
         ResponseEntity<TestDataSetDTO> response = controller.createNewTestData(request);
@@ -57,14 +56,12 @@ class TestDataControllerTest extends TrailsTest {
         when(authorization.canAccessTestData()).thenReturn(true);
         TestDataController controller = new TestDataController(testData, authorization, new TestDataRequestValidator(),
                 new TestDataResponseAssembler());
-        TestDataEntryDTO entry = new TestDataEntryDTO().key("username")
-                                                       .value("alice");
+        TestDataEntryDTO entry = new TestDataEntryDTO().key("username").value("alice");
         TestDataSetDefinitionDTO request = new TestDataSetDefinitionDTO("Credentials", List.of(entry));
 
         ResponseEntity<TestDataSetDTO> response = controller.createNewTestData(request);
 
-        assertThat(response.getHeaders()
-                           .getLocation()).hasToString("/api/test-data/17");
+        assertThat(response.getHeaders().getLocation()).hasToString("/api/test-data/17");
     }
 
     @Test
@@ -80,14 +77,12 @@ class TestDataControllerTest extends TrailsTest {
         when(authorization.canAccessTestData()).thenReturn(true);
         TestDataController controller = new TestDataController(testData, authorization, new TestDataRequestValidator(),
                 new TestDataResponseAssembler());
-        TestDataEntryDTO entry = new TestDataEntryDTO().key("username")
-                                                       .value("alice");
+        TestDataEntryDTO entry = new TestDataEntryDTO().key("username").value("alice");
         TestDataSetDefinitionDTO request = new TestDataSetDefinitionDTO("Credentials", List.of(entry));
 
         ResponseEntity<TestDataSetDTO> response = controller.createNewTestData(request);
 
-        assertThat(response.getBody()
-                           .getCreationDate()).hasToString("2026-10-03T12:00Z");
+        assertThat(response.getBody().getCreationDate()).hasToString("2026-10-03T12:00Z");
     }
 
     @Test
@@ -103,14 +98,12 @@ class TestDataControllerTest extends TrailsTest {
         when(authorization.canAccessTestData()).thenReturn(true);
         TestDataController controller = new TestDataController(testData, authorization, new TestDataRequestValidator(),
                 new TestDataResponseAssembler());
-        TestDataEntryDTO entry = new TestDataEntryDTO().key("username")
-                                                       .value("alice");
+        TestDataEntryDTO entry = new TestDataEntryDTO().key("username").value("alice");
         TestDataSetDefinitionDTO request = new TestDataSetDefinitionDTO("Credentials", List.of(entry));
 
         ResponseEntity<TestDataSetDTO> response = controller.createNewTestData(request);
 
-        assertThat(response.getBody()
-                           .getLinks()).containsOnlyKeys("self", "update", "collection", "delete");
+        assertThat(response.getBody().getLinks()).containsOnlyKeys("self", "update", "collection", "delete");
     }
 
     @Test
@@ -126,16 +119,12 @@ class TestDataControllerTest extends TrailsTest {
         when(authorization.canAccessTestData()).thenReturn(true);
         TestDataController controller = new TestDataController(testData, authorization, new TestDataRequestValidator(),
                 new TestDataResponseAssembler());
-        TestDataEntryDTO entry = new TestDataEntryDTO().key("username")
-                                                       .value("alice");
+        TestDataEntryDTO entry = new TestDataEntryDTO().key("username").value("alice");
         TestDataSetDefinitionDTO request = new TestDataSetDefinitionDTO("Credentials", List.of(entry));
 
         ResponseEntity<TestDataSetDTO> response = controller.createNewTestData(request);
 
-        assertThat(response.getBody()
-                           .getLinks()
-                           .get("update")
-                           .getHref()).isEqualTo("/api/test-data/17");
+        assertThat(response.getBody().getLinks().get("update").getHref()).isEqualTo("/api/test-data/17");
     }
 
     @Test
@@ -151,15 +140,11 @@ class TestDataControllerTest extends TrailsTest {
         when(authorization.canAccessTestData()).thenReturn(true);
         TestDataController controller = new TestDataController(testData, authorization, new TestDataRequestValidator(),
                 new TestDataResponseAssembler());
-        TestDataEntryDTO entry = new TestDataEntryDTO().key("username")
-                                                       .value("alice");
+        TestDataEntryDTO entry = new TestDataEntryDTO().key("username").value("alice");
         TestDataSetDefinitionDTO request = new TestDataSetDefinitionDTO("Credentials", List.of(entry));
 
         ResponseEntity<TestDataSetDTO> response = controller.createNewTestData(request);
 
-        assertThat(response.getBody()
-                           .getLinks()
-                           .get("delete")
-                           .getMethod()).isEqualTo("DELETE");
+        assertThat(response.getBody().getLinks().get("delete").getMethod()).isEqualTo("DELETE");
     }
 }

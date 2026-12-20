@@ -1,13 +1,12 @@
 package io.github.yaforster.trails.core.data;
 
-import io.github.yaforster.trails.core.TrailsTest;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
-import java.awt.*;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import io.github.yaforster.trails.core.TrailsTest;
+import java.awt.Dimension;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ImageDimensionReaderTest extends TrailsTest {
 
@@ -33,8 +32,7 @@ class ImageDimensionReaderTest extends TrailsTest {
         TrailsScreenshotProcessingException exception = assertThrows(TrailsScreenshotProcessingException.class,
                 () -> ImageDimensionReader.read(pngSignatureBytes(), ImageType.PNG));
 
-        assertThat(exception.getValidationViolation()
-                            .code()).isEqualTo("ELEMENT_SCREENSHOT_FILE_UNREADABLE_IMAGE");
+        assertThat(exception.getValidationViolation().code()).isEqualTo("ELEMENT_SCREENSHOT_FILE_UNREADABLE_IMAGE");
     }
 
     private byte[] webpBytes(int width, int height) {

@@ -11,9 +11,7 @@ public class StageTransportConfiguration {
 
     @Bean
     StageRequestValidator stageRequestValidator(TrailsComposition composition) {
-        return new StageRequestValidator(composition.persistence()
-                                                    .ports()
-                                                    .stageDatabaseService());
+        return new StageRequestValidator(composition.persistence().ports().stageDatabaseService());
     }
 
     @Bean
@@ -24,13 +22,8 @@ public class StageTransportConfiguration {
     @Bean
     StageController stageController(TrailsComposition composition, TrailsAuthorization authorization,
             StageRequestValidator validator, StageResponseAssembler responses) {
-        return new StageController(composition.persistence()
-                                              .ports()
-                                              .stageDatabaseService(),
-                composition.persistence()
-                           .ports()
-                           .elementDatabaseService(),
-                authorization, validator, responses);
+        return new StageController(composition.persistence().ports().stageDatabaseService(),
+                composition.persistence().ports().elementDatabaseService(), authorization, validator, responses);
     }
 
 }

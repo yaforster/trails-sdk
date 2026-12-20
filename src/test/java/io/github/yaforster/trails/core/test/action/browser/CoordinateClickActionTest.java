@@ -1,32 +1,33 @@
 package io.github.yaforster.trails.core.test.action.browser;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import io.github.yaforster.trails.core.test.Result;
 import io.github.yaforster.trails.core.test.TestExecutionContexts;
-import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import io.github.yaforster.trails.core.test.result.Success;
+import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class CoordinateClickActionTest {
 
     @DisplayName("Execute clicks coordinates and captures full page proof")
     @Test
     void execute_clicksCoordinatesAndCapturesFullPageProof() {
-        TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession().screenshot(
-                "proof");
+        TestExecutionContexts.FakeBrowserSession browser = new TestExecutionContexts.FakeBrowserSession()
+                .screenshot("proof");
 
         Result result = CoordinateClickAction.builder()
-                                             .actionID(1L)
-                                             .label("coordinate click")
-                                             .viewportCoordinates(new ViewportCoordinates(12, 34))
-                                             .build()
-                                             .execute(TestExecutionContexts.withBrowser(browser));
+                .actionID(1L)
+                .label("coordinate click")
+                .viewportCoordinates(new ViewportCoordinates(12, 34))
+                .build()
+                .execute(TestExecutionContexts.withBrowser(browser));
 
         Success success = assertInstanceOf(Success.class, result);
-        assertEquals(new ViewportCoordinates(12, 34), browser.coordinateClicks()
-                                                             .getFirst());
+        assertEquals(new ViewportCoordinates(12, 34), browser.coordinateClicks().getFirst());
         assertEquals("proof", success.getBase64Screenshot());
         assertEquals("Viewport coordinates (12, 34) were successfully clicked.", success.getResultMessage());
     }
@@ -35,13 +36,12 @@ class CoordinateClickActionTest {
     @Test
     void execute_returnsSuccessWhenProofCaptureFails() {
         Result result = CoordinateClickAction.builder()
-                                             .actionID(1L)
-                                             .label("coordinate click")
-                                             .viewportCoordinates(new ViewportCoordinates(12, 34))
-                                             .build()
-                                             .execute(TestExecutionContexts.withBrowser(
-                                                     new TestExecutionContexts.FakeBrowserSession().screenshotFailure(
-                                                             new IllegalStateException("proof failed"))));
+                .actionID(1L)
+                .label("coordinate click")
+                .viewportCoordinates(new ViewportCoordinates(12, 34))
+                .build()
+                .execute(TestExecutionContexts.withBrowser(new TestExecutionContexts.FakeBrowserSession()
+                        .screenshotFailure(new IllegalStateException("proof failed"))));
 
         Success success = assertInstanceOf(Success.class, result);
         assertNull(success.getBase64Screenshot());
@@ -51,13 +51,12 @@ class CoordinateClickActionTest {
     @Test
     void execute_returnsTechnicalFailureWhenBrowserClickFails() {
         Result result = CoordinateClickAction.builder()
-                                             .actionID(1L)
-                                             .label("coordinate click")
-                                             .viewportCoordinates(new ViewportCoordinates(12, 34))
-                                             .build()
-                                             .execute(TestExecutionContexts.withBrowser(
-                                                     new TestExecutionContexts.FakeBrowserSession().operationFailure(
-                                                             new IllegalStateException("click failed"))));
+                .actionID(1L)
+                .label("coordinate click")
+                .viewportCoordinates(new ViewportCoordinates(12, 34))
+                .build()
+                .execute(TestExecutionContexts.withBrowser(new TestExecutionContexts.FakeBrowserSession()
+                        .operationFailure(new IllegalStateException("click failed"))));
 
         TechnicalFailure failure = assertInstanceOf(TechnicalFailure.class, result);
         assertEquals("Could not click viewport coordinates (12, 34).", failure.getResultMessage());
@@ -67,16 +66,13 @@ class CoordinateClickActionTest {
     @Test
     void execute_returnsTechnicalFailureWhenClickAndProofCaptureFail() {
         Result result = CoordinateClickAction.builder()
-                                             .actionID(1L)
-                                             .label("coordinate click")
-                                             .viewportCoordinates(new ViewportCoordinates(12, 34))
-                                             .build()
-                                             .execute(TestExecutionContexts.withBrowser(
-                                                     new TestExecutionContexts.FakeBrowserSession().operationFailure(
-                                                             new IllegalStateException("click failed"))
-                                                                                                   .screenshotFailure(
-                                                                                                           new IllegalStateException(
-                                                                                                                   "proof failed"))));
+                .actionID(1L)
+                .label("coordinate click")
+                .viewportCoordinates(new ViewportCoordinates(12, 34))
+                .build()
+                .execute(TestExecutionContexts.withBrowser(new TestExecutionContexts.FakeBrowserSession()
+                        .operationFailure(new IllegalStateException("click failed"))
+                        .screenshotFailure(new IllegalStateException("proof failed"))));
 
         TechnicalFailure failure = assertInstanceOf(TechnicalFailure.class, result);
         assertNull(failure.getBase64Screenshot());

@@ -1,8 +1,21 @@
 package io.github.yaforster.trails.adapter.api.rest.common.mapper;
 
-import io.github.yaforster.trails.adapter.api.rest.model.*;
+import io.github.yaforster.trails.adapter.api.rest.model.EnvInstructionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.FixedValueDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.RandomValueDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.RelativeDateInstructionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.TestDataValueInstructionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.TimeStampInstructionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ValueComputationInstructionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ValueComputationTypeDTO;
 import io.github.yaforster.trails.core.MappingException;
-import io.github.yaforster.trails.core.test.action.value.*;
+import io.github.yaforster.trails.core.test.action.value.EnvInstruction;
+import io.github.yaforster.trails.core.test.action.value.FixedValueInstruction;
+import io.github.yaforster.trails.core.test.action.value.RandomValueInstruction;
+import io.github.yaforster.trails.core.test.action.value.RelativeDateInstruction;
+import io.github.yaforster.trails.core.test.action.value.TestDataValueInstruction;
+import io.github.yaforster.trails.core.test.action.value.TimeStampInstruction;
+import io.github.yaforster.trails.core.test.action.value.ValueComputationInstruction;
 
 public class ValueComputationInstructionMapper {
 

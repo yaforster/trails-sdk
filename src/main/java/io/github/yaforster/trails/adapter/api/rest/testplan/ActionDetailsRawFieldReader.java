@@ -40,10 +40,8 @@ final class ActionDetailsRawFieldReader {
         throw new IllegalStateException("Action details must be nested in testSteps.");
     }
 
-    record ErrorMetadata(String requiredCode, String requiredMessage, String invalidCode, String invalidMessage) {
-    }
+    record ErrorMetadata(String requiredCode, String requiredMessage, String invalidCode, String invalidMessage) {}
 
-    record FieldRead(Integer value, ValidationViolation violation) {
-    }
+    record FieldRead(Integer value, ValidationViolation violation) {}
 
 }

@@ -52,8 +52,7 @@ final class TestDataRequestValidator {
     }
 
     private void validateDefinition(TestDataSetDefinitionDTO request, List<ValidationViolation> violations) {
-        if (request == null || request.getLabel() == null || request.getLabel()
-                                                                    .isBlank()) {
+        if (request == null || request.getLabel() == null || request.getLabel().isBlank()) {
             violations.add(
                     new ValidationViolation("TEST_DATA_LABEL_EMPTY", "Test data label must not be empty.", "/label"));
         }
@@ -98,8 +97,8 @@ final class TestDataRequestValidator {
 
     private void validateTestDataId(Long testDataId, List<ValidationViolation> violations) {
         if (testDataId == null) {
-            violations.add(
-                    new ValidationViolation("TEST_DATA_ID_NULL", "Test data id must not be null.", "/testDataId"));
+            violations
+                    .add(new ValidationViolation("TEST_DATA_ID_NULL", "Test data id must not be null.", "/testDataId"));
         }
     }
 

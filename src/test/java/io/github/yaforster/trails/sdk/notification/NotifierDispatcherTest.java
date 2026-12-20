@@ -1,7 +1,10 @@
 package io.github.yaforster.trails.sdk.notification;
 
-import io.github.yaforster.trails.sdk.composition.AdapterId;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+
 import io.github.yaforster.trails.core.data.TestRunTerminalStatus;
+import io.github.yaforster.trails.sdk.composition.AdapterId;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -12,9 +15,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 class NotifierDispatcherTest {
 
@@ -105,8 +105,7 @@ class NotifierDispatcherTest {
         try {
             release.await();
         } catch (InterruptedException exception) {
-            Thread.currentThread()
-                  .interrupt();
+            Thread.currentThread().interrupt();
         }
     }
 

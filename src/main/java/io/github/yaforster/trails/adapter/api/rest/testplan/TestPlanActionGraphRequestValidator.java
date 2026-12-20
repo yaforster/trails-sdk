@@ -32,16 +32,14 @@ final class TestPlanActionGraphRequestValidator {
                     "Test plan test steps must not be null.", "/testSteps"));
             return;
         }
-        if (definition.getTestSteps()
-                      .isEmpty()) {
+        if (definition.getTestSteps().isEmpty()) {
             violations.add(new ValidationViolation("TEST_PLAN_TEST_STEPS_EMPTY",
                     "Test plan must define at least one test step.", "/testSteps"));
             return;
         }
 
         Map<Long, IndexedAction> actionsByReferenceId = indexActions(definition.getTestSteps(), violations);
-        if (actionsByReferenceId.size() != definition.getTestSteps()
-                                                     .size()) {
+        if (actionsByReferenceId.size() != definition.getTestSteps().size()) {
             return;
         }
         int violationsBeforeReferences = violations.size();
@@ -104,17 +102,13 @@ final class TestPlanActionGraphRequestValidator {
             List<ValidationViolation> violations) {
         Map<Long, List<Long>> nextReferences = new LinkedHashMap<>();
         for (Map.Entry<Long, IndexedAction> entry : actions.entrySet()) {
-            List<Long> nextActionIds = Objects.requireNonNullElse(entry.getValue()
-                                                                       .action()
-                                                                       .getNextActions(),
+            List<Long> nextActionIds = Objects.requireNonNullElse(entry.getValue().action().getNextActions(),
                     List.of());
             nextReferences.put(entry.getKey(), new ArrayList<>(nextActionIds));
             Set<Long> seen = new HashSet<>();
             for (int index = 0; index < nextActionIds.size(); index++) {
                 Long nextActionId = nextActionIds.get(index);
-                String path = "/testSteps/" + entry.getValue()
-                                                   .index()
-                        + "/nextActions/" + index;
+                String path = "/testSteps/" + entry.getValue().index() + "/nextActions/" + index;
                 if (nextActionId == null) {
                     violations.add(new ValidationViolation("TEST_PLAN_NEXT_ACTION_REFERENCE_ID_NULL",
                             "Next action reference ID must not be null.", path));

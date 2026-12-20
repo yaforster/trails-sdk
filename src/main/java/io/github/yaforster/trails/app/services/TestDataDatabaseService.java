@@ -9,17 +9,13 @@ import java.util.Optional;
 
 public interface TestDataDatabaseService {
 
-    record TestDataUpdate(Long testDataId, TestDataSetDefinition definition) {
-    }
+    record TestDataUpdate(Long testDataId, TestDataSetDefinition definition) {}
 
-    record TestDataDetails(Long testDataId, boolean includeRetired) {
-    }
+    record TestDataDetails(Long testDataId, boolean includeRetired) {}
 
-    record TestDataPage(int page, int size, boolean includeRetired) {
-    }
+    record TestDataPage(int page, int size, boolean includeRetired) {}
 
-    record TestDataValue(Long testDataId, String key) {
-    }
+    record TestDataValue(Long testDataId, String key) {}
 
     TestDataSet storeTestData(TestDataSetDefinition definition);
 

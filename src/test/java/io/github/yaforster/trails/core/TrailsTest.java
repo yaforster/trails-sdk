@@ -2,17 +2,16 @@ package io.github.yaforster.trails.core;
 
 import io.github.yaforster.trails.core.data.TrailsScreenshotFile;
 import io.github.yaforster.trails.core.data.TrailsScreenshotFileBuilder;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import javax.imageio.ImageIO;
 import org.instancio.Instancio;
 import org.instancio.InstancioApi;
 import org.instancio.Random;
 import org.instancio.generator.Generator;
 import org.instancio.settings.Keys;
-
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 
 public abstract class TrailsTest {
 
@@ -22,16 +21,12 @@ public abstract class TrailsTest {
     protected static final int TEST_USER_IMAGE_MAX_WIDTH = 1920;
     protected static final int TEST_USER_IMAGE_MAX_HEIGHT = 1920;
     private static final org.instancio.settings.Settings SETTINGS = org.instancio.settings.Settings.create()
-                                                                                                   .set(Keys.MAX_DEPTH,
-                                                                                                           5)
-                                                                                                   .set(Keys.COLLECTION_MAX_SIZE,
-                                                                                                           10)
-                                                                                                   .set(Keys.FAIL_ON_ERROR,
-                                                                                                           true);
+            .set(Keys.MAX_DEPTH, 5)
+            .set(Keys.COLLECTION_MAX_SIZE, 10)
+            .set(Keys.FAIL_ON_ERROR, true);
 
     protected <T> InstancioApi<T> getInstancioOf(Class<T> type) {
-        return Instancio.of(type)
-                        .withSettings(SETTINGS);
+        return Instancio.of(type).withSettings(SETTINGS);
     }
 
     protected TrailsScreenshotFile screenshotFile(String filename, byte[] content) {
@@ -68,7 +63,7 @@ public abstract class TrailsTest {
                 + "\u00E4\u00F6\u00FC\u00DF\u00C4\u00D6\u00DC\u00F8\u00E5\u00E6\u00F1\u00E7"
                 + "\u4F60\u597D\u3053\u3093\u306B\u3061\u306F\uC548\uB155\uD558\uC138\uC694"
                 + "\uD83D\uDE00\uD83D\uDE02\uD83D\uDD25\uD83D\uDE80\uD83D\uDCA5\uD83D\uDCA9\uD83C\uDF89").codePoints()
-                                                                                                         .toArray();
+                .toArray();
 
         @Override
         public String generate(Random random) {

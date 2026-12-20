@@ -1,11 +1,10 @@
 package io.github.yaforster.trails.app.services;
 
 import io.github.yaforster.trails.core.test.TestPlanRunDefinition;
-
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.List;
 
 @FunctionalInterface
 public interface TestService {

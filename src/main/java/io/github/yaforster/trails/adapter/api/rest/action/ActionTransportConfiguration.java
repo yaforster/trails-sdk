@@ -50,18 +50,14 @@ public class ActionTransportConfiguration {
 
     @Bean
     ActionElementReferenceResolver actionElementReferenceResolver(TrailsComposition composition) {
-        return new ActionElementReferenceResolver(composition.persistence()
-                                                             .ports()
-                                                             .elementDatabaseService());
+        return new ActionElementReferenceResolver(composition.persistence().ports().elementDatabaseService());
     }
 
     @Bean
     ActionController actionController(TrailsComposition composition, ActionRequestValidator actionRequestValidator,
             ActionResponseAssembler actionResponseAssembler, ActionElementReferenceResolver elementReferences) {
-        return new ActionController(composition.persistence()
-                                               .ports()
-                                               .actionQueryService(),
-                elementReferences, actionRequestValidator, actionResponseAssembler);
+        return new ActionController(composition.persistence().ports().actionQueryService(), elementReferences,
+                actionRequestValidator, actionResponseAssembler);
     }
 
 }

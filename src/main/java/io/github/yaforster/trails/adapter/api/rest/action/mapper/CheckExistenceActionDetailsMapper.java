@@ -27,12 +27,12 @@ class CheckExistenceActionDetailsMapper
     protected Action fromVariantDTO(ActionDefinitionDTO dto, CheckExistenceDetailsDTO details,
             ActionDetailsMappingContext context) {
         return CheckExistenceAction.builder()
-                                   .actionID(dto.getReferenceID())
-                                   .label(dto.getLabel())
-                                   .nextActions(dto.getNextActions())
-                                   .locatorForElementToActOn(context.elementLocator(details.getElementID()))
-                                   .position(context.position(dto))
-                                   .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .locatorForElementToActOn(context.elementLocator(details.getElementID()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

@@ -32,10 +32,9 @@ public final class ActionElementReferenceResolver {
         Map<String, Long> ids = new LinkedHashMap<>();
         for (PersistedAction persistedAction : actions) {
             if (persistedAction.action() instanceof WebpageAction webpageAction) {
-                String locator = webpageAction.getLocatorForElementToActOn()
-                                              .locatorString();
-                ids.computeIfAbsent(locator, key -> elements.getElementIDByLocator(
-                        new ElementDatabaseService.ElementLocator(applicationId, stageId, key)));
+                String locator = webpageAction.getLocatorForElementToActOn().locatorString();
+                ids.computeIfAbsent(locator, key -> elements
+                        .getElementIDByLocator(new ElementDatabaseService.ElementLocator(applicationId, stageId, key)));
             }
         }
         return new ActionElementReferences(ids, Map.of());
@@ -44,9 +43,9 @@ public final class ActionElementReferenceResolver {
     public ActionElementReferences forDefinition(List<ActionDefinitionDTO> definitions) {
         Map<Long, Locator> locators = new LinkedHashMap<>();
         definitions.stream()
-                   .map(ActionDefinitionDTO::getDetails)
-                   .flatMap(this::elementIds)
-                   .forEach(id -> locators.computeIfAbsent(id, elements::getElementLocator));
+                .map(ActionDefinitionDTO::getDetails)
+                .flatMap(this::elementIds)
+                .forEach(id -> locators.computeIfAbsent(id, elements::getElementLocator));
         return new ActionElementReferences(Map.of(), locators);
     }
 

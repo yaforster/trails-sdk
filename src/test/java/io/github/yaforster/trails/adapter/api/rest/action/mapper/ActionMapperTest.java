@@ -1,25 +1,22 @@
 package io.github.yaforster.trails.adapter.api.rest.action.mapper;
 
-import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionMapper;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.api.rest.common.mapper.PositionMapper;
-import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionDetailsMapper;
 import io.github.yaforster.trails.adapter.api.rest.model.ActionDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.ActionDefinitionDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.ClickDetailsDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.PositionDTO;
 import io.github.yaforster.trails.core.test.Action;
 import io.github.yaforster.trails.core.test.Position;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ActionMapperTest {
 

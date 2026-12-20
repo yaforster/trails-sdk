@@ -14,12 +14,8 @@ public class TestPathTransportConfiguration {
 
     @Bean
     HierarchyValidationService hierarchyValidationService(TrailsComposition composition) {
-        return new HierarchyValidationServiceImpl(composition.persistence()
-                                                             .ports()
-                                                             .testSetResultQueryService(),
-                composition.persistence()
-                           .ports()
-                           .testPathResultQueryService());
+        return new HierarchyValidationServiceImpl(composition.persistence().ports().testSetResultQueryService(),
+                composition.persistence().ports().testPathResultQueryService());
     }
 
     @Bean
@@ -35,10 +31,8 @@ public class TestPathTransportConfiguration {
     @Bean
     TestPathController testPathController(TrailsComposition composition, HierarchyValidationService hierarchies,
             TestPathRequestValidator validator, TestPathResponseAssembler responses) {
-        return new TestPathController(composition.persistence()
-                                                 .ports()
-                                                 .testPathResultQueryService(),
-                hierarchies, validator, responses);
+        return new TestPathController(composition.persistence().ports().testPathResultQueryService(), hierarchies,
+                validator, responses);
     }
 
 }

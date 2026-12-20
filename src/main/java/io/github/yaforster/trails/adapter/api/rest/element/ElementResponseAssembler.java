@@ -30,14 +30,12 @@ final class ElementResponseAssembler {
     PersistedElementDTO persistedElement(PersistedElement element) {
         Objects.requireNonNull(element, "Persisted element is required");
         return new PersistedElementDTO().id(element.id())
-                                        .type(ElementTypeDTO.valueOf(element.type()
-                                                                            .name()))
-                                        .locator(element.locator())
-                                        .locatorString(element.locator())
-                                        .locatorType(LocatorTypeDTO.valueOf(element.locatorType()
-                                                                                   .name()))
-                                        .label(element.label())
-                                        .retired(element.retired());
+                .type(ElementTypeDTO.valueOf(element.type().name()))
+                .locator(element.locator())
+                .locatorString(element.locator())
+                .locatorType(LocatorTypeDTO.valueOf(element.locatorType().name()))
+                .label(element.label())
+                .retired(element.retired());
     }
 
     ElementDTO element(Long applicationId, Long stageId, PersistedElement element, Optional<Long> screenshotId,
@@ -53,14 +51,12 @@ final class ElementResponseAssembler {
         links.put("self", link(elementUri(applicationId, stageId, element.id(), includeRetired), HttpMethod.GET));
         addMutationLinks(applicationId, stageId, element, screenshotId, canManageResources, links);
         return new ElementDTO().id(element.id())
-                               .type(ElementTypeDTO.valueOf(element.type()
-                                                                   .name()))
-                               .label(element.label())
-                               .locatorString(element.locator())
-                               .locatorType(LocatorTypeDTO.valueOf(element.locatorType()
-                                                                          .name()))
-                               .retired(element.retired())
-                               .links(Map.copyOf(links));
+                .type(ElementTypeDTO.valueOf(element.type().name()))
+                .label(element.label())
+                .locatorString(element.locator())
+                .locatorType(LocatorTypeDTO.valueOf(element.locatorType().name()))
+                .retired(element.retired())
+                .links(Map.copyOf(links));
     }
 
     PagedElementDTO elements(Long applicationId, Long stageId, PagedResult<PersistedElement> page,
@@ -73,11 +69,10 @@ final class ElementResponseAssembler {
         response.setTotalElements(Math.toIntExact(page.totalItems()));
         response.setTotalPages(page.totalPages());
         response.setItems(page.items()
-                              .stream()
-                              .map(element -> element(applicationId, stageId, element,
-                                      Optional.ofNullable(screenshotIds.get(element.id())), includeRetired,
-                                      canManageResources))
-                              .toList());
+                .stream()
+                .map(element -> element(applicationId, stageId, element,
+                        Optional.ofNullable(screenshotIds.get(element.id())), includeRetired, canManageResources))
+                .toList());
         response.setLinks(pagingLinks(applicationId, stageId, page, includeRetired, canManageResources));
         return response;
     }
@@ -87,10 +82,9 @@ final class ElementResponseAssembler {
         Objects.requireNonNull(screenshotId, "Screenshot identifier is required");
         Objects.requireNonNull(file, "Screenshot file is required");
         return new ArtifactDTO().id(screenshotId)
-                                .type(ArtifactDTO.TypeEnum.SCREENSHOT)
-                                .filename(file.filename())
-                                .links(Map.of("self",
-                                        link(screenshotUri(applicationId, stageId, elementId), HttpMethod.GET)));
+                .type(ArtifactDTO.TypeEnum.SCREENSHOT)
+                .filename(file.filename())
+                .links(Map.of("self", link(screenshotUri(applicationId, stageId, elementId), HttpMethod.GET)));
     }
 
     DatabaseDeletionResultDTO deletion(Long applicationId, Long stageId, DatabaseDeletionResult result) {
@@ -124,10 +118,10 @@ final class ElementResponseAssembler {
         }
         links.put("delete", link(elementUri(applicationId, stageId, element.id(), false), HttpMethod.DELETE));
         links.put("promote",
-                new LinkDTO().href(
-                        elementOperationUri(applicationId, stageId, element.id(), "promote") + "{?targetStageId}")
-                             .method(HttpMethod.POST.name())
-                             .templated(true));
+                new LinkDTO()
+                        .href(elementOperationUri(applicationId, stageId, element.id(), "promote") + "{?targetStageId}")
+                        .method(HttpMethod.POST.name())
+                        .templated(true));
     }
 
     private Map<String, LinkDTO> pagingLinks(Long applicationId, Long stageId, PagedResult<PersistedElement> page,
@@ -142,9 +136,7 @@ final class ElementResponseAssembler {
     }
 
     private LinkDTO link(String uri, HttpMethod method) {
-        return new LinkDTO().href(uri)
-                            .method(method.name())
-                            .templated(false);
+        return new LinkDTO().href(uri).method(method.name()).templated(false);
     }
 
     private String collectionUri(Long applicationId, Long stageId, int page, int size, boolean includeRetired) {

@@ -1,14 +1,13 @@
 package io.github.yaforster.trails.core.test;
 
+import io.github.yaforster.trails.core.test.action.browser.ViewportCoordinates;
+import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDimensions;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMove;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMoveDirection;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMoveUnit;
-import io.github.yaforster.trails.core.test.action.browser.ViewportCoordinates;
-import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportDimensions;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportResizeOutcome;
 import io.github.yaforster.trails.core.test.action.element.ElementValueSource;
 import io.github.yaforster.trails.core.test.action.element.Locator;
-
 import java.util.List;
 import java.util.Optional;
 

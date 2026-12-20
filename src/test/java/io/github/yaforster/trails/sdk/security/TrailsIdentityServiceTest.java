@@ -1,5 +1,8 @@
 package io.github.yaforster.trails.sdk.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+
 import io.github.yaforster.trails.sdk.composition.AdapterId;
 import io.github.yaforster.trails.sdk.composition.TrailsAuthenticationRegistration;
 import io.github.yaforster.trails.sdk.composition.TrailsBrowserRegistration;
@@ -13,9 +16,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
 class TrailsIdentityServiceTest {
 
@@ -33,7 +33,7 @@ class TrailsIdentityServiceTest {
     void shouldResolveAuthenticatedIdentityThroughTheAuthenticationAdapter() {
         UUID userId = UUID.randomUUID();
         SecurityContextHolder.getContext()
-                             .setAuthentication(new TestingAuthenticationToken("user", "password", "tester"));
+                .setAuthentication(new TestingAuthenticationToken("user", "password", "tester"));
         TrailsIdentityService identities = new TrailsIdentityService(
                 composition(Optional.of(authenticationRegistration(userId))));
 

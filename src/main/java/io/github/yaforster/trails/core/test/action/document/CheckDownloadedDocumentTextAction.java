@@ -4,16 +4,15 @@ import io.github.yaforster.trails.core.test.Action;
 import io.github.yaforster.trails.core.test.FileData;
 import io.github.yaforster.trails.core.test.Result;
 import io.github.yaforster.trails.core.test.TestExecutionContext;
-import io.github.yaforster.trails.core.test.result.ValidationFailure;
 import io.github.yaforster.trails.core.test.result.Success;
+import io.github.yaforster.trails.core.test.result.ValidationFailure;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.experimental.SuperBuilder;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 @SuperBuilder
 @Getter
@@ -55,8 +54,7 @@ public class CheckDownloadedDocumentTextAction extends Action {
             return reportMissingFile(context, downloadedFiles);
         }
         FileData file = downloadedFile.get();
-        if (context.documents()
-                   .isPdf(file)) {
+        if (context.documents().isPdf(file)) {
             return checkPdfText(context, file);
         }
         return checkExtractedText(context, file);
@@ -71,8 +69,7 @@ public class CheckDownloadedDocumentTextAction extends Action {
 
     private Result checkExtractedText(TestExecutionContext context, FileData file)
             throws DocumentTextExtractionException {
-        ExtractedDocumentContent extractedContent = context.documents()
-                                                           .extract(file);
+        ExtractedDocumentContent extractedContent = context.documents().extract(file);
         boolean found = containsExpectedText(extractedContent.text());
         DocumentTextProof proof = DocumentTextProof.from(extractedContent, expectedText, caseSensitive, found);
         renderProofInBrowser(context, proof);
@@ -84,7 +81,7 @@ public class CheckDownloadedDocumentTextAction extends Action {
 
     private Result checkPdfText(TestExecutionContext context, FileData file) throws DocumentTextExtractionException {
         Optional<PdfVisualProof> visualProofResult = context.documents()
-                                                            .renderPdfProof(file, expectedText, caseSensitive);
+                .renderPdfProof(file, expectedText, caseSensitive);
         if (visualProofResult.isEmpty()) {
             return reportValidationFailure(context, file);
         }
@@ -100,8 +97,7 @@ public class CheckDownloadedDocumentTextAction extends Action {
 
     private ValidationFailure reportValidationFailure(TestExecutionContext context, FileData file)
             throws DocumentTextExtractionException {
-        ExtractedDocumentContent extractedDocumentContent = context.documents()
-                                                                   .extract(file);
+        ExtractedDocumentContent extractedDocumentContent = context.documents().extract(file);
         DocumentTextProof proof = DocumentTextProof.from(extractedDocumentContent, expectedText, caseSensitive, false);
         String failureMessage = EXPECTED_TEXT_NOT_FOUND_MESSAGE.formatted(fileName);
 
@@ -110,9 +106,7 @@ public class CheckDownloadedDocumentTextAction extends Action {
     }
 
     private Optional<FileData> findDownloadedFile(List<FileData> downloadedFiles) {
-        return downloadedFiles.stream()
-                              .filter(file -> StringUtils.equals(fileName, file.fileName()))
-                              .findFirst();
+        return downloadedFiles.stream().filter(file -> StringUtils.equals(fileName, file.fileName())).findFirst();
     }
 
     private boolean containsExpectedText(String documentText) {
@@ -127,20 +121,20 @@ public class CheckDownloadedDocumentTextAction extends Action {
 
     private ValidationFailure validationFailure(TestExecutionContext context, String message) {
         return ValidationFailure.builder()
-                                .actionID(getActionID())
-                                .label(getLabel())
-                                .resultMessage(message)
-                                .base64Screenshot(captureScreenshotIfAvailable(context))
-                                .build();
+                .actionID(getActionID())
+                .label(getLabel())
+                .resultMessage(message)
+                .base64Screenshot(captureScreenshotIfAvailable(context))
+                .build();
     }
 
     private Success success(TestExecutionContext context, String message) {
         return Success.builder()
-                      .actionID(getActionID())
-                      .label(getLabel())
-                      .resultMessage(message)
-                      .base64Screenshot(getPageScreenshot(context))
-                      .build();
+                .actionID(getActionID())
+                .label(getLabel())
+                .resultMessage(message)
+                .base64Screenshot(getPageScreenshot(context))
+                .build();
     }
 
     private void renderFailureProofInBrowser(TestExecutionContext context, String message) {
@@ -149,22 +143,18 @@ public class CheckDownloadedDocumentTextAction extends Action {
     }
 
     private void renderProofInBrowser(TestExecutionContext context, DocumentTextProof proof) {
-        context.browser()
-               .renderHtml(proof.toHtml(), 0);
+        context.browser().renderHtml(proof.toHtml(), 0);
     }
 
     private void renderProofInBrowser(TestExecutionContext context, PdfVisualProof proof) {
-        context.browser()
-               .renderHtml(proof.toHtml(), proof.scrollTop());
+        context.browser().renderHtml(proof.toHtml(), proof.scrollTop());
     }
 
     private String downloadedFilesMessage(List<FileData> downloadedFiles) {
         if (downloadedFiles.isEmpty()) {
             return NO_DOWNLOADED_FILES_MESSAGE;
         }
-        String downloadedFileNames = downloadedFiles.stream()
-                                                    .map(FileData::fileName)
-                                                    .collect(Collectors.joining(", "));
+        String downloadedFileNames = downloadedFiles.stream().map(FileData::fileName).collect(Collectors.joining(", "));
         return DOWNLOADED_FILES_MESSAGE.formatted(downloadedFileNames);
     }
 

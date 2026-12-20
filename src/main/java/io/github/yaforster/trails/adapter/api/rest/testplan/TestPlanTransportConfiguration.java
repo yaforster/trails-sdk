@@ -1,7 +1,7 @@
 package io.github.yaforster.trails.adapter.api.rest.testplan;
 
-import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionMapper;
 import io.github.yaforster.trails.adapter.api.rest.action.ActionElementReferenceResolver;
+import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionMapper;
 import io.github.yaforster.trails.core.test.ActionGraphLimits;
 import io.github.yaforster.trails.sdk.composition.TrailsComposition;
 import io.github.yaforster.trails.sdk.security.TrailsAuthorization;
@@ -22,10 +22,7 @@ public class TestPlanTransportConfiguration {
     @Bean
     TestPlanRequestValidator testPlanRequestValidator(TrailsComposition composition,
             TestPlanActionGraphRequestValidator actionGraphs) {
-        return new TestPlanRequestValidator(composition.persistence()
-                                                       .ports()
-                                                       .testPlanDatabaseService(),
-                actionGraphs);
+        return new TestPlanRequestValidator(composition.persistence().ports().testPlanDatabaseService(), actionGraphs);
     }
 
     @Bean
@@ -42,16 +39,10 @@ public class TestPlanTransportConfiguration {
     TestPlanController testPlanController(TrailsComposition composition, TrailsAuthorization authorization,
             TestPlanRequestValidator validator, TestPlanRequestMapper requestMapper,
             TestPlanResponseAssembler responses, ActionElementReferenceResolver elementReferences) {
-        return new TestPlanController(composition.persistence()
-                                                 .ports()
-                                                 .testPlanDatabaseService(),
-                composition.persistence()
-                           .ports()
-                           .tagDatabaseService(),
-                composition.persistence()
-                           .ports()
-                           .stageDatabaseService(),
-                elementReferences, authorization, validator, requestMapper, responses);
+        return new TestPlanController(composition.persistence().ports().testPlanDatabaseService(),
+                composition.persistence().ports().tagDatabaseService(),
+                composition.persistence().ports().stageDatabaseService(), elementReferences, authorization, validator,
+                requestMapper, responses);
     }
 
 }

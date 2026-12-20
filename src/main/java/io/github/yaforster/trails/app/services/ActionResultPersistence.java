@@ -6,7 +6,6 @@ public interface ActionResultPersistence {
 
     void store(ActionResult actionResult);
 
-    record ActionResult(Long testPathResultId, int executionOrder, Result result) {
-    }
+    record ActionResult(Long testPathResultId, int executionOrder, Result result) {}
 
 }

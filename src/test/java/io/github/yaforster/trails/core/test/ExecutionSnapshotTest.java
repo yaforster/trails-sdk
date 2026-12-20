@@ -1,12 +1,13 @@
 package io.github.yaforster.trails.core.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import io.github.yaforster.trails.core.persisted.PersistedArtifactFile;
 import io.github.yaforster.trails.core.test.action.element.ClickAction;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import static org.assertj.core.api.Assertions.*;
 
 class ExecutionSnapshotTest {
     @DisplayName("Should represent unavailable artifact content as empty bytes")
@@ -24,24 +25,21 @@ class ExecutionSnapshotTest {
         bytes[0] = 9;
         downloaded.content()[1] = 9;
         stored.content()[1] = 9;
-        assertThat(List.of(downloaded.content(), stored.content())).allSatisfy(
-                content -> assertThat(content).containsExactly(1, 2));
+        assertThat(List.of(downloaded.content(), stored.content()))
+                .allSatisfy(content -> assertThat(content).containsExactly(1, 2));
     }
 
     @DisplayName("Should retain execution actions and edges when adapter mutates source lists")
     @Test
     void shouldRetainExecutionActionsAndEdges_whenAdapterMutatesSourceLists() {
         List<Long> edges = new ArrayList<>(List.of(2L));
-        Action action = ClickAction.builder()
-                                   .actionID(1L)
-                                   .nextActions(edges)
-                                   .build();
+        Action action = ClickAction.builder().actionID(1L).nextActions(edges).build();
         List<Action> actions = new ArrayList<>(List.of(action));
         TestExecutionData snapshot = new TestExecutionData(List.of(), actions, 1L, 2L, 3L, "Plan");
         actions.clear();
         edges.clear();
         assertThat(snapshot.actions()).singleElement()
-                                      .satisfies(retained -> assertThat(retained.getNextActions()).containsExactly(2L));
+                .satisfies(retained -> assertThat(retained.getNextActions()).containsExactly(2L));
     }
 
     @DisplayName("Should protect execution timestamp when caller mutates it")
@@ -51,9 +49,7 @@ class ExecutionSnapshotTest {
         java.time.Instant expected = timestamp.toInstant();
         TestCaseResult result = new TestCaseResult(timestamp, Browser.CHROME, List.of());
         timestamp.setTime(0);
-        result.timestamp()
-              .setTime(1);
-        assertThat(result.timestamp()
-                         .toInstant()).isEqualTo(expected);
+        result.timestamp().setTime(1);
+        assertThat(result.timestamp().toInstant()).isEqualTo(expected);
     }
 }

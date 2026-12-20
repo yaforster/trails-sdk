@@ -22,8 +22,7 @@ final class ExecutionLogContext {
     static <T> T inContext(Optional<ExecutionTiming.Context> context, Supplier<T> action) {
         Map<String, String> previous = currentValues();
         try {
-            apply(context.map(ExecutionLogContext::values)
-                         .orElseGet(Map::of));
+            apply(context.map(ExecutionLogContext::values).orElseGet(Map::of));
             return action.get();
         } finally {
             apply(previous);
@@ -43,20 +42,13 @@ final class ExecutionLogContext {
 
     private static Map<String, String> values(ExecutionTiming.Context context) {
         Map<String, String> values = new LinkedHashMap<>();
-        values.put(EXECUTION_ID, context.executionId()
-                                        .toString());
-        context.applicationId()
-               .ifPresent(id -> values.put(APPLICATION_ID, id.toString()));
-        context.stageId()
-               .ifPresent(id -> values.put(STAGE_ID, id.toString()));
-        context.testPlanId()
-               .ifPresent(id -> values.put(TEST_PLAN_ID, id.toString()));
-        context.browser()
-               .ifPresent(browser -> values.put(BROWSER, browser.name()));
-        context.path()
-               .ifPresent(path -> values.put(PATH, Integer.toString(path)));
-        context.action()
-               .ifPresent(action -> values.put(ACTION, Integer.toString(action)));
+        values.put(EXECUTION_ID, context.executionId().toString());
+        context.applicationId().ifPresent(id -> values.put(APPLICATION_ID, id.toString()));
+        context.stageId().ifPresent(id -> values.put(STAGE_ID, id.toString()));
+        context.testPlanId().ifPresent(id -> values.put(TEST_PLAN_ID, id.toString()));
+        context.browser().ifPresent(browser -> values.put(BROWSER, browser.name()));
+        context.path().ifPresent(path -> values.put(PATH, Integer.toString(path)));
+        context.action().ifPresent(action -> values.put(ACTION, Integer.toString(action)));
         return values;
     }
 

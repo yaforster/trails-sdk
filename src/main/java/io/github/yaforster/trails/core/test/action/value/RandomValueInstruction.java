@@ -12,12 +12,9 @@ public record RandomValueInstruction(String prefix, String suffix, String charPo
     }
 
     private String generateValue() {
-        String safePrefix = Optional.ofNullable(prefix)
-                                    .orElse("");
-        String safeSuffix = Optional.ofNullable(suffix)
-                                    .orElse("");
-        String safeCharPool = Optional.ofNullable(charPool)
-                                      .orElse("");
+        String safePrefix = Optional.ofNullable(prefix).orElse("");
+        String safeSuffix = Optional.ofNullable(suffix).orElse("");
+        String safeCharPool = Optional.ofNullable(charPool).orElse("");
         if (safeCharPool.isEmpty() || randomStringLength <= 0) {
             return safePrefix + safeSuffix;
         }

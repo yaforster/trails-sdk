@@ -12,14 +12,11 @@ import java.util.UUID;
 
 public interface UserProfileService {
 
-    record UserProfileChange(UUID userId, UserProfileUpdate update) {
-    }
+    record UserProfileChange(UUID userId, UserProfileUpdate update) {}
 
-    record UserProfilePictureChange(UUID userId, TrailsScreenshotFile file) {
-    }
+    record UserProfilePictureChange(UUID userId, TrailsScreenshotFile file) {}
 
-    record UserPage(Integer page, Integer size) {
-    }
+    record UserPage(Integer page, Integer size) {}
 
     UserProfile getOrCreateProfile(UUID userId);
 

@@ -6,15 +6,15 @@ import io.github.yaforster.trails.adapter.api.rest.model.PagedTestRunDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.PagedTestRunHistoryDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.PersistedTestRunResultDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.ResultIndicatorDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.TagReferenceDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestRunHistoryPointDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestRunStatisticsDTO;
-import io.github.yaforster.trails.adapter.api.rest.model.TagReferenceDTO;
 import io.github.yaforster.trails.core.PagedResult;
+import io.github.yaforster.trails.core.data.TagFilter;
+import io.github.yaforster.trails.core.data.TagReference;
 import io.github.yaforster.trails.core.persisted.PersistedTestRunHistory;
 import io.github.yaforster.trails.core.persisted.PersistedTestRunResult;
 import io.github.yaforster.trails.core.persisted.PersistedTestRunStatistics;
-import io.github.yaforster.trails.core.data.TagReference;
-import io.github.yaforster.trails.core.data.TagFilter;
 import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -35,91 +35,85 @@ final class TestRunResponseAssembler {
     PersistedTestRunResultDTO testRun(PersistedTestRunResult result, List<TagReferenceDTO> tags) {
         Objects.requireNonNull(result, "Persisted test run is required");
         OffsetDateTime timestamp = toOffsetDateTime(result.timestamp());
-        String status = result.status()
-                              .name();
+        String status = result.status().name();
         ResultIndicatorDTO indicator = ResultIndicatorDTO.fromValue(status);
         Map<String, LinkDTO> links = testRunLinks(result);
         return new PersistedTestRunResultDTO().id(result.id())
-                                              .timestamp(timestamp)
-                                              .indicator(indicator)
-                                              .applicationId(result.applicationId())
-                                              .stageId(result.stageId())
-                                              .label(result.label())
-                                              .tags(tags)
-                                              .links(links);
+                .timestamp(timestamp)
+                .indicator(indicator)
+                .applicationId(result.applicationId())
+                .stageId(result.stageId())
+                .label(result.label())
+                .tags(tags)
+                .links(links);
     }
 
     PagedTestRunDTO testRuns(Long applicationId, Long stageId, PagedResult<PersistedTestRunResult> page,
             TagFilter tagFilter, Map<Long, TagReference> tags) {
         Objects.requireNonNull(page, "Test run page is required");
         List<PersistedTestRunResultDTO> runs = page.items()
-                                                   .stream()
-                                                   .map(result -> testRunWithTags(result, tags))
-                                                   .toList();
+                .stream()
+                .map(result -> testRunWithTags(result, tags))
+                .toList();
         PagedTestRunDTO response = new PagedTestRunDTO().page(page.page())
-                                                        .size(page.size())
-                                                        .totalElements(Math.toIntExact(page.totalItems()))
-                                                        .totalPages(page.totalPages())
-                                                        .items(runs);
+                .size(page.size())
+                .totalElements(Math.toIntExact(page.totalItems()))
+                .totalPages(page.totalPages())
+                .items(runs);
         response.setLinks(pagingLinks(applicationId, stageId, page, tagFilter));
         return response;
     }
 
     private PersistedTestRunResultDTO testRunWithTags(PersistedTestRunResult result, Map<Long, TagReference> tags) {
         List<TagReferenceDTO> references = result.tagIds()
-                                                 .stream()
-                                                 .map(tags::get)
-                                                 .filter(Objects::nonNull)
-                                                 .map(this::tagReference)
-                                                 .toList();
+                .stream()
+                .map(tags::get)
+                .filter(Objects::nonNull)
+                .map(this::tagReference)
+                .toList();
         return testRun(result, references);
     }
 
     private TagReferenceDTO tagReference(TagReference tag) {
-        return new TagReferenceDTO().id(tag.id())
-                                    .label(tag.label());
+        return new TagReferenceDTO().id(tag.id()).label(tag.label());
     }
 
     TestRunStatisticsDTO statistics(PersistedTestRunStatistics statistics) {
         Objects.requireNonNull(statistics, "Test run statistics are required");
         return new TestRunStatisticsDTO().applicationId(statistics.applicationId())
-                                         .stageId(statistics.stageId())
-                                         .testPlanId(statistics.testPlanId())
-                                         .totalRuns(statistics.totalRuns())
-                                         .successfulRuns(statistics.successfulRuns())
-                                         .partialSuccessRuns(statistics.partialSuccessRuns())
-                                         .failedRuns(statistics.failedRuns())
-                                         .links(statisticsLinks(statistics));
+                .stageId(statistics.stageId())
+                .testPlanId(statistics.testPlanId())
+                .totalRuns(statistics.totalRuns())
+                .successfulRuns(statistics.successfulRuns())
+                .partialSuccessRuns(statistics.partialSuccessRuns())
+                .failedRuns(statistics.failedRuns())
+                .links(statisticsLinks(statistics));
     }
 
     PagedTestRunHistoryDTO history(PersistedTestRunHistory history) {
         Objects.requireNonNull(history, "Test run history is required");
         PagedResult<PersistedTestRunResult> page = history.items();
         PagedTestRunHistoryDTO response = new PagedTestRunHistoryDTO().page(page.page())
-                                                                      .size(page.size())
-                                                                      .totalElements(Math.toIntExact(page.totalItems()))
-                                                                      .totalPages(page.totalPages())
-                                                                      .applicationId(history.applicationId())
-                                                                      .stageId(history.stageId())
-                                                                      .testPlanId(history.testPlanId())
-                                                                      .totalRuns(history.totalRuns())
-                                                                      .successfulRuns(history.successfulRuns())
-                                                                      .partialSuccessRuns(history.partialSuccessRuns())
-                                                                      .failedRuns(history.failedRuns())
-                                                                      .items(page.items()
-                                                                                 .stream()
-                                                                                 .map(this::historyPoint)
-                                                                                 .toList());
+                .size(page.size())
+                .totalElements(Math.toIntExact(page.totalItems()))
+                .totalPages(page.totalPages())
+                .applicationId(history.applicationId())
+                .stageId(history.stageId())
+                .testPlanId(history.testPlanId())
+                .totalRuns(history.totalRuns())
+                .successfulRuns(history.successfulRuns())
+                .partialSuccessRuns(history.partialSuccessRuns())
+                .failedRuns(history.failedRuns())
+                .items(page.items().stream().map(this::historyPoint).toList());
         response.setLinks(historyLinks(history));
         return response;
     }
 
     private TestRunHistoryPointDTO historyPoint(PersistedTestRunResult result) {
         return new TestRunHistoryPointDTO().id(result.id())
-                                           .timestamp(toOffsetDateTime(result.timestamp()))
-                                           .indicator(ResultIndicatorDTO.fromValue(result.status()
-                                                                                         .name()))
-                                           .label(result.label());
+                .timestamp(toOffsetDateTime(result.timestamp()))
+                .indicator(ResultIndicatorDTO.fromValue(result.status().name()))
+                .label(result.label());
     }
 
     private Map<String, LinkDTO> testRunLinks(PersistedTestRunResult result) {
@@ -136,15 +130,10 @@ final class TestRunResponseAssembler {
     }
 
     private String tagParameters(TagFilter filter) {
-        if (filter.tagIds()
-                  .isEmpty())
+        if (filter.tagIds().isEmpty())
             return "";
-        return filter.tagIds()
-                     .stream()
-                     .map(id -> "&tagIds=" + id)
-                     .collect(java.util.stream.Collectors.joining())
-                + "&tagMatch=" + filter.matchMode()
-                                       .name();
+        return filter.tagIds().stream().map(id -> "&tagIds=" + id).collect(java.util.stream.Collectors.joining())
+                + "&tagMatch=" + filter.matchMode().name();
     }
 
     private Map<String, LinkDTO> statisticsLinks(PersistedTestRunStatistics statistics) {
@@ -169,16 +158,12 @@ final class TestRunResponseAssembler {
     }
 
     private LinkDTO link(String uri) {
-        return new LinkDTO().href(uri)
-                            .method(HttpMethod.GET.name())
-                            .templated(false);
+        return new LinkDTO().href(uri).method(HttpMethod.GET.name()).templated(false);
     }
 
     private OffsetDateTime toOffsetDateTime(Timestamp timestamp) {
         Optional<Timestamp> recordedTime = Optional.ofNullable(timestamp);
-        return recordedTime.map(Timestamp::toInstant)
-                           .map(instant -> instant.atOffset(ZoneOffset.UTC))
-                           .orElse(null);
+        return recordedTime.map(Timestamp::toInstant).map(instant -> instant.atOffset(ZoneOffset.UTC)).orElse(null);
     }
 
     private String testRunsUri(Long applicationId, Long stageId, int page, int size) {

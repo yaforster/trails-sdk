@@ -16,8 +16,7 @@ public interface ActionResultScreenshotQueryService {
 
     Map<Long, PersistedArtifactFile> findAll(ActionScreenshots request);
 
-    record PathActionScreenshot(Long pathResultId, Long actionResultId) {
-    }
+    record PathActionScreenshot(Long pathResultId, Long actionResultId) {}
 
     record ActionScreenshots(Collection<Long> actionResultIds) {
 

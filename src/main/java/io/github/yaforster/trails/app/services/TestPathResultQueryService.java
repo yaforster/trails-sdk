@@ -15,8 +15,7 @@ public interface TestPathResultQueryService {
 
     Optional<PersistedTestPathResult> getPathResult(Long pathResultId);
 
-    record TestSetPathPage(Long testSetResultId, int page, int size) {
-    }
+    record TestSetPathPage(Long testSetResultId, int page, int size) {}
 
     record TestSetPaths(Collection<Long> testSetResultIds, int page, int size) {
 

@@ -1,11 +1,10 @@
 package io.github.yaforster.trails.core.test.action.element;
 
-import io.github.yaforster.trails.core.test.action.browser.WebpageAction;
-
 import io.github.yaforster.trails.core.test.Result;
 import io.github.yaforster.trails.core.test.TestExecutionContext;
-import io.github.yaforster.trails.core.test.result.ValidationFailure;
+import io.github.yaforster.trails.core.test.action.browser.WebpageAction;
 import io.github.yaforster.trails.core.test.result.Success;
+import io.github.yaforster.trails.core.test.result.ValidationFailure;
 import lombok.experimental.SuperBuilder;
 
 @SuperBuilder
@@ -21,8 +20,7 @@ public class CheckExistenceAction extends WebpageAction {
     }
 
     private Result checkElementExists(TestExecutionContext context) {
-        if (context.browser()
-                   .elementExists(getLocatorForElementToActOn())) {
+        if (context.browser().elementExists(getLocatorForElementToActOn())) {
             return elementFound(context);
         }
         return elementMissing(context);
@@ -30,20 +28,20 @@ public class CheckExistenceAction extends WebpageAction {
 
     private Success elementFound(TestExecutionContext context) {
         return Success.builder()
-                      .actionID(getActionID())
-                      .label(getLabel())
-                      .resultMessage("Successfully located the required web page element.")
-                      .base64Screenshot(captureScreenshotIfAvailable(context))
-                      .build();
+                .actionID(getActionID())
+                .label(getLabel())
+                .resultMessage("Successfully located the required web page element.")
+                .base64Screenshot(captureScreenshotIfAvailable(context))
+                .build();
     }
 
     private ValidationFailure elementMissing(TestExecutionContext context) {
         return ValidationFailure.builder()
-                                .actionID(getActionID())
-                                .resultMessage("The required web page element was not found.")
-                                .label(getLabel())
-                                .base64Screenshot(captureScreenshotIfAvailable(context))
-                                .build();
+                .actionID(getActionID())
+                .resultMessage("The required web page element was not found.")
+                .label(getLabel())
+                .base64Screenshot(captureScreenshotIfAvailable(context))
+                .build();
     }
 
 }

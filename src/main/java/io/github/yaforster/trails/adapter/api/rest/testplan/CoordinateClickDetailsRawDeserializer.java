@@ -3,15 +3,14 @@ package io.github.yaforster.trails.adapter.api.rest.testplan;
 import io.github.yaforster.trails.adapter.api.rest.model.ActionDetailsTypeDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.CoordinateClickDetailsDTO;
 import io.github.yaforster.trails.core.ValidationViolation;
+import java.util.ArrayList;
+import java.util.List;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.TokenStreamContext;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.deser.std.StdDeserializer;
-
-import java.util.ArrayList;
-import java.util.List;
 
 class CoordinateClickDetailsRawDeserializer extends StdDeserializer<CoordinateClickDetailsDTO> {
 

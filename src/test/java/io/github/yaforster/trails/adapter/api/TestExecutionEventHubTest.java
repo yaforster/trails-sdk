@@ -1,5 +1,7 @@
 package io.github.yaforster.trails.adapter.api;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import io.github.yaforster.trails.adapter.api.asyncapi.model.TestExecutionFailedEventAsyncDTO;
 import io.github.yaforster.trails.adapter.api.asyncapi.run.TestExecutionEventFacade;
 import io.github.yaforster.trails.adapter.api.asyncapi.run.TestExecutionEventPublisherImpl;
@@ -9,14 +11,11 @@ import io.github.yaforster.trails.app.services.TimeSource;
 import io.github.yaforster.trails.core.data.ResultIndicator;
 import io.github.yaforster.trails.core.data.TestRunTerminalStatus;
 import io.github.yaforster.trails.core.persisted.PersistedTestRunResult;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.sql.Timestamp;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class TestExecutionEventHubTest {
 

@@ -27,12 +27,12 @@ class DownloadedFileCheckActionDetailsMapper
     protected Action fromVariantDTO(ActionDefinitionDTO dto, DownloadedFileCheckDetailsDTO details,
             ActionDetailsMappingContext context) {
         return CheckDownloadedFileAction.builder()
-                                        .actionID(dto.getReferenceID())
-                                        .label(dto.getLabel())
-                                        .nextActions(dto.getNextActions())
-                                        .fileName(details.getFileName())
-                                        .position(context.position(dto))
-                                        .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .fileName(details.getFileName())
+                .position(context.position(dto))
+                .build();
     }
 
 }

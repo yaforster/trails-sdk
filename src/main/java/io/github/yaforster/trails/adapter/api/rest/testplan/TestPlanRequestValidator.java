@@ -32,8 +32,8 @@ final class TestPlanRequestValidator {
         List<ValidationViolation> violations = new ArrayList<>();
         validateStageReference(applicationId, stageId, violations);
         if (testPlanId == null) {
-            violations.add(
-                    new ValidationViolation("TEST_PLAN_ID_NULL", "Test plan id must not be null.", "/testPlanId"));
+            violations
+                    .add(new ValidationViolation("TEST_PLAN_ID_NULL", "Test plan id must not be null.", "/testPlanId"));
         }
         rejectIfInvalid(violations);
     }
@@ -60,8 +60,8 @@ final class TestPlanRequestValidator {
         List<ValidationViolation> violations = new ArrayList<>();
         validateStageReference(applicationId, sourceStageId, violations);
         if (testPlanId == null) {
-            violations.add(
-                    new ValidationViolation("TEST_PLAN_ID_NULL", "Test plan id must not be null.", "/testPlanId"));
+            violations
+                    .add(new ValidationViolation("TEST_PLAN_ID_NULL", "Test plan id must not be null.", "/testPlanId"));
         }
         if (targetStageId == null) {
             violations.add(new ValidationViolation("TEST_PLAN_TARGET_STAGE_ID_NULL",
@@ -79,14 +79,13 @@ final class TestPlanRequestValidator {
                     "/applicationId"));
         }
         if (stageId == null) {
-            violations.add(
-                    new ValidationViolation("TEST_PLAN_STAGE_ID_NULL", "Stage id must not be null.", "/stageId"));
+            violations
+                    .add(new ValidationViolation("TEST_PLAN_STAGE_ID_NULL", "Stage id must not be null.", "/stageId"));
         }
     }
 
     private void validateLabel(TestPlanDefinitionDTO definition, List<ValidationViolation> violations) {
-        if (definition == null || definition.getLabel() == null || definition.getLabel()
-                                                                             .isBlank()) {
+        if (definition == null || definition.getLabel() == null || definition.getLabel().isBlank()) {
             violations.add(
                     new ValidationViolation("TEST_PLAN_LABEL_EMPTY", "Test plan label must not be empty.", "/label"));
         }
@@ -95,9 +94,7 @@ final class TestPlanRequestValidator {
     private void validateUniqueLabel(Long applicationId, Long stageId, TestPlanDefinitionDTO definition,
             List<ValidationViolation> violations) {
         if (applicationId != null && stageId != null && definition != null && definition.getLabel() != null
-                && !definition.getLabel()
-                              .isBlank()
-                && testPlans.existsByLabel(
+                && !definition.getLabel().isBlank() && testPlans.existsByLabel(
                         new TestPlanDatabaseService.TestPlanLabel(applicationId, stageId, definition.getLabel()))) {
             violations.add(new ValidationViolation("TEST_PLAN_LABEL_ALREADY_EXISTS",
                     "Test plan label must be unique within the stage.", "/label"));

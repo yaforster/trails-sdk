@@ -1,11 +1,10 @@
 package io.github.yaforster.trails.core.test.action.value;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class RelativeDateInstructionTest {
 
@@ -15,8 +14,7 @@ class RelativeDateInstructionTest {
         var format = "yyyy-MM-dd";
         var instruction = new RelativeDateInstruction(0, format);
         String result = instruction.computeValue();
-        String expected = LocalDate.now()
-                                   .format(DateTimeFormatter.ofPattern(format));
+        String expected = LocalDate.now().format(DateTimeFormatter.ofPattern(format));
         Assertions.assertEquals(expected, result);
     }
 
@@ -27,9 +25,7 @@ class RelativeDateInstructionTest {
         int offset = 5;
         var instruction = new RelativeDateInstruction(offset, format);
         String result = instruction.computeValue();
-        String expected = LocalDate.now()
-                                   .plusDays(offset)
-                                   .format(DateTimeFormatter.ofPattern(format));
+        String expected = LocalDate.now().plusDays(offset).format(DateTimeFormatter.ofPattern(format));
         Assertions.assertEquals(expected, result);
     }
 
@@ -40,9 +36,7 @@ class RelativeDateInstructionTest {
         int offset = -7;
         var instruction = new RelativeDateInstruction(offset, format);
         String result = instruction.computeValue();
-        String expected = LocalDate.now()
-                                   .minusDays(7)
-                                   .format(DateTimeFormatter.ofPattern(format));
+        String expected = LocalDate.now().minusDays(7).format(DateTimeFormatter.ofPattern(format));
         Assertions.assertEquals(expected, result);
     }
 
@@ -78,9 +72,7 @@ class RelativeDateInstructionTest {
         var instruction = new RelativeDateInstruction(offset, format);
         String result = instruction.computeValue();
         LocalDate computedDate = LocalDate.parse(result, DateTimeFormatter.ofPattern(format));
-        Assertions.assertEquals(LocalDate.now()
-                                         .plusDays(offset),
-                computedDate);
+        Assertions.assertEquals(LocalDate.now().plusDays(offset), computedDate);
     }
 
 }

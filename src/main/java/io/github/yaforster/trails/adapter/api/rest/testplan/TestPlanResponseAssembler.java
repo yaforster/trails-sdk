@@ -6,15 +6,15 @@ import io.github.yaforster.trails.adapter.api.rest.model.DatabaseDeletionResultD
 import io.github.yaforster.trails.adapter.api.rest.model.LinkDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.PagedTestPlansDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.PersistedTestPlanDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.TagReferenceDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestPlanDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestPlanGroupDTO;
-import io.github.yaforster.trails.adapter.api.rest.model.TagReferenceDTO;
 import io.github.yaforster.trails.core.PagedResult;
-import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
-import io.github.yaforster.trails.core.definition.TestPlanGroup;
-import io.github.yaforster.trails.core.persisted.PersistedTestPlan;
-import io.github.yaforster.trails.core.data.TagReference;
 import io.github.yaforster.trails.core.data.TagFilter;
+import io.github.yaforster.trails.core.data.TagReference;
+import io.github.yaforster.trails.core.definition.TestPlanGroup;
+import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
+import io.github.yaforster.trails.core.persisted.PersistedTestPlan;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,12 +32,11 @@ final class TestPlanResponseAssembler {
             boolean hasActions, boolean includeRetired, TestPlanPermissions permissions, List<TagReference> tags) {
         Objects.requireNonNull(testPlan, "Persisted test plan is required");
         return new PersistedTestPlanDTO().id(testPlan.id())
-                                         .label(testPlan.label())
-                                         .retired(testPlan.retired())
-                                         .groups(groups(testPlan.groups()))
-                                         .tags(tagDtos(tags))
-                                         .links(testPlanLinks(applicationId, stageId, testPlan, hasActions,
-                                                 includeRetired, permissions));
+                .label(testPlan.label())
+                .retired(testPlan.retired())
+                .groups(groups(testPlan.groups()))
+                .tags(tagDtos(tags))
+                .links(testPlanLinks(applicationId, stageId, testPlan, hasActions, includeRetired, permissions));
     }
 
     PagedTestPlansDTO testPlans(Long applicationId, Long stageId, PagedResult<PersistedTestPlan> page,
@@ -46,17 +45,14 @@ final class TestPlanResponseAssembler {
         Objects.requireNonNull(page, "Test plan page is required");
         Objects.requireNonNull(testPlanIdsWithActions, "Test plan action inventory is required");
         PagedTestPlansDTO response = new PagedTestPlansDTO().page(page.page())
-                                                            .size(page.size())
-                                                            .totalElements(Math.toIntExact(page.totalItems()))
-                                                            .totalPages(page.totalPages())
-                                                            .items(page.items()
-                                                                       .stream()
-                                                                       .map(testPlan -> listItem(applicationId, stageId,
-                                                                               testPlan,
-                                                                               testPlanIdsWithActions.contains(
-                                                                                       testPlan.id()),
-                                                                               includeRetired, permissions, tags))
-                                                                       .toList());
+                .size(page.size())
+                .totalElements(Math.toIntExact(page.totalItems()))
+                .totalPages(page.totalPages())
+                .items(page.items()
+                        .stream()
+                        .map(testPlan -> listItem(applicationId, stageId, testPlan,
+                                testPlanIdsWithActions.contains(testPlan.id()), includeRetired, permissions, tags))
+                        .toList());
         response.setLinks(pagingLinks(applicationId, stageId, page, includeRetired, permissions, tagFilter));
         return response;
     }
@@ -82,23 +78,21 @@ final class TestPlanResponseAssembler {
             }
         }
         return new TestPlanDTO().id(testPlan.id())
-                                .label(testPlan.label())
-                                .tags(testPlan.tagIds()
-                                              .stream()
-                                              .map(tags::get)
-                                              .filter(Objects::nonNull)
-                                              .map(tag -> new TagReferenceDTO().id(tag.id())
-                                                                               .label(tag.label()))
-                                              .toList())
-                                .links(Map.copyOf(links));
+                .label(testPlan.label())
+                .tags(testPlan.tagIds()
+                        .stream()
+                        .map(tags::get)
+                        .filter(Objects::nonNull)
+                        .map(tag -> new TagReferenceDTO().id(tag.id()).label(tag.label()))
+                        .toList())
+                .links(Map.copyOf(links));
     }
 
     private List<TagReferenceDTO> tagDtos(List<TagReference> tags) {
         return Objects.requireNonNullElse(tags, List.<TagReference>of())
-                      .stream()
-                      .map(tag -> new TagReferenceDTO().id(tag.id())
-                                                       .label(tag.label()))
-                      .toList();
+                .stream()
+                .map(tag -> new TagReferenceDTO().id(tag.id()).label(tag.label()))
+                .toList();
     }
 
     private Map<String, LinkDTO> testPlanLinks(Long applicationId, Long stageId, PersistedTestPlan testPlan,
@@ -115,9 +109,10 @@ final class TestPlanResponseAssembler {
                         link(operationUri(applicationId, stageId, testPlan.id(), "restore"), HttpMethod.POST));
             } else {
                 links.put("delete", link(operationUri(applicationId, stageId, testPlan.id(), null), HttpMethod.DELETE));
-                links.put("promote", new LinkDTO().href(promoteUri(applicationId, stageId, testPlan.id()))
-                                                  .method(HttpMethod.POST.name())
-                                                  .templated(true));
+                links.put("promote",
+                        new LinkDTO().href(promoteUri(applicationId, stageId, testPlan.id()))
+                                .method(HttpMethod.POST.name())
+                                .templated(true));
             }
         }
         return Map.copyOf(links);
@@ -149,37 +144,23 @@ final class TestPlanResponseAssembler {
     }
 
     private String tagParameters(TagFilter filter) {
-        if (filter.tagIds()
-                  .isEmpty())
+        if (filter.tagIds().isEmpty())
             return "";
-        return filter.tagIds()
-                     .stream()
-                     .map(id -> "&tagIds=" + id)
-                     .collect(java.util.stream.Collectors.joining())
-                + "&tagMatch=" + filter.matchMode()
-                                       .name();
+        return filter.tagIds().stream().map(id -> "&tagIds=" + id).collect(java.util.stream.Collectors.joining())
+                + "&tagMatch=" + filter.matchMode().name();
     }
 
     private List<TestPlanGroupDTO> groups(List<TestPlanGroup> groups) {
         return Objects.requireNonNullElse(groups, List.<TestPlanGroup>of())
-                      .stream()
-                      .map(group -> new TestPlanGroupDTO(group.xCoordinate()
-                                                              .doubleValue(),
-                              group.yCoordinate()
-                                   .doubleValue(),
-                              group.widthPixels()
-                                   .doubleValue(),
-                              group.heightPixels()
-                                   .doubleValue()).label(group.label())
-                                                  .actionReferenceIds(Objects.requireNonNullElse(
-                                                          group.actionReferenceIds(), List.of())))
-                      .toList();
+                .stream()
+                .map(group -> new TestPlanGroupDTO(group.xCoordinate().doubleValue(), group.yCoordinate().doubleValue(),
+                        group.widthPixels().doubleValue(), group.heightPixels().doubleValue()).label(group.label())
+                        .actionReferenceIds(Objects.requireNonNullElse(group.actionReferenceIds(), List.of())))
+                .toList();
     }
 
     private LinkDTO link(String uri, HttpMethod method) {
-        return new LinkDTO().href(uri)
-                            .method(method.name())
-                            .templated(false);
+        return new LinkDTO().href(uri).method(method.name()).templated(false);
     }
 
     private String collectionUri(Long applicationId, Long stageId, int page, int size, boolean includeRetired) {
@@ -219,7 +200,6 @@ final class TestPlanResponseAssembler {
                 + "/promote{?targetStageId}";
     }
 
-    record TestPlanPermissions(boolean canManageResources, boolean canExecuteTests) {
-    }
+    record TestPlanPermissions(boolean canManageResources, boolean canExecuteTests) {}
 
 }

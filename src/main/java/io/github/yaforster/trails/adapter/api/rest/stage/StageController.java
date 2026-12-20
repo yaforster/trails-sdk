@@ -1,22 +1,25 @@
 package io.github.yaforster.trails.adapter.api.rest.stage;
 
 import io.github.yaforster.trails.adapter.api.rest.RestProblems;
-import io.github.yaforster.trails.adapter.api.rest.model.*;
-import io.github.yaforster.trails.app.services.StageDatabaseService;
+import io.github.yaforster.trails.adapter.api.rest.model.DatabaseDeletionResultDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.PagedStageDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.PersistedStageDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.StageDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.StageDefinitionDTO;
 import io.github.yaforster.trails.app.services.ElementDatabaseService;
+import io.github.yaforster.trails.app.services.StageDatabaseService;
 import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.definition.StageDefinition;
 import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
 import io.github.yaforster.trails.core.persisted.PersistedStage;
 import io.github.yaforster.trails.sdk.security.TrailsAuthorization;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import org.openapitools.api.StageApi;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
 
 /**
  * Exposes the contract-defined stage resource through the validated persistence composition.
@@ -44,9 +47,7 @@ public class StageController implements StageApi {
     public ResponseEntity<PersistedStageDTO> createNewStage(Long applicationId, StageDefinitionDTO request) {
         requests.validateCreate(applicationId, request);
         PersistedStage stage = stages.storeStage(new StageDatabaseService.StageCreation(applicationId,
-                new StageDefinition(request.getLabel(), request.getUrl()
-                                                               .toString(),
-                        List.of())));
+                new StageDefinition(request.getLabel(), request.getUrl().toString(), List.of())));
         return ResponseEntity.ok(responses.persistedStage(applicationId, stage));
     }
 
@@ -60,13 +61,14 @@ public class StageController implements StageApi {
 
     @Override
     public ResponseEntity<StageDTO> getStage(Long applicationId, Long stageId, Boolean includeRetired) {
-        return stages.getStage(
-                new StageDatabaseService.StageDetails(applicationId, stageId, Boolean.TRUE.equals(includeRetired)))
-                     .map(stage -> responses.stage(applicationId, stage,
-                             elements.hasElements(new ElementDatabaseService.StageReference(applicationId, stage.id())),
-                             Boolean.TRUE.equals(includeRetired), authorization.canManageResources()))
-                     .map(ResponseEntity::ok)
-                     .orElseThrow(RestProblems::missing);
+        return stages
+                .getStage(new StageDatabaseService.StageDetails(applicationId, stageId,
+                        Boolean.TRUE.equals(includeRetired)))
+                .map(stage -> responses.stage(applicationId, stage,
+                        elements.hasElements(new ElementDatabaseService.StageReference(applicationId, stage.id())),
+                        Boolean.TRUE.equals(includeRetired), authorization.canManageResources()))
+                .map(ResponseEntity::ok)
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -77,11 +79,8 @@ public class StageController implements StageApi {
         StageDatabaseService.StagePage query = new StageDatabaseService.StagePage(applicationId, page, size,
                 retirementIncluded);
         PagedResult<PersistedStage> stagesPage = stages.getStages(query);
-        Set<Long> stageIdsWithElements = elements.findStageIdsWithElements(
-                new ElementDatabaseService.CandidateStages(applicationId, stagesPage.items()
-                                                                                    .stream()
-                                                                                    .map(PersistedStage::id)
-                                                                                    .toList()));
+        Set<Long> stageIdsWithElements = elements.findStageIdsWithElements(new ElementDatabaseService.CandidateStages(
+                applicationId, stagesPage.items().stream().map(PersistedStage::id).toList()));
         return ResponseEntity.ok(responses.stages(applicationId, stagesPage, stageIdsWithElements, retirementIncluded,
                 authorization.canManageResources()));
     }
@@ -96,8 +95,7 @@ public class StageController implements StageApi {
 
     private ResponseEntity<DatabaseDeletionResultDTO> deletionResponse(Long applicationId,
             DatabaseDeletionResult result) {
-        return ResponseEntity.status(responses.deletionStatus(result))
-                             .body(responses.deletion(applicationId, result));
+        return ResponseEntity.status(responses.deletionStatus(result)).body(responses.deletion(applicationId, result));
     }
 
 }

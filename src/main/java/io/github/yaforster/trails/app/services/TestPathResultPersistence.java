@@ -4,7 +4,6 @@ public interface TestPathResultPersistence {
 
     Long store(NamedTestPath testPath);
 
-    record NamedTestPath(Long testSetResultId, String pathLabel) {
-    }
+    record NamedTestPath(Long testSetResultId, String pathLabel) {}
 
 }

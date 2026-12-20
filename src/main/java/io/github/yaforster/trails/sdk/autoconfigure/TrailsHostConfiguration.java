@@ -1,6 +1,12 @@
 package io.github.yaforster.trails.sdk.autoconfigure;
 
-import io.github.yaforster.trails.app.services.*;
+import io.github.yaforster.trails.app.services.CapabilitiesService;
+import io.github.yaforster.trails.app.services.CapabilityContribution;
+import io.github.yaforster.trails.app.services.CapabilityContributor;
+import io.github.yaforster.trails.app.services.TestDataValueResolutionService;
+import io.github.yaforster.trails.app.services.TestService;
+import io.github.yaforster.trails.app.services.TestStepArrangementService;
+import io.github.yaforster.trails.app.services.TimeSource;
 import io.github.yaforster.trails.core.CapabilityLabel;
 import io.github.yaforster.trails.core.test.ActionGraphLimits;
 import io.github.yaforster.trails.sdk.composition.TrailsComposition;
@@ -9,9 +15,8 @@ import io.github.yaforster.trails.sdk.host.execution.TestRunExecutor;
 import io.github.yaforster.trails.sdk.host.execution.TestStepArranger;
 import io.github.yaforster.trails.sdk.host.testdata.TestDataValueResolver;
 import io.github.yaforster.trails.sdk.host.time.SystemTimeSource;
-import org.springframework.context.annotation.Bean;
-
 import java.util.List;
+import org.springframework.context.annotation.Bean;
 
 /**
  * Creates SDK-owned execution support from the already validated adapter composition.
@@ -30,8 +35,7 @@ class TrailsHostConfiguration {
 
     @Bean
     CapabilityContributor userFeaturesCapabilityContributor(TrailsComposition composition) {
-        String active = String.valueOf(composition.authentication()
-                                                  .isPresent());
+        String active = String.valueOf(composition.authentication().isPresent());
         return () -> List.of(new CapabilityContribution(CapabilityLabel.USER_FEATURES_ACTIVE, active),
                 new CapabilityContribution(CapabilityLabel.AUTHENTICATION_REQUIRED,
                         String.valueOf(composition.authenticationRequired())));
@@ -60,23 +64,15 @@ class TrailsHostConfiguration {
 
     @Bean
     TestDataValueResolutionService testDataValueResolutionService(TrailsComposition composition) {
-        return new TestDataValueResolver(composition.persistence()
-                                                    .ports()
-                                                    .testDataDatabaseService());
+        return new TestDataValueResolver(composition.persistence().ports().testDataDatabaseService());
     }
 
     @Bean(destroyMethod = "close")
     TestService testService(TrailsComposition composition, TestStepArrangementService testSteps, TimeSource time,
             TestExecutionProperties properties, ActionGraphLimits graphLimits) {
-        return new TestRunExecutor(composition.browser()
-                                              .webdriverConfigurationFactory(),
-                composition.persistence()
-                           .ports()
-                           .testPlanDatabaseService(),
-                testSteps, time, composition.persistence()
-                                            .ports()
-                                            .testRunResultDatabaseService(),
-                properties.limits(), graphLimits);
+        return new TestRunExecutor(composition.browser().webdriverConfigurationFactory(),
+                composition.persistence().ports().testPlanDatabaseService(), testSteps, time,
+                composition.persistence().ports().testRunResultDatabaseService(), properties.limits(), graphLimits);
     }
 
 }

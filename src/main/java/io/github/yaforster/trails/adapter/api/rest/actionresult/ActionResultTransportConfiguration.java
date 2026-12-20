@@ -22,12 +22,8 @@ public class ActionResultTransportConfiguration {
     @Bean
     ActionResultController actionResultController(TrailsComposition composition, HierarchyValidationService hierarchies,
             ActionResultRequestValidator validator, ActionResultResponseAssembler responses) {
-        return new ActionResultController(composition.persistence()
-                                                     .ports()
-                                                     .actionResultQueryService(),
-                hierarchies, validator, responses, composition.persistence()
-                                                              .ports()
-                                                              .actionResultScreenshotQueryService());
+        return new ActionResultController(composition.persistence().ports().actionResultQueryService(), hierarchies,
+                validator, responses, composition.persistence().ports().actionResultScreenshotQueryService());
     }
 
 }

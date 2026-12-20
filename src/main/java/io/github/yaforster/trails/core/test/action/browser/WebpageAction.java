@@ -20,9 +20,8 @@ public abstract class WebpageAction extends Action {
 
     @Override
     protected String getPageScreenshot(TestExecutionContext context) {
-        return ExecutionTiming.measure(TimedOperation.SCREENSHOT, () -> context.browser()
-                                                                               .captureScreenshot(
-                                                                                       locatorForElementToActOn));
+        return ExecutionTiming.measure(TimedOperation.SCREENSHOT,
+                () -> context.browser().captureScreenshot(locatorForElementToActOn));
     }
 
 }

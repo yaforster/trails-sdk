@@ -1,5 +1,9 @@
 package io.github.yaforster.trails.sdk.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.mockito.Mockito.mock;
+
 import io.github.yaforster.trails.sdk.composition.AdapterId;
 import io.github.yaforster.trails.sdk.composition.TrailsAuthenticationRegistration;
 import io.github.yaforster.trails.sdk.composition.TrailsBrowserRegistration;
@@ -14,10 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
-import static org.mockito.Mockito.mock;
 
 class TrailsAuthorizationTest {
 
@@ -87,10 +87,10 @@ class TrailsAuthorizationTest {
     @DisplayName("Should reject authentication adapter without every trails role")
     @Test
     void shouldRejectAuthenticationAdapterWithoutEveryTrailsRole() {
-        assertThatIllegalStateException().isThrownBy(() -> new TrailsAuthorization(
-                composition(Optional.of(authenticationRegistration())), new TrailsSecurityProperties(null)))
-                                         .withMessageContaining(
-                                                 "trails.security.roles.test-manager, tester, admin, and deployment-reporter");
+        assertThatIllegalStateException()
+                .isThrownBy(() -> new TrailsAuthorization(composition(Optional.of(authenticationRegistration())),
+                        new TrailsSecurityProperties(null)))
+                .withMessageContaining("trails.security.roles.test-manager, tester, admin, and deployment-reporter");
     }
 
     private TrailsSecurityProperties roles() {

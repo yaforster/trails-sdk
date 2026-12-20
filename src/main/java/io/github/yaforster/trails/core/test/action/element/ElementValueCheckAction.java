@@ -4,8 +4,8 @@ import io.github.yaforster.trails.core.test.Result;
 import io.github.yaforster.trails.core.test.TestExecutionContext;
 import io.github.yaforster.trails.core.test.action.browser.WebpageAction;
 import io.github.yaforster.trails.core.test.action.value.ValueComputationInstruction;
-import io.github.yaforster.trails.core.test.result.ValidationFailure;
 import io.github.yaforster.trails.core.test.result.Success;
+import io.github.yaforster.trails.core.test.result.ValidationFailure;
 import lombok.Getter;
 import lombok.experimental.SuperBuilder;
 import org.apache.commons.lang3.Strings;
@@ -28,8 +28,7 @@ public class ElementValueCheckAction extends WebpageAction {
     }
 
     private Result verifyElementContainsExpectedValue(TestExecutionContext context) {
-        String actualValue = context.browser()
-                                    .readValue(getLocatorForElementToActOn(), valueSource, valueName);
+        String actualValue = context.browser().readValue(getLocatorForElementToActOn(), valueSource, valueName);
         String expectedValue = context.compute(computationInstruction);
 
         if (actualValue != null && Strings.CI.contains(actualValue, expectedValue)) {
@@ -41,11 +40,11 @@ public class ElementValueCheckAction extends WebpageAction {
 
     private Success valueFound(TestExecutionContext context, String actualValue) {
         return Success.builder()
-                      .actionID(getActionID())
-                      .label(getLabel())
-                      .resultMessage(valueLabel() + " contains the target value. Complete content: " + actualValue)
-                      .base64Screenshot(getPageScreenshot(context))
-                      .build();
+                .actionID(getActionID())
+                .label(getLabel())
+                .resultMessage(valueLabel() + " contains the target value. Complete content: " + actualValue)
+                .base64Screenshot(getPageScreenshot(context))
+                .build();
     }
 
     private ValidationFailure valueMissing(TestExecutionContext context, String actualValue) {
@@ -56,11 +55,11 @@ public class ElementValueCheckAction extends WebpageAction {
             message = valueLabel() + " exists but does not contain the target value.";
         }
         return ValidationFailure.builder()
-                                .actionID(getActionID())
-                                .label(getLabel())
-                                .resultMessage(message)
-                                .base64Screenshot(getPageScreenshot(context))
-                                .build();
+                .actionID(getActionID())
+                .label(getLabel())
+                .resultMessage(message)
+                .base64Screenshot(getPageScreenshot(context))
+                .build();
     }
 
     private String valueLabel() {

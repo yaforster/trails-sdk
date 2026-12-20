@@ -30,14 +30,14 @@ class DownloadedDocumentTextCheckActionDetailsMapper
     protected Action fromVariantDTO(ActionDefinitionDTO dto, DownloadedDocumentTextCheckDetailsDTO details,
             ActionDetailsMappingContext context) {
         return CheckDownloadedDocumentTextAction.builder()
-                                                .actionID(dto.getReferenceID())
-                                                .label(dto.getLabel())
-                                                .nextActions(dto.getNextActions())
-                                                .fileName(details.getFileName())
-                                                .expectedText(details.getExpectedText())
-                                                .caseSensitive(Boolean.TRUE.equals(details.getCaseSensitive()))
-                                                .position(context.position(dto))
-                                                .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .fileName(details.getFileName())
+                .expectedText(details.getExpectedText())
+                .caseSensitive(Boolean.TRUE.equals(details.getCaseSensitive()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

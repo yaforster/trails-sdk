@@ -35,23 +35,23 @@ public class DeploymentController implements DeploymentApi {
     @Override
     public ResponseEntity<DeploymentDTO> getDeployment(Long applicationId, Long stageId, Long deploymentId) {
         requests.validateDeploymentReference(applicationId, stageId, deploymentId);
-        return deployments.getDeployment(
-                new DeploymentDatabaseService.DeploymentDetails(applicationId, stageId, deploymentId))
-                          .map(responses::deployment)
-                          .map(ResponseEntity::ok)
-                          .orElseThrow(RestProblems::missing);
+        return deployments
+                .getDeployment(new DeploymentDatabaseService.DeploymentDetails(applicationId, stageId, deploymentId))
+                .map(responses::deployment)
+                .map(ResponseEntity::ok)
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override
     public ResponseEntity<PagedDeploymentDTO> listDeployments(Long applicationId, Long stageId, Integer page,
             Integer size) {
         requests.validatePage(applicationId, stageId, page, size);
-        return deployments.listDeployments(
-                new DeploymentDatabaseService.StageDeploymentPage(applicationId, stageId, page, size))
-                          .map(deployments -> responses.deployments(applicationId, stageId, deployments,
-                                  authorization.canReportDeployments()))
-                          .map(ResponseEntity::ok)
-                          .orElseThrow(RestProblems::missing);
+        return deployments
+                .listDeployments(new DeploymentDatabaseService.StageDeploymentPage(applicationId, stageId, page, size))
+                .map(deployments -> responses.deployments(applicationId, stageId, deployments,
+                        authorization.canReportDeployments()))
+                .map(ResponseEntity::ok)
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -59,15 +59,15 @@ public class DeploymentController implements DeploymentApi {
     public ResponseEntity<DeploymentDTO> reportDeployment(Long applicationId, Long stageId,
             DeploymentDefinitionDTO request) {
         requests.validateReport(applicationId, stageId, request);
-        return deployments.storeDeployment(
-                new DeploymentDatabaseService.StageDeployment(applicationId, stageId, responses.definition(request)))
-                          .map(this::created)
-                          .orElseThrow(RestProblems::missing);
+        return deployments
+                .storeDeployment(new DeploymentDatabaseService.StageDeployment(applicationId, stageId,
+                        responses.definition(request)))
+                .map(this::created)
+                .orElseThrow(RestProblems::missing);
     }
 
     private ResponseEntity<DeploymentDTO> created(PersistedDeployment deployment) {
-        return ResponseEntity.created(responses.location(deployment))
-                             .body(responses.deployment(deployment));
+        return ResponseEntity.created(responses.location(deployment)).body(responses.deployment(deployment));
     }
 
 }

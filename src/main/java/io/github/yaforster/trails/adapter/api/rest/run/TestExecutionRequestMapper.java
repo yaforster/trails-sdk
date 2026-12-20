@@ -4,13 +4,13 @@ import io.github.yaforster.trails.adapter.api.rest.model.BrowserDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestPlanRunDefinitionDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestRunCompletionNotificationDTO;
 import io.github.yaforster.trails.core.ValidationViolation;
+import io.github.yaforster.trails.core.notification.EmailRecipients;
 import io.github.yaforster.trails.core.test.Browser;
 import io.github.yaforster.trails.core.test.TestPlanRunDefinition;
-import io.github.yaforster.trails.core.notification.EmailRecipients;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -25,10 +25,9 @@ public final class TestExecutionRequestMapper {
             throw new TestExecutionRequestValidationException(violations);
         }
         return new MappedRequest(request.getTestPlanIDs()
-                                        .stream()
-                                        .map(testPlanId -> new TestPlanRunDefinition(testPlanId, mapBrowsers(request)))
-                                        .toList(),
-                recipients);
+                .stream()
+                .map(testPlanId -> new TestPlanRunDefinition(testPlanId, mapBrowsers(request)))
+                .toList(), recipients);
     }
 
     private List<ValidationViolation> validateRequiredExecutionFields(TestPlanRunDefinitionDTO request) {
@@ -48,13 +47,10 @@ public final class TestExecutionRequestMapper {
         if (request.getBrowsersToTest() == null) {
             violations.add(violation("TEST_EXECUTION_BROWSERS_TO_TEST_NULL", "Browsers to test must not be null.",
                     "/browsersToTest"));
-        } else if (request.getBrowsersToTest()
-                          .isEmpty()) {
+        } else if (request.getBrowsersToTest().isEmpty()) {
             violations.add(violation("TEST_EXECUTION_BROWSERS_TO_TEST_EMPTY", "At least one browser must be selected.",
                     "/browsersToTest"));
-        } else if (request.getBrowsersToTest()
-                          .stream()
-                          .anyMatch(java.util.Objects::isNull)) {
+        } else if (request.getBrowsersToTest().stream().anyMatch(java.util.Objects::isNull)) {
             violations.add(violation("TEST_EXECUTION_BROWSER_INVALID", "Browser must not be null.", "/browsersToTest"));
         }
         return violations;
@@ -110,10 +106,7 @@ public final class TestExecutionRequestMapper {
     }
 
     private List<Browser> mapBrowsers(TestPlanRunDefinitionDTO request) {
-        return request.getBrowsersToTest()
-                      .stream()
-                      .map(this::mapBrowser)
-                      .toList();
+        return request.getBrowsersToTest().stream().map(this::mapBrowser).toList();
     }
 
     private Browser mapBrowser(BrowserDTO browser) {

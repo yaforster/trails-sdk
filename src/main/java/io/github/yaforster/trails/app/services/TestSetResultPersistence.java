@@ -6,7 +6,6 @@ public interface TestSetResultPersistence {
 
     Long store(TestSetResultToStore testSetResult);
 
-    record TestSetResultToStore(Long testRunId, TestSetResult testSetResult) {
-    }
+    record TestSetResultToStore(Long testRunId, TestSetResult testSetResult) {}
 
 }

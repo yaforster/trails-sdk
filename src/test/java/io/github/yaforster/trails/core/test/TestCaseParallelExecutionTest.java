@@ -1,5 +1,12 @@
 package io.github.yaforster.trails.core.test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.core.test.result.Success;
 import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import java.net.URL;
@@ -12,13 +19,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class TestCaseParallelExecutionTest {
 
@@ -34,8 +34,7 @@ class TestCaseParallelExecutionTest {
             try {
                 assertTrue(bothSessionsStarted.await(2, TimeUnit.SECONDS));
             } catch (InterruptedException exception) {
-                Thread.currentThread()
-                      .interrupt();
+                Thread.currentThread().interrupt();
                 throw new IllegalStateException("Parallel browser session startup was interrupted", exception);
             }
             return Optional.of(new BrowserExecution(mock(BrowserSession.class),
@@ -45,21 +44,9 @@ class TestCaseParallelExecutionTest {
         Action sharedAction = mock(Action.class);
         Action firstBranch = mock(Action.class);
         Action secondBranch = mock(Action.class);
-        Success sharedResult = Success.builder()
-                                      .actionID(1L)
-                                      .label("action")
-                                      .resultMessage("ok")
-                                      .build();
-        Success firstResult = Success.builder()
-                                     .actionID(2L)
-                                     .label("action")
-                                     .resultMessage("ok")
-                                     .build();
-        Success secondResult = Success.builder()
-                                      .actionID(3L)
-                                      .label("action")
-                                      .resultMessage("ok")
-                                      .build();
+        Success sharedResult = Success.builder().actionID(1L).label("action").resultMessage("ok").build();
+        Success firstResult = Success.builder().actionID(2L).label("action").resultMessage("ok").build();
+        Success secondResult = Success.builder().actionID(3L).label("action").resultMessage("ok").build();
         when(sharedAction.execute(any())).thenReturn(sharedResult);
         when(firstBranch.execute(any())).thenAnswer(invocation -> {
             assertTrue(secondPathActionCompleted.await(2, TimeUnit.SECONDS));
@@ -93,8 +80,7 @@ class TestCaseParallelExecutionTest {
             try {
                 assertTrue(bothSessionsStarted.await(2, TimeUnit.SECONDS));
             } catch (InterruptedException exception) {
-                Thread.currentThread()
-                      .interrupt();
+                Thread.currentThread().interrupt();
                 throw new IllegalStateException("Parallel browser session startup was interrupted", exception);
             }
             return Optional.of(new BrowserExecution(mock(BrowserSession.class),
@@ -104,21 +90,9 @@ class TestCaseParallelExecutionTest {
         Action sharedAction = mock(Action.class);
         Action firstBranch = mock(Action.class);
         Action secondBranch = mock(Action.class);
-        Success sharedResult = Success.builder()
-                                      .actionID(1L)
-                                      .label("action")
-                                      .resultMessage("ok")
-                                      .build();
-        Success firstResult = Success.builder()
-                                     .actionID(2L)
-                                     .label("action")
-                                     .resultMessage("ok")
-                                     .build();
-        Success secondResult = Success.builder()
-                                      .actionID(3L)
-                                      .label("action")
-                                      .resultMessage("ok")
-                                      .build();
+        Success sharedResult = Success.builder().actionID(1L).label("action").resultMessage("ok").build();
+        Success firstResult = Success.builder().actionID(2L).label("action").resultMessage("ok").build();
+        Success secondResult = Success.builder().actionID(3L).label("action").resultMessage("ok").build();
         when(sharedAction.execute(any())).thenReturn(sharedResult);
         when(firstBranch.execute(any())).thenAnswer(invocation -> {
             assertTrue(secondPathActionCompleted.await(2, TimeUnit.SECONDS));
@@ -137,9 +111,7 @@ class TestCaseParallelExecutionTest {
             result = testCase.run(provider, Browser.CHROME, pathExecutor);
         }
 
-        assertEquals(List.of(sharedResult, firstResult), result.results()
-                                                               .getFirst()
-                                                               .results());
+        assertEquals(List.of(sharedResult, firstResult), result.results().getFirst().results());
     }
 
     @Test
@@ -154,8 +126,7 @@ class TestCaseParallelExecutionTest {
             try {
                 assertTrue(bothSessionsStarted.await(2, TimeUnit.SECONDS));
             } catch (InterruptedException exception) {
-                Thread.currentThread()
-                      .interrupt();
+                Thread.currentThread().interrupt();
                 throw new IllegalStateException("Parallel browser session startup was interrupted", exception);
             }
             return Optional.of(new BrowserExecution(mock(BrowserSession.class),
@@ -165,21 +136,9 @@ class TestCaseParallelExecutionTest {
         Action sharedAction = mock(Action.class);
         Action firstBranch = mock(Action.class);
         Action secondBranch = mock(Action.class);
-        Success sharedResult = Success.builder()
-                                      .actionID(1L)
-                                      .label("action")
-                                      .resultMessage("ok")
-                                      .build();
-        Success firstResult = Success.builder()
-                                     .actionID(2L)
-                                     .label("action")
-                                     .resultMessage("ok")
-                                     .build();
-        Success secondResult = Success.builder()
-                                      .actionID(3L)
-                                      .label("action")
-                                      .resultMessage("ok")
-                                      .build();
+        Success sharedResult = Success.builder().actionID(1L).label("action").resultMessage("ok").build();
+        Success firstResult = Success.builder().actionID(2L).label("action").resultMessage("ok").build();
+        Success secondResult = Success.builder().actionID(3L).label("action").resultMessage("ok").build();
         when(sharedAction.execute(any())).thenReturn(sharedResult);
         when(firstBranch.execute(any())).thenAnswer(invocation -> {
             assertTrue(secondPathActionCompleted.await(2, TimeUnit.SECONDS));
@@ -198,9 +157,7 @@ class TestCaseParallelExecutionTest {
             result = testCase.run(provider, Browser.CHROME, pathExecutor);
         }
 
-        assertEquals(List.of(sharedResult, secondResult), result.results()
-                                                                .getLast()
-                                                                .results());
+        assertEquals(List.of(sharedResult, secondResult), result.results().getLast().results());
     }
 
     @DisplayName("Should keep action failure within its path")
@@ -209,16 +166,8 @@ class TestCaseParallelExecutionTest {
         Action sharedAction = mock(Action.class);
         Action failingBranch = mock(Action.class);
         Action successfulBranch = mock(Action.class);
-        Success sharedResult = Success.builder()
-                                      .actionID(1L)
-                                      .label("action")
-                                      .resultMessage("ok")
-                                      .build();
-        Success successfulResult = Success.builder()
-                                          .actionID(3L)
-                                          .label("action")
-                                          .resultMessage("ok")
-                                          .build();
+        Success sharedResult = Success.builder().actionID(1L).label("action").resultMessage("ok").build();
+        Success successfulResult = Success.builder().actionID(3L).label("action").resultMessage("ok").build();
         when(sharedAction.execute(any())).thenReturn(sharedResult);
         when(failingBranch.execute(any())).thenThrow(new IllegalStateException("path failed"));
         when(successfulBranch.execute(any())).thenReturn(successfulResult);
@@ -233,13 +182,8 @@ class TestCaseParallelExecutionTest {
             result = testCase.run(provider, Browser.CHROME, pathExecutor);
         }
 
-        assertInstanceOf(TechnicalFailure.class, result.results()
-                                                       .getFirst()
-                                                       .results()
-                                                       .getLast());
-        assertEquals(List.of(sharedResult, successfulResult), result.results()
-                                                                    .getLast()
-                                                                    .results());
+        assertInstanceOf(TechnicalFailure.class, result.results().getFirst().results().getLast());
+        assertEquals(List.of(sharedResult, successfulResult), result.results().getLast().results());
     }
 
 }

@@ -21,12 +21,9 @@ public record ElementScreenshotProperties(DataSize maxSize, Integer maxWidth, In
     private static final int DEFAULT_MAX_DIMENSION = 1920;
 
     public ElementScreenshotProperties {
-        maxSize = Optional.ofNullable(maxSize)
-                          .orElse(DEFAULT_MAX_SIZE);
-        maxWidth = Optional.ofNullable(maxWidth)
-                           .orElse(DEFAULT_MAX_DIMENSION);
-        maxHeight = Optional.ofNullable(maxHeight)
-                            .orElse(DEFAULT_MAX_DIMENSION);
+        maxSize = Optional.ofNullable(maxSize).orElse(DEFAULT_MAX_SIZE);
+        maxWidth = Optional.ofNullable(maxWidth).orElse(DEFAULT_MAX_DIMENSION);
+        maxHeight = Optional.ofNullable(maxHeight).orElse(DEFAULT_MAX_DIMENSION);
         if (maxSize.toBytes() <= 0) {
             throw new IllegalArgumentException("trails.element.screenshot.max-size must be positive");
         }

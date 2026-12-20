@@ -13,7 +13,6 @@ record ImageSignature(ImageType imageType, List<SignatureFragment> fragments) {
     }
 
     boolean matches(byte[] content) {
-        return fragments.stream()
-                        .allMatch(fragment -> fragment.matches(content));
+        return fragments.stream().allMatch(fragment -> fragment.matches(content));
     }
 }

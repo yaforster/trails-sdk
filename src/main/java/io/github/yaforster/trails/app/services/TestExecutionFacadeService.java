@@ -1,12 +1,11 @@
 package io.github.yaforster.trails.app.services;
 
-import io.github.yaforster.trails.core.test.TestPlanRunDefinition;
 import io.github.yaforster.trails.core.notification.EmailRecipients;
-
-import java.util.UUID;
+import io.github.yaforster.trails.core.test.TestPlanRunDefinition;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.List;
+import java.util.UUID;
 
 @FunctionalInterface
 public interface TestExecutionFacadeService {

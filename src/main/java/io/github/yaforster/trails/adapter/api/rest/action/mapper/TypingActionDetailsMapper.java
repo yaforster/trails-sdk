@@ -28,15 +28,15 @@ class TypingActionDetailsMapper extends AbstractActionDetailsVariantMapper<Typin
     protected Action fromVariantDTO(ActionDefinitionDTO dto, TypingDetailsDTO details,
             ActionDetailsMappingContext context) {
         return TypingAction.builder()
-                           .actionID(dto.getReferenceID())
-                           .label(dto.getLabel())
-                           .nextActions(dto.getNextActions())
-                           .locatorForElementToActOn(context.elementLocator(details.getElementID()))
-                           .computationInstruction(context.fromDTO(details.getValueComputation()))
-                           .clearBeforeTyping(Boolean.TRUE.equals(details.getClearBeforeTyping()))
-                           .delayAfterClearMillis(context.nonNegativeOrZero(details.getDelayAfterClearMillis()))
-                           .position(context.position(dto))
-                           .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .locatorForElementToActOn(context.elementLocator(details.getElementID()))
+                .computationInstruction(context.fromDTO(details.getValueComputation()))
+                .clearBeforeTyping(Boolean.TRUE.equals(details.getClearBeforeTyping()))
+                .delayAfterClearMillis(context.nonNegativeOrZero(details.getDelayAfterClearMillis()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

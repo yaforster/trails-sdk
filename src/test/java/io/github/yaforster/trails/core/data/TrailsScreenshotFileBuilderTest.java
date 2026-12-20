@@ -1,11 +1,11 @@
 package io.github.yaforster.trails.core.data;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import io.github.yaforster.trails.core.TrailsTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class TrailsScreenshotFileBuilderTest extends TrailsTest {
 
@@ -18,8 +18,7 @@ class TrailsScreenshotFileBuilderTest extends TrailsTest {
         TrailsScreenshotProcessingException exception = assertThrows(TrailsScreenshotProcessingException.class,
                 () -> builder.build("image.png", pngBytes()));
 
-        assertThat(exception.getValidationViolation()
-                            .code()).isEqualTo("ELEMENT_SCREENSHOT_FILE_TOO_LARGE");
+        assertThat(exception.getValidationViolation().code()).isEqualTo("ELEMENT_SCREENSHOT_FILE_TOO_LARGE");
     }
 
     @DisplayName("Should use configured max width when build")
@@ -31,8 +30,7 @@ class TrailsScreenshotFileBuilderTest extends TrailsTest {
         TrailsScreenshotProcessingException exception = assertThrows(TrailsScreenshotProcessingException.class,
                 () -> builder.build("image.png", pngBytes()));
 
-        assertThat(exception.getValidationViolation()
-                            .code()).isEqualTo("ELEMENT_SCREENSHOT_FILE_DIMENSIONS_TOO_LARGE");
+        assertThat(exception.getValidationViolation().code()).isEqualTo("ELEMENT_SCREENSHOT_FILE_DIMENSIONS_TOO_LARGE");
     }
 
     @DisplayName("Should use configured max height when build")
@@ -44,8 +42,7 @@ class TrailsScreenshotFileBuilderTest extends TrailsTest {
         TrailsScreenshotProcessingException exception = assertThrows(TrailsScreenshotProcessingException.class,
                 () -> builder.build("image.png", pngBytes()));
 
-        assertThat(exception.getValidationViolation()
-                            .code()).isEqualTo("ELEMENT_SCREENSHOT_FILE_DIMENSIONS_TOO_LARGE");
+        assertThat(exception.getValidationViolation().code()).isEqualTo("ELEMENT_SCREENSHOT_FILE_DIMENSIONS_TOO_LARGE");
     }
 
 }

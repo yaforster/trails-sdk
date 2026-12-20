@@ -24,16 +24,13 @@ final class TestSetResponseAssembler {
     TestSetResultDTO browserResult(PersistedTestSetResult result) {
         Objects.requireNonNull(result, "Persisted test set result is required");
         TestSetResultDTO response = new TestSetResultDTO().id(result.id())
-                                                          .totalRunTime(result.totalRunTime())
-                                                          .browserToRunIn(BrowserDTO.valueOf(result.browserToRunIn()
-                                                                                                   .name()))
-                                                          .testPlanLabel(result.testPlanLabel())
-                                                          .links(links(result));
+                .totalRunTime(result.totalRunTime())
+                .browserToRunIn(BrowserDTO.valueOf(result.browserToRunIn().name()))
+                .testPlanLabel(result.testPlanLabel())
+                .links(links(result));
         if (!PersistedTestSetResult.NO_TEST_CASE_TIMESTAMP.equals(result.testCaseTimestamp())) {
             response.setTestCaseResult(new TestCaseResultDTO().timestamp(result.testCaseTimestamp())
-                                                              .testedInBrowser(
-                                                                      BrowserDTO.valueOf(result.testedInBrowser()
-                                                                                               .name())));
+                    .testedInBrowser(BrowserDTO.valueOf(result.testedInBrowser().name())));
         }
         return response;
     }
@@ -42,13 +39,10 @@ final class TestSetResponseAssembler {
             PagedResult<PersistedTestSetResult> page) {
         Objects.requireNonNull(page, "Test set result page is required");
         PagedTestSetResultDTO response = new PagedTestSetResultDTO().page(page.page())
-                                                                    .size(page.size())
-                                                                    .totalElements(Math.toIntExact(page.totalItems()))
-                                                                    .totalPages(page.totalPages())
-                                                                    .items(page.items()
-                                                                               .stream()
-                                                                               .map(this::browserResult)
-                                                                               .toList());
+                .size(page.size())
+                .totalElements(Math.toIntExact(page.totalItems()))
+                .totalPages(page.totalPages())
+                .items(page.items().stream().map(this::browserResult).toList());
         response.setLinks(pagingLinks(applicationId, stageId, testRunId, page));
         return response;
     }
@@ -74,9 +68,7 @@ final class TestSetResponseAssembler {
     }
 
     private LinkDTO link(String uri) {
-        return new LinkDTO().href(uri)
-                            .method(HttpMethod.GET.name())
-                            .templated(false);
+        return new LinkDTO().href(uri).method(HttpMethod.GET.name()).templated(false);
     }
 
     private String testRunUri(Long applicationId, Long stageId, Long testRunId) {

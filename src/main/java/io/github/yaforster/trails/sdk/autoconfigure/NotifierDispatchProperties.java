@@ -23,12 +23,9 @@ public record NotifierDispatchProperties(Integer workerCount, Integer queueCapac
     private static final Duration DEFAULT_SHUTDOWN_TIMEOUT = Duration.ofSeconds(30);
 
     public NotifierDispatchProperties {
-        workerCount = Optional.ofNullable(workerCount)
-                              .orElse(DEFAULT_WORKER_COUNT);
-        queueCapacity = Optional.ofNullable(queueCapacity)
-                                .orElse(DEFAULT_QUEUE_CAPACITY);
-        shutdownTimeout = Optional.ofNullable(shutdownTimeout)
-                                  .orElse(DEFAULT_SHUTDOWN_TIMEOUT);
+        workerCount = Optional.ofNullable(workerCount).orElse(DEFAULT_WORKER_COUNT);
+        queueCapacity = Optional.ofNullable(queueCapacity).orElse(DEFAULT_QUEUE_CAPACITY);
+        shutdownTimeout = Optional.ofNullable(shutdownTimeout).orElse(DEFAULT_SHUTDOWN_TIMEOUT);
     }
 
     NotifierDispatchLimits limits() {

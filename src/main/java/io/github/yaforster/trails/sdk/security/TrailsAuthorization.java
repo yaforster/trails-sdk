@@ -16,9 +16,9 @@ public final class TrailsAuthorization {
 
     public TrailsAuthorization(TrailsComposition composition, TrailsSecurityProperties properties) {
         this.authenticationRequired = Objects.requireNonNull(composition, "Trails composition is required")
-                                             .authenticationRequired();
-        this.roles = requireRoles(Objects.requireNonNull(properties, "Trails security properties are required")
-                                         .roles());
+                .authenticationRequired();
+        this.roles = requireRoles(
+                Objects.requireNonNull(properties, "Trails security properties are required").roles());
     }
 
     public boolean canManageResources(Authentication authentication) {
@@ -74,10 +74,9 @@ public final class TrailsAuthorization {
             return false;
         }
         return authentication.getAuthorities()
-                             .stream()
-                             .map(GrantedAuthority::getAuthority)
-                             .anyMatch(authority -> java.util.Arrays.asList(permittedRoles)
-                                                                    .contains(authority));
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(authority -> java.util.Arrays.asList(permittedRoles).contains(authority));
     }
 
     private TrailsSecurityProperties.Roles requireRoles(TrailsSecurityProperties.Roles configuredRoles) {
@@ -99,8 +98,7 @@ public final class TrailsAuthorization {
     }
 
     private Authentication currentAuthentication() {
-        return org.springframework.security.core.context.SecurityContextHolder.getContext()
-                                                                              .getAuthentication();
+        return org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
     }
 
 }

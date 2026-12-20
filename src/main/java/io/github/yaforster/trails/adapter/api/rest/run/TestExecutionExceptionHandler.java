@@ -5,14 +5,14 @@ import io.github.yaforster.trails.core.ErrorClassification;
 import io.github.yaforster.trails.core.TrailsException;
 import io.github.yaforster.trails.core.ValidationViolation;
 import io.github.yaforster.trails.sdk.host.execution.TestRunCapacityException;
+import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
-import java.util.Map;
-import java.util.List;
 
 /** Maps execution request failures to the contract's structured, safe error response. */
 @RestControllerAdvice(assignableTypes = TestExecutionController.class)
@@ -46,8 +46,7 @@ public final class TestExecutionExceptionHandler {
 
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<Map<String, Object>> handleStatus(ResponseStatusException exception) {
-        return RestProblems.response(HttpStatus.valueOf(exception.getStatusCode()
-                                                                 .value()));
+        return RestProblems.response(HttpStatus.valueOf(exception.getStatusCode().value()));
     }
 
     @ExceptionHandler(AuthorizationDeniedException.class)

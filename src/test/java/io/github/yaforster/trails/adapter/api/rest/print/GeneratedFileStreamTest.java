@@ -1,5 +1,8 @@
 package io.github.yaforster.trails.adapter.api.rest.print;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import io.github.yaforster.trails.core.GeneratedFile;
 import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
@@ -7,7 +10,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import static org.assertj.core.api.Assertions.*;
 
 class GeneratedFileStreamTest {
     @DisplayName("Should read successfully when reader starts before rendering")
@@ -41,7 +43,7 @@ class GeneratedFileStreamTest {
         });
         try (GeneratedFileStream stream = GeneratedFileStream.open(file)) {
             assertThatThrownBy(stream::readAllBytes).isInstanceOf(IOException.class)
-                                                    .hasMessage("Could not render PDF response");
+                    .hasMessage("Could not render PDF response");
         }
     }
 

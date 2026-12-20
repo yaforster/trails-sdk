@@ -2,21 +2,25 @@ package io.github.yaforster.trails.adapter.api.rest.testdata;
 
 import io.github.yaforster.trails.adapter.api.rest.common.PaginationLinks;
 import io.github.yaforster.trails.adapter.api.rest.deletion.DeletionResponseMapper;
-import io.github.yaforster.trails.adapter.api.rest.model.*;
+import io.github.yaforster.trails.adapter.api.rest.model.DatabaseDeletionResultDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.LinkDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.PagedTestDataSetDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.TestDataEntryDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.TestDataSetDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.TestDataSetDefinitionDTO;
 import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.data.TestDataEntry;
 import io.github.yaforster.trails.core.data.TestDataSet;
 import io.github.yaforster.trails.core.definition.TestDataSetDefinition;
 import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-
 import java.net.URI;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 
 /**
  * Maps test-data outcomes to contract DTOs and Trails-controlled navigation links.
@@ -26,11 +30,11 @@ final class TestDataResponseAssembler {
     private static final int DEFAULT_PAGE = 0;
     private static final int DEFAULT_PAGE_SIZE = 20;
     TestDataSetDefinition definition(TestDataSetDefinitionDTO request) {
-        return new TestDataSetDefinition(request.getLabel(), request.getValues()
-                                                                    .stream()
-                                                                    .map(entry -> new TestDataEntry(entry.getKey(),
-                                                                            entry.getValue()))
-                                                                    .toList());
+        return new TestDataSetDefinition(request.getLabel(),
+                request.getValues()
+                        .stream()
+                        .map(entry -> new TestDataEntry(entry.getKey(), entry.getValue()))
+                        .toList());
     }
 
     TestDataSetDTO testData(TestDataSet dataSet, boolean includeRetired, boolean canAccessTestData) {
@@ -49,14 +53,11 @@ final class TestDataResponseAssembler {
             }
         }
         return new TestDataSetDTO().id(dataSet.id())
-                                   .label(dataSet.label())
-                                   .creationDate(OffsetDateTime.ofInstant(dataSet.creationDate(), ZoneOffset.UTC))
-                                   .retired(dataSet.retired())
-                                   .values(dataSet.values()
-                                                  .stream()
-                                                  .map(this::entry)
-                                                  .toList())
-                                   .links(Map.copyOf(links));
+                .label(dataSet.label())
+                .creationDate(OffsetDateTime.ofInstant(dataSet.creationDate(), ZoneOffset.UTC))
+                .retired(dataSet.retired())
+                .values(dataSet.values().stream().map(this::entry).toList())
+                .links(Map.copyOf(links));
     }
 
     PagedTestDataSetDTO testDataPage(PagedResult<TestDataSet> page, boolean includeRetired, boolean canAccessTestData) {
@@ -66,10 +67,8 @@ final class TestDataResponseAssembler {
         response.setSize(page.size());
         response.setTotalElements(Math.toIntExact(page.totalItems()));
         response.setTotalPages(page.totalPages());
-        response.setItems(page.items()
-                              .stream()
-                              .map(dataSet -> testData(dataSet, includeRetired, canAccessTestData))
-                              .toList());
+        response.setItems(
+                page.items().stream().map(dataSet -> testData(dataSet, includeRetired, canAccessTestData)).toList());
         response.setLinks(pagingLinks(page, includeRetired, canAccessTestData));
         return response;
     }
@@ -89,8 +88,7 @@ final class TestDataResponseAssembler {
     }
 
     private TestDataEntryDTO entry(TestDataEntry entry) {
-        return new TestDataEntryDTO().key(entry.key())
-                                     .value(entry.value());
+        return new TestDataEntryDTO().key(entry.key()).value(entry.value());
     }
 
     private Map<String, LinkDTO> pagingLinks(PagedResult<TestDataSet> page, boolean includeRetired,
@@ -104,9 +102,7 @@ final class TestDataResponseAssembler {
     }
 
     private LinkDTO link(String uri, HttpMethod method) {
-        return new LinkDTO().href(uri)
-                            .method(method.name())
-                            .templated(false);
+        return new LinkDTO().href(uri).method(method.name()).templated(false);
     }
 
     private String collectionUri(int page, int size, boolean includeRetired) {

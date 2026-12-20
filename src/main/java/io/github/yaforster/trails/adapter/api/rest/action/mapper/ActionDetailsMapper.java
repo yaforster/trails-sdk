@@ -78,12 +78,11 @@ public class ActionDetailsMapper {
             return exactMapper;
         }
         return indexedMappers.entrySet()
-                             .stream()
-                             .filter(entry -> entry.getKey()
-                                                   .isAssignableFrom(type))
-                             .map(Map.Entry::getValue)
-                             .findFirst()
-                             .orElseThrow(() -> new MappingException(errorMessage));
+                .stream()
+                .filter(entry -> entry.getKey().isAssignableFrom(type))
+                .map(Map.Entry::getValue)
+                .findFirst()
+                .orElseThrow(() -> new MappingException(errorMessage));
     }
 
 }

@@ -46,9 +46,7 @@ public final class RestProblems {
             List<ValidationViolation> violations) {
         Map<String, Object> problem;
         if ((status == HttpStatus.BAD_REQUEST || status == HttpStatus.CONFLICT) && !violations.isEmpty()) {
-            List<Map<String, String>> safeViolations = violations.stream()
-                                                                 .map(RestProblems::safeViolation)
-                                                                 .toList();
+            List<Map<String, String>> safeViolations = violations.stream().map(RestProblems::safeViolation).toList();
             problem = Map.of("type", "about:blank", "title", status.getReasonPhrase(), "status", status.value(),
                     "category", category(status, violations), "violations", safeViolations);
         } else {
@@ -56,8 +54,8 @@ public final class RestProblems {
                     "category", category(status, violations));
         }
         return ResponseEntity.status(status)
-                             .contentType(MediaType.parseMediaType("application/problem+json"))
-                             .body(problem);
+                .contentType(MediaType.parseMediaType("application/problem+json"))
+                .body(problem);
     }
 
     private static String category(HttpStatus status, List<ValidationViolation> violations) {

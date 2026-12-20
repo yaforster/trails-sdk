@@ -27,14 +27,11 @@ public record TestExecutionProperties(Integer maximumConcurrentRuns, Integer run
     private static final Duration DEFAULT_SHUTDOWN_TIMEOUT = Duration.ofSeconds(30);
 
     public TestExecutionProperties {
-        maximumConcurrentRuns = Optional.ofNullable(maximumConcurrentRuns)
-                                        .orElse(DEFAULT_MAXIMUM_CONCURRENT_RUNS);
-        runQueueCapacity = Optional.ofNullable(runQueueCapacity)
-                                   .orElse(DEFAULT_RUN_QUEUE_CAPACITY);
+        maximumConcurrentRuns = Optional.ofNullable(maximumConcurrentRuns).orElse(DEFAULT_MAXIMUM_CONCURRENT_RUNS);
+        runQueueCapacity = Optional.ofNullable(runQueueCapacity).orElse(DEFAULT_RUN_QUEUE_CAPACITY);
         maximumConcurrentTestSets = Optional.ofNullable(maximumConcurrentTestSets)
-                                            .orElse(DEFAULT_MAXIMUM_CONCURRENT_TEST_SETS);
-        shutdownTimeout = Optional.ofNullable(shutdownTimeout)
-                                  .orElse(DEFAULT_SHUTDOWN_TIMEOUT);
+                .orElse(DEFAULT_MAXIMUM_CONCURRENT_TEST_SETS);
+        shutdownTimeout = Optional.ofNullable(shutdownTimeout).orElse(DEFAULT_SHUTDOWN_TIMEOUT);
     }
 
     TestExecutionLimits limits() {

@@ -22,16 +22,12 @@ public class CapabilitiesController implements CapabilitiesApi {
 
     @Override
     public ResponseEntity<List<CapabilityDTO>> listCapabilities() {
-        return ResponseEntity.ok(capabilities.capabilities()
-                                             .stream()
-                                             .map(this::response)
-                                             .toList());
+        return ResponseEntity.ok(capabilities.capabilities().stream().map(this::response).toList());
     }
 
     private CapabilityDTO response(Capability capability) {
-        return new CapabilityDTO(CapabilityNameDTO.valueOf(capability.label()
-                                                                     .name()),
-                capability.description(), capability.value());
+        return new CapabilityDTO(CapabilityNameDTO.valueOf(capability.label().name()), capability.description(),
+                capability.value());
     }
 
 }

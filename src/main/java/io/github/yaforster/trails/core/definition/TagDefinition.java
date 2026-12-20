@@ -15,8 +15,7 @@ public record TagDefinition(String label, String description) {
     }
 
     public String normalizedLabel() {
-        return Normalizer.normalize(label.strip(), Normalizer.Form.NFC)
-                         .toLowerCase(Locale.ROOT);
+        return Normalizer.normalize(label.strip(), Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
     }
 
     public String normalizedValue() {

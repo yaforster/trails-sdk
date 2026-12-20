@@ -37,9 +37,9 @@ public class TestPathController implements TestpathApi {
             throw RestProblems.missing();
         }
         return paths.listPathResults(new TestPathResultQueryService.TestSetPathPage(testSetResultId, page, size))
-                    .map(results -> responses.pathResults(applicationId, stageId, testRunId, testSetResultId, results))
-                    .map(ResponseEntity::ok)
-                    .orElseThrow(RestProblems::missing);
+                .map(results -> responses.pathResults(applicationId, stageId, testRunId, testSetResultId, results))
+                .map(ResponseEntity::ok)
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -50,11 +50,10 @@ public class TestPathController implements TestpathApi {
             throw RestProblems.missing();
         }
         return paths.getPathResult(pathResultId)
-                    .filter(path -> path.testSetResultId()
-                                        .equals(testSetResultId))
-                    .map(path -> responses.pathResult(applicationId, stageId, testRunId, path))
-                    .map(ResponseEntity::ok)
-                    .orElseThrow(RestProblems::missing);
+                .filter(path -> path.testSetResultId().equals(testSetResultId))
+                .map(path -> responses.pathResult(applicationId, stageId, testRunId, path))
+                .map(ResponseEntity::ok)
+                .orElseThrow(RestProblems::missing);
     }
 
     private boolean belongsToTestSet(Long applicationId, Long stageId, Long testRunId, Long testSetResultId) {

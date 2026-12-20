@@ -4,11 +4,11 @@ import io.github.yaforster.trails.app.services.TestStepArrangementService;
 import io.github.yaforster.trails.core.TrailsException;
 import io.github.yaforster.trails.core.test.Action;
 import io.github.yaforster.trails.core.test.ActionGraphLimits;
-import io.github.yaforster.trails.core.test.ValidatedActionGraph;
 import io.github.yaforster.trails.core.test.TestCase;
 import io.github.yaforster.trails.core.test.TestExecutionData;
 import io.github.yaforster.trails.core.test.TestSet;
 import io.github.yaforster.trails.core.test.TestStep;
+import io.github.yaforster.trails.core.test.ValidatedActionGraph;
 import io.github.yaforster.trails.core.test.WebDriverData;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -50,9 +50,9 @@ public final class TestStepArranger implements TestStepArrangementService {
 
     private List<TestSet> testSetsForBrowsers(TestStep startingStep, TestExecutionData executionData) {
         return executionData.webDrivers()
-                            .stream()
-                            .map(webDriverData -> testSet(startingStep, executionData.testPlanLabel(), webDriverData))
-                            .toList();
+                .stream()
+                .map(webDriverData -> testSet(startingStep, executionData.testPlanLabel(), webDriverData))
+                .toList();
     }
 
     private TestSet testSet(TestStep startingStep, String testPlanLabel, WebDriverData webDriverData) {
@@ -78,17 +78,11 @@ public final class TestStepArranger implements TestStepArrangementService {
 
     private TestStep assembleSteps(Map<Long, Action> actions, ValidatedActionGraph graph) {
         Map<Long, TestStep> stepsByActionId = new LinkedHashMap<>();
-        for (Long id : graph.executionOrder()
-                            .reversed()) {
-            List<TestStep> successorSteps = graph.successors()
-                                                 .get(id)
-                                                 .stream()
-                                                 .map(stepsByActionId::get)
-                                                 .toList();
+        for (Long id : graph.executionOrder().reversed()) {
+            List<TestStep> successorSteps = graph.successors().get(id).stream().map(stepsByActionId::get).toList();
             stepsByActionId.put(id, new TestStep(actions.get(id), successorSteps));
         }
-        return stepsByActionId.get(graph.executionOrder()
-                                        .getFirst());
+        return stepsByActionId.get(graph.executionOrder().getFirst());
     }
 
     private static final class TestSetupException extends TrailsException {

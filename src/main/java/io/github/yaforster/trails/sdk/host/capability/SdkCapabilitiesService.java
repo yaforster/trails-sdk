@@ -21,8 +21,8 @@ public final class SdkCapabilitiesService implements CapabilitiesService {
     public SdkCapabilitiesService(List<CapabilityContributor> contributors) {
         Map<CapabilityLabel, String> values = collectValues(contributors);
         capabilities = Arrays.stream(CapabilityLabel.values())
-                             .map(label -> new Capability(label, values.get(label)))
-                             .toList();
+                .map(label -> new Capability(label, values.get(label)))
+                .toList();
     }
 
     @Override

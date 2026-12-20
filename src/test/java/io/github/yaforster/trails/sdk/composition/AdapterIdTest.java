@@ -1,9 +1,9 @@
 package io.github.yaforster.trails.sdk.composition;
 
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 class AdapterIdTest {
 

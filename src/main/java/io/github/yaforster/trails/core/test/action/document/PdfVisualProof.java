@@ -38,16 +38,17 @@ public record PdfVisualProof(String fileName, String expectedText, int pageNumbe
                   </main>
                 </body>
                 </html>
-                """.formatted(
-                escape(fileName), escape(expectedText), pageNumber, pageImageWidth, pageImageHeight, pageImageBase64);
+                """
+                .formatted(escape(fileName), escape(expectedText), pageNumber, pageImageWidth, pageImageHeight,
+                        pageImageBase64);
     }
 
     private static String escape(String value) {
         return StringUtils.defaultString(value)
-                          .replace("&", "&amp;")
-                          .replace("<", "&lt;")
-                          .replace(">", "&gt;")
-                          .replace("\"", "&quot;");
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;");
     }
 
 }

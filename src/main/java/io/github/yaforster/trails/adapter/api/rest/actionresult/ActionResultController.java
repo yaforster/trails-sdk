@@ -40,10 +40,10 @@ public class ActionResultController implements ActionResultApi {
             throw RestProblems.missing();
         }
         return actionResults.listActionResultChain(pathResultId)
-                            .map(results -> responses.chain(applicationId, stageId, testRunId, testSetResultId,
-                                    pathResultId, results, screenshots.findActionResultIdsInPath(pathResultId)))
-                            .map(ResponseEntity::ok)
-                            .orElseThrow(RestProblems::missing);
+                .map(results -> responses.chain(applicationId, stageId, testRunId, testSetResultId, pathResultId,
+                        results, screenshots.findActionResultIdsInPath(pathResultId)))
+                .map(ResponseEntity::ok)
+                .orElseThrow(RestProblems::missing);
     }
 
     private boolean belongsToPath(Long applicationId, Long stageId, Long testRunId, Long testSetResultId,

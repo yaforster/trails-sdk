@@ -26,13 +26,13 @@ class SelectionActionDetailsMapper extends AbstractActionDetailsVariantMapper<Se
     protected Action fromVariantDTO(ActionDefinitionDTO dto, SelectionDetailsDTO details,
             ActionDetailsMappingContext context) {
         return SelectAction.builder()
-                           .actionID(dto.getReferenceID())
-                           .label(dto.getLabel())
-                           .nextActions(dto.getNextActions())
-                           .locatorForElementToActOn(context.elementLocator(details.getElementID()))
-                           .computationInstruction(context.fromDTO(details.getValueComputation()))
-                           .position(context.position(dto))
-                           .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .locatorForElementToActOn(context.elementLocator(details.getElementID()))
+                .computationInstruction(context.fromDTO(details.getValueComputation()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

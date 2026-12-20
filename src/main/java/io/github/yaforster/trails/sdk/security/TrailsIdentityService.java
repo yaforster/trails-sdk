@@ -25,16 +25,14 @@ public final class TrailsIdentityService {
      * @return the current Trails identity or an empty value for unauthenticated requests
      */
     public Optional<TrailsUserIdentity> currentIdentity() {
-        Authentication authentication = SecurityContextHolder.getContext()
-                                                             .getAuthentication();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || authentication instanceof AnonymousAuthenticationToken
                 || !authentication.isAuthenticated()) {
             return Optional.empty();
         }
         return composition.authentication()
-                          .map(registration -> Objects.requireNonNull(registration.userIdentityResolver()
-                                                                                  .resolve(authentication),
-                                  "Authentication adapter returned no identity"));
+                .map(registration -> Objects.requireNonNull(registration.userIdentityResolver().resolve(authentication),
+                        "Authentication adapter returned no identity"));
     }
 
 }

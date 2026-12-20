@@ -41,8 +41,8 @@ public class ArtifactController implements ArtifactApi {
             throw RestProblems.missing();
         }
         return artifacts.findArtifactInPath(new ArtifactQueryService.PathArtifact(pathResultId, artifactId))
-                        .map(file -> responses.download(file, false))
-                        .orElseThrow(RestProblems::missing);
+                .map(file -> responses.download(file, false))
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -52,10 +52,10 @@ public class ArtifactController implements ArtifactApi {
         if (!belongsToPath(applicationId, stageId, testRunId, testSetResultId, pathResultId)) {
             throw RestProblems.missing();
         }
-        return screenshots.findInPath(
-                new ActionResultScreenshotQueryService.PathActionScreenshot(pathResultId, actionResultId))
-                          .map(file -> responses.download(file, true))
-                          .orElseThrow(RestProblems::missing);
+        return screenshots
+                .findInPath(new ActionResultScreenshotQueryService.PathActionScreenshot(pathResultId, actionResultId))
+                .map(file -> responses.download(file, true))
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override

@@ -6,9 +6,7 @@ import java.io.StringWriter;
 public record ErrorDetails(String type, String message, String stackTrace) {
 
     public static ErrorDetails fromException(Throwable ex) {
-        return new ErrorDetails(ex.getClass()
-                                  .getSimpleName(),
-                ex.getMessage(), stackTraceToString(ex));
+        return new ErrorDetails(ex.getClass().getSimpleName(), ex.getMessage(), stackTraceToString(ex));
     }
 
     private static String stackTraceToString(Throwable ex) {

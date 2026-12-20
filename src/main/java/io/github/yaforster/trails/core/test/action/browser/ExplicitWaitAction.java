@@ -29,21 +29,19 @@ public class ExplicitWaitAction extends Action {
             try {
                 Thread.sleep(safeDelayMillis);
             } catch (InterruptedException interruption) {
-                Thread.currentThread()
-                      .interrupt();
+                Thread.currentThread().interrupt();
                 throw interruption;
             }
         }
 
-        context.browser()
-               .completeInitialDocumentParsing();
+        context.browser().completeInitialDocumentParsing();
 
         return Success.builder()
-                      .actionID(getActionID())
-                      .label(getLabel())
-                      .resultMessage("Waited for " + safeDelayMillis + " milliseconds.")
-                      .base64Screenshot(getPageScreenshot(context))
-                      .build();
+                .actionID(getActionID())
+                .label(getLabel())
+                .resultMessage("Waited for " + safeDelayMillis + " milliseconds.")
+                .base64Screenshot(getPageScreenshot(context))
+                .build();
     }
 
 }

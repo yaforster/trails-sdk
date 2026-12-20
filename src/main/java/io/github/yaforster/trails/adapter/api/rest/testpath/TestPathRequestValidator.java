@@ -33,8 +33,8 @@ final class TestPathRequestValidator {
                     "/applicationId"));
         }
         if (stageId == null) {
-            violations.add(
-                    new ValidationViolation("TEST_PATH_STAGE_ID_NULL", "Stage id must not be null.", "/stageId"));
+            violations
+                    .add(new ValidationViolation("TEST_PATH_STAGE_ID_NULL", "Stage id must not be null.", "/stageId"));
         }
         if (testRunId == null) {
             violations.add(new ValidationViolation("TEST_PATH_TEST_RUN_ID_NULL", "Test run id must not be null.",

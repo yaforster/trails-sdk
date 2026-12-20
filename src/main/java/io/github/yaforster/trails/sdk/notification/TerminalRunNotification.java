@@ -1,8 +1,7 @@
 package io.github.yaforster.trails.sdk.notification;
-import io.github.yaforster.trails.core.notification.EmailRecipients;
-
-import io.github.yaforster.trails.core.data.TestRunTerminalStatus;
 import io.github.yaforster.trails.core.data.ResultIndicator;
+import io.github.yaforster.trails.core.data.TestRunTerminalStatus;
+import io.github.yaforster.trails.core.notification.EmailRecipients;
 import java.net.URI;
 import java.util.Objects;
 import java.util.Optional;

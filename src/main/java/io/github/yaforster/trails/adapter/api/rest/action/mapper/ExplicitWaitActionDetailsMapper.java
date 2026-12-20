@@ -27,12 +27,12 @@ class ExplicitWaitActionDetailsMapper
     protected Action fromVariantDTO(ActionDefinitionDTO dto, ExplicitWaitDetailsDTO details,
             ActionDetailsMappingContext context) {
         return ExplicitWaitAction.builder()
-                                 .actionID(dto.getReferenceID())
-                                 .label(dto.getLabel())
-                                 .nextActions(dto.getNextActions())
-                                 .delayMillis(context.nonNegativeOrZero(details.getDelayMillis()))
-                                 .position(context.position(dto))
-                                 .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .delayMillis(context.nonNegativeOrZero(details.getDelayMillis()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

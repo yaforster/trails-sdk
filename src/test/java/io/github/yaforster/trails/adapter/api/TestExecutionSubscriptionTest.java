@@ -1,13 +1,19 @@
 package io.github.yaforster.trails.adapter.api;
 
-import org.junit.jupiter.api.DisplayName;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.io.IOException;
 import java.util.UUID;
-import java.util.concurrent.*;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
-import static org.assertj.core.api.Assertions.*;
 
 class TestExecutionSubscriptionTest {
     @DisplayName("Should deliver terminal exactly once when subscription races with completion")
@@ -59,8 +65,7 @@ class TestExecutionSubscriptionTest {
                 if (!sending.await(5, TimeUnit.SECONDS))
                     throw new AssertionError("Delivery did not start");
                 RecordingEmitter replay = new RecordingEmitter();
-                workers.submit(() -> hub.subscribe(execution, replay))
-                       .get(5, TimeUnit.SECONDS);
+                workers.submit(() -> hub.subscribe(execution, replay)).get(5, TimeUnit.SECONDS);
                 assertThat(replay.deliveries.get()).isOne();
             } finally {
                 release.countDown();

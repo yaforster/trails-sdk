@@ -1,11 +1,10 @@
 package io.github.yaforster.trails.core.data;
 
-import io.github.yaforster.trails.core.test.Action;
 import io.github.yaforster.trails.core.definition.TestPlanGroup;
+import io.github.yaforster.trails.core.test.Action;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-
-import java.util.List;
 
 @Data
 @AllArgsConstructor

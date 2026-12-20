@@ -1,7 +1,7 @@
 package io.github.yaforster.trails.adapter.api.rest.testplan;
 
-import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionMapper;
 import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionElementReferences;
+import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionMapper;
 import io.github.yaforster.trails.adapter.api.rest.model.TestPlanDefinitionDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.TestPlanGroupDTO;
 import io.github.yaforster.trails.core.definition.TestPlanDefinition;
@@ -21,26 +21,17 @@ final class TestPlanRequestMapper {
 
     TestPlanDefinition definition(Long applicationId, Long stageId, TestPlanDefinitionDTO request,
             ActionElementReferences elements) {
-        return new TestPlanDefinition(applicationId, stageId, request.getLabel(), request.getTestSteps()
-                                                                                         .stream()
-                                                                                         .map(action -> actions.fromDefinitionDTO(
-                                                                                                 action, elements))
-                                                                                         .toList(),
-                groups(request.getGroups()), request.getTagIds() == null
-                        ? List.of()
-                        : request.getTagIds()
-                                 .stream()
-                                 .sorted()
-                                 .toList());
+        return new TestPlanDefinition(applicationId, stageId, request.getLabel(),
+                request.getTestSteps().stream().map(action -> actions.fromDefinitionDTO(action, elements)).toList(),
+                groups(request.getGroups()),
+                request.getTagIds() == null ? List.of() : request.getTagIds().stream().sorted().toList());
     }
 
     private List<TestPlanGroup> groups(List<TestPlanGroupDTO> groups) {
         if (groups == null) {
             return List.of();
         }
-        return groups.stream()
-                     .map(this::group)
-                     .toList();
+        return groups.stream().map(this::group).toList();
     }
 
     private TestPlanGroup group(TestPlanGroupDTO group) {

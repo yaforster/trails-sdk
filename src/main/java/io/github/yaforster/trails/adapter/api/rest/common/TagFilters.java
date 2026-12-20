@@ -14,8 +14,7 @@ public final class TagFilters {
 
     public static TagFilter fromRequest(Set<Long> tagIds, String tagMatch) {
         List<ValidationViolation> violations = List.of();
-        if (tagIds != null && tagIds.stream()
-                                    .anyMatch(id -> id == null || id < 1)) {
+        if (tagIds != null && tagIds.stream().anyMatch(id -> id == null || id < 1)) {
             violations = List.of(
                     new ValidationViolation("TAG_FILTER_IDS_INVALID", "Tag identifiers must be positive.", "/tagIds"));
         }
@@ -29,11 +28,6 @@ public final class TagFilters {
             throw new ApiRequestValidationException(List.of(new ValidationViolation("TAG_FILTER_MATCH_INVALID",
                     "Tag match mode must be ANY or ALL.", "/tagMatch")));
         }
-        return new TagFilter(tagIds == null
-                ? List.of()
-                : tagIds.stream()
-                        .sorted()
-                        .toList(),
-                matchMode);
+        return new TagFilter(tagIds == null ? List.of() : tagIds.stream().sorted().toList(), matchMode);
     }
 }

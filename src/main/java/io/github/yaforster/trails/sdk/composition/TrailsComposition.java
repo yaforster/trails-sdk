@@ -34,7 +34,7 @@ public record TrailsComposition(TrailsPersistenceRegistration persistence, Trail
     /** @return whether callers must supply credentials and satisfy Trails role checks */
     public boolean authenticationRequired() {
         return authentication.map(registration -> registration.accessPolicy() == TrailsAccessPolicy.ROLE_BASED)
-                             .orElse(false);
+                .orElse(false);
     }
 
 }

@@ -20,10 +20,8 @@ class ResizeViewportActionDetailsMapper
     protected ActionDetailsDTO toVariantDTO(ResizeViewportAction action, ActionDetailsMappingContext context) {
         ResizeViewportDetailsDTO dto = new ResizeViewportDetailsDTO();
         dto.setDetailsType(ActionDetailsTypeDTO.RESIZE_VIEWPORT);
-        dto.setViewportWidth(action.getViewportDimensions()
-                                   .width());
-        dto.setViewportHeight(action.getViewportDimensions()
-                                    .height());
+        dto.setViewportWidth(action.getViewportDimensions().width());
+        dto.setViewportHeight(action.getViewportDimensions().height());
         return dto;
     }
 
@@ -31,13 +29,12 @@ class ResizeViewportActionDetailsMapper
     protected Action fromVariantDTO(ActionDefinitionDTO dto, ResizeViewportDetailsDTO details,
             ActionDetailsMappingContext context) {
         return ResizeViewportAction.builder()
-                                   .actionID(dto.getReferenceID())
-                                   .label(dto.getLabel())
-                                   .nextActions(dto.getNextActions())
-                                   .viewportDimensions(new ViewportDimensions(details.getViewportWidth(),
-                                           details.getViewportHeight()))
-                                   .position(context.position(dto))
-                                   .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .viewportDimensions(new ViewportDimensions(details.getViewportWidth(), details.getViewportHeight()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

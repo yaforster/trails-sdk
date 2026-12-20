@@ -2,7 +2,12 @@ package io.github.yaforster.trails.adapter.api.rest.element;
 
 import io.github.yaforster.trails.adapter.api.rest.RestProblems;
 import io.github.yaforster.trails.adapter.api.rest.common.mapper.ScreenshotFileRequestMapper;
-import io.github.yaforster.trails.adapter.api.rest.model.*;
+import io.github.yaforster.trails.adapter.api.rest.model.ArtifactDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.DatabaseDeletionResultDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ElementDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.ElementDefinitionDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.PagedElementDTO;
+import io.github.yaforster.trails.adapter.api.rest.model.PersistedElementDTO;
 import io.github.yaforster.trails.app.services.ElementDatabaseService;
 import io.github.yaforster.trails.app.services.ScreenshotDatabaseService;
 import io.github.yaforster.trails.app.services.StageDatabaseService;
@@ -15,6 +20,9 @@ import io.github.yaforster.trails.core.deletion.DeletionNotFound;
 import io.github.yaforster.trails.core.persisted.PersistedElement;
 import io.github.yaforster.trails.core.test.action.element.LocatorType;
 import io.github.yaforster.trails.sdk.security.TrailsAuthorization;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import org.openapitools.api.ElementApi;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -24,10 +32,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 
 /**
  * Exposes the contract-defined element resource through the validated persistence composition.
@@ -79,7 +83,7 @@ public class ElementController implements ElementApi {
             Long elementId) {
         requests.validateElementReference(applicationId, stageId, elementId);
         if (elements.getElement(new ElementDatabaseService.ElementDetails(applicationId, stageId, elementId, false))
-                    .isEmpty()) {
+                .isEmpty()) {
             return deletionResponse(applicationId, stageId, new DeletionNotFound(elementId));
         }
         return deletionResponse(applicationId, stageId, screenshots.deleteElementScreenshot(elementId));
@@ -89,32 +93,30 @@ public class ElementController implements ElementApi {
     public ResponseEntity<ElementDTO> getElement(Long applicationId, Long stageId, Long elementId,
             Boolean includeRetired) {
         requests.validateElementReference(applicationId, stageId, elementId);
-        return elements.getElement(new ElementDatabaseService.ElementDetails(applicationId, stageId, elementId,
-                Boolean.TRUE.equals(includeRetired)))
-                       .map(element -> responses.element(applicationId, stageId, element,
-                               screenshots.findIdByElementId(element.id()), Boolean.TRUE.equals(includeRetired),
-                               authorization.canManageResources()))
-                       .map(ResponseEntity::ok)
-                       .orElseThrow(RestProblems::missing);
+        return elements
+                .getElement(new ElementDatabaseService.ElementDetails(applicationId, stageId, elementId,
+                        Boolean.TRUE.equals(includeRetired)))
+                .map(element -> responses.element(applicationId, stageId, element,
+                        screenshots.findIdByElementId(element.id()), Boolean.TRUE.equals(includeRetired),
+                        authorization.canManageResources()))
+                .map(ResponseEntity::ok)
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override
     public ResponseEntity<Resource> getElementScreenshot(Long applicationId, Long stageId, Long elementId) {
         requests.validateElementReference(applicationId, stageId, elementId);
         if (elements.getElement(new ElementDatabaseService.ElementDetails(applicationId, stageId, elementId, false))
-                    .isEmpty()) {
+                .isEmpty()) {
             throw RestProblems.missing();
         }
         return screenshots.loadScreenshotByElementId(elementId)
-                          .map(screenshot -> ResponseEntity.ok()
-                                                           .contentType(
-                                                                   MediaType.parseMediaType(screenshot.contentType()))
-                                                           .contentLength(screenshot.size())
-                                                           .header(HttpHeaders.CONTENT_DISPOSITION,
-                                                                   "inline; filename=\"" + screenshot.fileName() + "\"")
-                                                           .<Resource>body(new ByteArrayResource(screenshot.content()
-                                                                                                           .bytes())))
-                          .orElseThrow(RestProblems::missing);
+                .map(screenshot -> ResponseEntity.ok()
+                        .contentType(MediaType.parseMediaType(screenshot.contentType()))
+                        .contentLength(screenshot.size())
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + screenshot.fileName() + "\"")
+                        .<Resource>body(new ByteArrayResource(screenshot.content().bytes())))
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -123,12 +125,9 @@ public class ElementController implements ElementApi {
         requests.validatePage(applicationId, stageId, page, size);
         PagedResult<PersistedElement> elementsPage = elements.getElements(new ElementDatabaseService.ElementPage(
                 applicationId, stageId, page, size, Boolean.TRUE.equals(includeRetired)));
-        List<Long> elementIds = elementsPage.items()
-                                            .stream()
-                                            .map(PersistedElement::id)
-                                            .toList();
-        Map<Long, Long> screenshotIds = screenshots.findAllIdsByElementIds(
-                new ScreenshotDatabaseService.ElementScreenshotIds(elementIds));
+        List<Long> elementIds = elementsPage.items().stream().map(PersistedElement::id).toList();
+        Map<Long, Long> screenshotIds = screenshots
+                .findAllIdsByElementIds(new ScreenshotDatabaseService.ElementScreenshotIds(elementIds));
         return ResponseEntity.ok(responses.elements(applicationId, stageId, elementsPage, screenshotIds,
                 Boolean.TRUE.equals(includeRetired), authorization.canManageResources()));
     }
@@ -141,18 +140,19 @@ public class ElementController implements ElementApi {
         if (!bothStagesExist(applicationId, sourceStageId, targetStageId)) {
             throw RestProblems.missing();
         }
-        return elements.promoteElement(
-                new ElementDatabaseService.ElementPromotion(applicationId, sourceStageId, elementId, targetStageId))
-                       .map(element -> promotedElement(applicationId, targetStageId, element))
-                       .orElseThrow(RestProblems::missing);
+        return elements
+                .promoteElement(new ElementDatabaseService.ElementPromotion(applicationId, sourceStageId, elementId,
+                        targetStageId))
+                .map(element -> promotedElement(applicationId, targetStageId, element))
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override
     @PreAuthorize("@trailsAuthorization.canManageResources(authentication)")
     public ResponseEntity<DatabaseDeletionResultDTO> restoreElement(Long applicationId, Long stageId, Long elementId) {
         requests.validateElementReference(applicationId, stageId, elementId);
-        return deletionResponse(applicationId, stageId, elements.restoreElement(
-                new ElementDatabaseService.ElementReference(applicationId, stageId, elementId)));
+        return deletionResponse(applicationId, stageId, elements
+                .restoreElement(new ElementDatabaseService.ElementReference(applicationId, stageId, elementId)));
     }
 
     @Override
@@ -160,12 +160,13 @@ public class ElementController implements ElementApi {
     public ResponseEntity<ElementDTO> updateElement(Long applicationId, Long stageId, Long elementId,
             ElementDefinitionDTO request) {
         requests.validateUpdate(applicationId, stageId, elementId, request);
-        return elements.updateElement(
-                new ElementDatabaseService.ElementUpdate(applicationId, stageId, elementId, toDefinition(request)))
-                       .map(element -> responses.element(applicationId, stageId, element,
-                               screenshots.findIdByElementId(element.id()), false, authorization.canManageResources()))
-                       .map(ResponseEntity::ok)
-                       .orElseThrow(RestProblems::missing);
+        return elements
+                .updateElement(new ElementDatabaseService.ElementUpdate(applicationId, stageId, elementId,
+                        toDefinition(request)))
+                .map(element -> responses.element(applicationId, stageId, element,
+                        screenshots.findIdByElementId(element.id()), false, authorization.canManageResources()))
+                .map(ResponseEntity::ok)
+                .orElseThrow(RestProblems::missing);
     }
 
     @Override
@@ -175,42 +176,38 @@ public class ElementController implements ElementApi {
         requests.validateUpload(applicationId, stageId, elementId, file);
         TrailsScreenshotFile screenshot = uploads.from(file);
         if (elements.getElement(new ElementDatabaseService.ElementDetails(applicationId, stageId, elementId, false))
-                    .isEmpty()) {
+                .isEmpty()) {
             throw RestProblems.missing();
         }
         screenshots.setScreenshot(new ScreenshotDatabaseService.ElementScreenshot(elementId, screenshot));
         return screenshots.findIdByElementId(elementId)
-                          .map(screenshotId -> ResponseEntity.ok(responses.screenshotArtifact(applicationId, stageId,
-                                  elementId, screenshotId, screenshot)))
-                          .orElseThrow(RestProblems::failed);
+                .map(screenshotId -> ResponseEntity
+                        .ok(responses.screenshotArtifact(applicationId, stageId, elementId, screenshotId, screenshot)))
+                .orElseThrow(RestProblems::failed);
     }
 
     private ElementDefinition toDefinition(ElementDefinitionDTO request) {
-        return new ElementDefinition(ElementType.valueOf(request.getType()
-                                                                .name()),
-                request.getLabel(), request.getLocatorString(), LocatorType.valueOf(request.getLocatorType()
-                                                                                           .name()));
+        return new ElementDefinition(ElementType.valueOf(request.getType().name()), request.getLabel(),
+                request.getLocatorString(), LocatorType.valueOf(request.getLocatorType().name()));
     }
 
     private boolean bothStagesExist(Long applicationId, Long sourceStageId, Long targetStageId) {
-        return stages.getStage(new StageDatabaseService.StageDetails(applicationId, sourceStageId, false))
-                     .isPresent()
+        return stages.getStage(new StageDatabaseService.StageDetails(applicationId, sourceStageId, false)).isPresent()
                 && stages.getStage(new StageDatabaseService.StageDetails(applicationId, targetStageId, false))
-                         .isPresent();
+                        .isPresent();
     }
 
     private ResponseEntity<ElementDTO> promotedElement(Long applicationId, Long targetStageId,
             PersistedElement element) {
         return ResponseEntity.created(responses.promotedElementLocation(applicationId, targetStageId, element.id()))
-                             .body(responses.element(applicationId, targetStageId, element,
-                                     screenshots.findIdByElementId(element.id()), false,
-                                     authorization.canManageResources()));
+                .body(responses.element(applicationId, targetStageId, element,
+                        screenshots.findIdByElementId(element.id()), false, authorization.canManageResources()));
     }
 
     private ResponseEntity<DatabaseDeletionResultDTO> deletionResponse(Long applicationId, Long stageId,
             DatabaseDeletionResult result) {
         return ResponseEntity.status(responses.deletionStatus(result))
-                             .body(responses.deletion(applicationId, stageId, result));
+                .body(responses.deletion(applicationId, stageId, result));
     }
 
 }

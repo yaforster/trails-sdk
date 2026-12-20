@@ -29,18 +29,17 @@ public class TypingAction extends WebpageAction {
     private Success typeComputedValue(TestExecutionContext context) {
         String charactersToEnter = context.compute(computationInstruction);
         String typedElementTagName = context.browser()
-                                            .type(getLocatorForElementToActOn(), charactersToEnter, clearBeforeTyping,
-                                                    delayAfterClearMillis);
+                .type(getLocatorForElementToActOn(), charactersToEnter, clearBeforeTyping, delayAfterClearMillis);
         return typedValue(context, typedElementTagName);
     }
 
     private Success typedValue(TestExecutionContext context, String typedElementTagName) {
         return Success.builder()
-                      .actionID(getActionID())
-                      .label(getLabel())
-                      .resultMessage("Value was successfully typed into " + typedElementTagName + ".")
-                      .base64Screenshot(getPageScreenshot(context))
-                      .build();
+                .actionID(getActionID())
+                .label(getLabel())
+                .resultMessage("Value was successfully typed into " + typedElementTagName + ".")
+                .base64Screenshot(getPageScreenshot(context))
+                .build();
     }
 
 }

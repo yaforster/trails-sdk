@@ -123,15 +123,14 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
             throw new IllegalArgumentException("At least one test execution is required");
         }
         return executions.stream()
-                         .map(execution -> resolveExecutionTarget(execution.runDefinition()
-                                                                           .testPlanID()))
-                         .toList();
+                .map(execution -> resolveExecutionTarget(execution.runDefinition().testPlanID()))
+                .toList();
     }
 
     private ExecutionTarget resolveExecutionTarget(Long testPlanId) {
         TestPlan testPlan = testPlans.getExecutableTestPlan(testPlanId)
-                                     .orElseThrow(() -> new EntityMissingException(
-                                             "Test plan with id " + testPlanId + " could not be found."));
+                .orElseThrow(
+                        () -> new EntityMissingException("Test plan with id " + testPlanId + " could not be found."));
         return ExecutionTarget.from(testPlan);
     }
 
@@ -169,9 +168,7 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
     private void executeTimedRun(TestRunExecution execution, ExecutionTarget target) {
         TestRunTerminalOutcome terminalOutcome;
         try {
-            execution.lifecycle()
-                     .onStart()
-                     .run();
+            execution.lifecycle().onStart().run();
             terminalOutcome = completedOutcome(target, execution.runDefinition());
         } catch (RuntimeException exception) {
             persistAndPublishFailure(execution, target, exception);
@@ -183,17 +180,14 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
     private void persistAndPublishFailure(TestRunExecution execution, ExecutionTarget target,
             RuntimeException failure) {
         LOGGER.warn("Test execution failed applicationId={} stageId={} testPlanId={} error={} cause={}",
-                target.applicationId(), target.stageId(), target.testPlanId(), failure.getClass()
-                                                                                      .getSimpleName(),
+                target.applicationId(), target.stageId(), target.testPlanId(), failure.getClass().getSimpleName(),
                 exceptionCauseType(failure));
         TestRunTerminalOutcome terminalOutcome;
         try {
             terminalOutcome = failedOutcome(target);
         } catch (RuntimeException persistenceFailure) {
             persistenceFailure.addSuppressed(failure);
-            execution.lifecycle()
-                     .onUnpersistedFailure()
-                     .accept(persistenceFailure);
+            execution.lifecycle().onUnpersistedFailure().accept(persistenceFailure);
             return;
         }
         publishTerminalOutcome(execution, terminalOutcome);
@@ -223,12 +217,10 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
         var context = ExecutionTiming.capture();
         try {
             for (TestSet testSet : testSteps.setUpTestsPerBrowser(executionData)) {
-                submittedTestSets.add(testSetExecutor.submit(
-                        () -> ExecutionTiming.inContext(context, () -> testSet.runTests(testPathExecutor))));
+                submittedTestSets.add(testSetExecutor
+                        .submit(() -> ExecutionTiming.inContext(context, () -> testSet.runTests(testPathExecutor))));
             }
-            return submittedTestSets.stream()
-                                    .map(this::awaitTestSetResult)
-                                    .toList();
+            return submittedTestSets.stream().map(this::awaitTestSetResult).toList();
         } catch (RuntimeException exception) {
             submittedTestSets.forEach(testSet -> testSet.cancel(true));
             throw exception;
@@ -236,9 +228,7 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
     }
 
     private void publishTerminalOutcome(TestRunExecution execution, TestRunTerminalOutcome outcome) {
-        execution.lifecycle()
-                 .onTerminal()
-                 .accept(outcome);
+        execution.lifecycle().onTerminal().accept(outcome);
     }
 
     private Timestamp timestamp() {
@@ -247,17 +237,15 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
 
     private String exceptionCauseType(RuntimeException failure) {
         return java.util.Optional.ofNullable(failure.getCause())
-                                 .map(cause -> cause.getClass()
-                                                    .getSimpleName())
-                                 .orElse("none");
+                .map(cause -> cause.getClass().getSimpleName())
+                .orElse("none");
     }
 
     private TestSetResult awaitTestSetResult(Future<TestSetResult> submittedTestSet) {
         try {
             return submittedTestSet.get();
         } catch (InterruptedException exception) {
-            Thread.currentThread()
-                  .interrupt();
+            Thread.currentThread().interrupt();
             throw new IllegalStateException("Interrupted while waiting for browser test execution", exception);
         } catch (Exception exception) {
             throw new IllegalStateException("Browser test execution failed", exception.getCause());
@@ -266,14 +254,10 @@ public final class TestRunExecutor implements TestService, AutoCloseable {
 
     private static ResultStats summarizeResultStats(List<TestSetResult> testSetResults) {
         return testSetResults.stream()
-                             .flatMap(testSetResult -> testSetResult.testCaseResult()
-                                                                    .results()
-                                                                    .stream())
-                             .flatMap(testPathResult -> testPathResult.results()
-                                                                      .stream())
-                             .collect(Collectors.teeing(Collectors.counting(),
-                                     Collectors.filtering(Success.class::isInstance, Collectors.counting()),
-                                     ResultStats::new));
+                .flatMap(testSetResult -> testSetResult.testCaseResult().results().stream())
+                .flatMap(testPathResult -> testPathResult.results().stream())
+                .collect(Collectors.teeing(Collectors.counting(),
+                        Collectors.filtering(Success.class::isInstance, Collectors.counting()), ResultStats::new));
     }
 
 }

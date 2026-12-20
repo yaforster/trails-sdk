@@ -1,5 +1,11 @@
 package io.github.yaforster.trails.adapter.api.rest.action;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.api.rest.action.mapper.ActionElementReferences;
 import io.github.yaforster.trails.adapter.api.rest.model.ActionDefinitionDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.ClickDetailsDTO;
@@ -14,12 +20,6 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
-
 class ActionElementReferenceResolverTest {
 
     @DisplayName("Should resolve repeated page locators once within stage")
@@ -29,12 +29,8 @@ class ActionElementReferenceResolverTest {
         ElementDatabaseService.ElementLocator reference = new ElementDatabaseService.ElementLocator(1L, 2L, "#target");
         when(elements.getElementIDByLocator(reference)).thenReturn(7L);
         Locator locator = new Locator(LocatorType.CSS, "#target");
-        ClickAction first = ClickAction.builder()
-                                       .locatorForElementToActOn(locator)
-                                       .build();
-        ClickAction second = ClickAction.builder()
-                                        .locatorForElementToActOn(locator)
-                                        .build();
+        ClickAction first = ClickAction.builder().locatorForElementToActOn(locator).build();
+        ClickAction second = ClickAction.builder().locatorForElementToActOn(locator).build();
         List<PersistedAction> actions = List.of(new PersistedAction(1L, 3L, 4L, first),
                 new PersistedAction(2L, 3L, 5L, second));
 

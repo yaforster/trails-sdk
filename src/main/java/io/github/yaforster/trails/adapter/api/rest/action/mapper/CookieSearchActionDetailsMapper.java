@@ -28,13 +28,13 @@ class CookieSearchActionDetailsMapper
     protected Action fromVariantDTO(ActionDefinitionDTO dto, CookieSearchDetailsDTO details,
             ActionDetailsMappingContext context) {
         return CheckCookieAction.builder()
-                                .actionID(dto.getReferenceID())
-                                .label(dto.getLabel())
-                                .nextActions(dto.getNextActions())
-                                .cookieName(details.getCookieName())
-                                .computationInstruction(context.fromDTO(details.getValueComputation()))
-                                .position(context.position(dto))
-                                .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .cookieName(details.getCookieName())
+                .computationInstruction(context.fromDTO(details.getValueComputation()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

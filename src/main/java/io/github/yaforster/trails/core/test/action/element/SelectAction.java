@@ -25,18 +25,17 @@ public class SelectAction extends WebpageAction {
 
     private Success selectComputedValue(TestExecutionContext context) {
         String labelToSelect = context.compute(computationInstruction);
-        String selectElementTagName = context.browser()
-                                             .select(getLocatorForElementToActOn(), labelToSelect);
+        String selectElementTagName = context.browser().select(getLocatorForElementToActOn(), labelToSelect);
         return selectedValue(context, selectElementTagName);
     }
 
     private Success selectedValue(TestExecutionContext context, String selectElementTagName) {
         return Success.builder()
-                      .actionID(getActionID())
-                      .label(getLabel())
-                      .resultMessage("The target value was successfully selected from " + selectElementTagName + ".")
-                      .base64Screenshot(getPageScreenshot(context))
-                      .build();
+                .actionID(getActionID())
+                .label(getLabel())
+                .resultMessage("The target value was successfully selected from " + selectElementTagName + ".")
+                .base64Screenshot(getPageScreenshot(context))
+                .build();
     }
 
 }

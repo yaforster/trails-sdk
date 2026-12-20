@@ -22,23 +22,20 @@ final class TestPathResponseAssembler {
     TestPathResultDTO pathResult(Long applicationId, Long stageId, Long testRunId, PersistedTestPathResult result) {
         Objects.requireNonNull(result, "Persisted test path result is required");
         return new TestPathResultDTO().id(result.id())
-                                      .links(links(applicationId, stageId, testRunId, result.testSetResultId(),
-                                              result.id()));
+                .links(links(applicationId, stageId, testRunId, result.testSetResultId(), result.id()));
     }
 
     PagedTestPathResultDTO pathResults(Long applicationId, Long stageId, Long testRunId, Long testSetResultId,
             PagedResult<PersistedTestPathResult> page) {
         Objects.requireNonNull(page, "Test path result page is required");
         PagedTestPathResultDTO response = new PagedTestPathResultDTO().page(page.page())
-                                                                      .size(page.size())
-                                                                      .totalElements(Math.toIntExact(page.totalItems()))
-                                                                      .totalPages(page.totalPages())
-                                                                      .items(page.items()
-                                                                                 .stream()
-                                                                                 .map(result -> pathResult(
-                                                                                         applicationId, stageId,
-                                                                                         testRunId, result))
-                                                                                 .toList());
+                .size(page.size())
+                .totalElements(Math.toIntExact(page.totalItems()))
+                .totalPages(page.totalPages())
+                .items(page.items()
+                        .stream()
+                        .map(result -> pathResult(applicationId, stageId, testRunId, result))
+                        .toList());
         response.setLinks(pagingLinks(applicationId, stageId, testRunId, testSetResultId, page));
         return response;
     }
@@ -65,9 +62,7 @@ final class TestPathResponseAssembler {
     }
 
     private LinkDTO link(String uri) {
-        return new LinkDTO().href(uri)
-                            .method(HttpMethod.GET.name())
-                            .templated(false);
+        return new LinkDTO().href(uri).method(HttpMethod.GET.name()).templated(false);
     }
 
     private String testRunUri(Long applicationId, Long stageId, Long testRunId) {

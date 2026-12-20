@@ -26,8 +26,8 @@ public final class TestDataValueResolver implements TestDataValueResolutionServi
             return instruction;
         }
         String value = testData.getValue(new TestDataDatabaseService.TestDataValue(testDataId, key))
-                               .orElseThrow(() -> new EntityMissingException("Test data value with data set id "
-                                       + testDataId + " and key " + key + " could not be found."));
+                .orElseThrow(() -> new EntityMissingException(
+                        "Test data value with data set id " + testDataId + " and key " + key + " could not be found."));
         return new FixedValueInstruction(value);
     }
 

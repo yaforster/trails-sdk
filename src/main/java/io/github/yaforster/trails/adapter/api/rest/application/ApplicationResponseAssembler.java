@@ -1,7 +1,7 @@
 package io.github.yaforster.trails.adapter.api.rest.application;
 
-import io.github.yaforster.trails.adapter.api.rest.deletion.DeletionResponseMapper;
 import io.github.yaforster.trails.adapter.api.rest.common.PaginationLinks;
+import io.github.yaforster.trails.adapter.api.rest.deletion.DeletionResponseMapper;
 import io.github.yaforster.trails.adapter.api.rest.model.ApplicationDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.DatabaseDeletionResultDTO;
 import io.github.yaforster.trails.adapter.api.rest.model.LinkDTO;
@@ -38,11 +38,10 @@ final class ApplicationResponseAssembler {
         response.setTotalElements(Math.toIntExact(page.totalItems()));
         response.setTotalPages(page.totalPages());
         response.setItems(page.items()
-                              .stream()
-                              .map(application -> assembleApplication(application,
-                                      applicationIdsWithStages.contains(application.id()), includeRetired,
-                                      canManageResources))
-                              .toList());
+                .stream()
+                .map(application -> assembleApplication(application,
+                        applicationIdsWithStages.contains(application.id()), includeRetired, canManageResources))
+                .toList());
         response.setLinks(pagingLinks(page, includeRetired, canManageResources));
         return response;
     }
@@ -50,8 +49,8 @@ final class ApplicationResponseAssembler {
     PersistedApplicationDTO persistedApplication(PersistedApplication application) {
         Objects.requireNonNull(application, "Persisted application is required");
         return new PersistedApplicationDTO().id(application.id())
-                                            .label(application.label())
-                                            .retired(application.retired());
+                .label(application.label())
+                .retired(application.retired());
     }
 
     DatabaseDeletionResultDTO deletion(DatabaseDeletionResult result) {
@@ -79,9 +78,9 @@ final class ApplicationResponseAssembler {
             }
         }
         return new ApplicationDTO().id(application.id())
-                                   .label(application.label())
-                                   .retired(application.retired())
-                                   .links(links);
+                .label(application.label())
+                .retired(application.retired())
+                .links(links);
     }
 
     private Map<String, LinkDTO> pagingLinks(PagedResult<PersistedApplication> page, boolean includeRetired,
@@ -95,9 +94,7 @@ final class ApplicationResponseAssembler {
     }
 
     private LinkDTO link(String uri, HttpMethod method) {
-        return new LinkDTO().href(uri)
-                            .method(method.name())
-                            .templated(false);
+        return new LinkDTO().href(uri).method(method.name()).templated(false);
     }
 
     private String collectionUri(int page, int size, boolean includeRetired) {

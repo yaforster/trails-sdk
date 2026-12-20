@@ -8,12 +8,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record ActionGraphProperties(Integer maximumActions, Integer maximumPaths, Integer maximumActionOccurrences) {
     public ActionGraphProperties {
         ActionGraphLimits defaults = ActionGraphLimits.DEFAULTS;
-        maximumActions = Optional.ofNullable(maximumActions)
-                                 .orElse(defaults.maximumActions());
-        maximumPaths = Optional.ofNullable(maximumPaths)
-                               .orElse(defaults.maximumPaths());
+        maximumActions = Optional.ofNullable(maximumActions).orElse(defaults.maximumActions());
+        maximumPaths = Optional.ofNullable(maximumPaths).orElse(defaults.maximumPaths());
         maximumActionOccurrences = Optional.ofNullable(maximumActionOccurrences)
-                                           .orElse(defaults.maximumActionOccurrences());
+                .orElse(defaults.maximumActionOccurrences());
         new ActionGraphLimits(maximumActions, maximumPaths, maximumActionOccurrences);
     }
 

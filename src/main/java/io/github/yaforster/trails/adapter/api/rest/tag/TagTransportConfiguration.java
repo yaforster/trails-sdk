@@ -10,8 +10,6 @@ public class TagTransportConfiguration {
 
     @Bean
     TagController tagController(TrailsComposition composition) {
-        return new TagController(composition.persistence()
-                                            .ports()
-                                            .tagDatabaseService());
+        return new TagController(composition.persistence().ports().tagDatabaseService());
     }
 }

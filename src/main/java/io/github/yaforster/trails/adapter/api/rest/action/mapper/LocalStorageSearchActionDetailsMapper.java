@@ -28,13 +28,13 @@ class LocalStorageSearchActionDetailsMapper
     protected Action fromVariantDTO(ActionDefinitionDTO dto, LocalStorageSearchDetailsDTO details,
             ActionDetailsMappingContext context) {
         return CheckLocalStorageAction.builder()
-                                      .actionID(dto.getReferenceID())
-                                      .label(dto.getLabel())
-                                      .nextActions(dto.getNextActions())
-                                      .localStorageItemKey(details.getStorageKey())
-                                      .computationInstruction(context.fromDTO(details.getValueComputation()))
-                                      .position(context.position(dto))
-                                      .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .localStorageItemKey(details.getStorageKey())
+                .computationInstruction(context.fromDTO(details.getValueComputation()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

@@ -26,13 +26,13 @@ class TextCheckActionDetailsMapper extends AbstractActionDetailsVariantMapper<Te
     protected Action fromVariantDTO(ActionDefinitionDTO dto, TextCheckDetailsDTO details,
             ActionDetailsMappingContext context) {
         return TextCheckAction.builder()
-                              .actionID(dto.getReferenceID())
-                              .label(dto.getLabel())
-                              .nextActions(dto.getNextActions())
-                              .locatorForElementToActOn(context.elementLocator(details.getElementID()))
-                              .computationInstruction(context.fromDTO(details.getValueComputation()))
-                              .position(context.position(dto))
-                              .build();
+                .actionID(dto.getReferenceID())
+                .label(dto.getLabel())
+                .nextActions(dto.getNextActions())
+                .locatorForElementToActOn(context.elementLocator(details.getElementID()))
+                .computationInstruction(context.fromDTO(details.getValueComputation()))
+                .position(context.position(dto))
+                .build();
     }
 
 }

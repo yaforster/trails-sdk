@@ -11,11 +11,9 @@ import java.util.Optional;
 
 public interface TestRunResultDatabaseService {
 
-    record TestRunResultDetails(Long applicationId, Long stageId, Long testRunId) {
-    }
+    record TestRunResultDetails(Long applicationId, Long stageId, Long testRunId) {}
 
-    record TestRunReference(Long testRunId) {
-    }
+    record TestRunReference(Long testRunId) {}
 
     record TestRunPage(Long applicationId, Long stageId, int page, int size, TagFilter tagFilter) {
         public TestRunPage(Long applicationId, Long stageId, int page, int size) {
@@ -23,11 +21,9 @@ public interface TestRunResultDatabaseService {
         }
     }
 
-    record TestPlanStatistics(Long applicationId, Long stageId, Long testPlanId) {
-    }
+    record TestPlanStatistics(Long applicationId, Long stageId, Long testPlanId) {}
 
-    record TestPlanHistory(Long applicationId, Long stageId, Long testPlanId, int page, int size) {
-    }
+    record TestPlanHistory(Long applicationId, Long stageId, Long testPlanId, int page, int size) {}
 
     Optional<PersistedTestRunResult> getTestRunResult(TestRunResultDetails testRunResultDetails);
 

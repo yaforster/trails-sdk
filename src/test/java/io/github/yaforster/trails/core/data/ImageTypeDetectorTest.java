@@ -1,13 +1,12 @@
 package io.github.yaforster.trails.core.data;
 
-import io.github.yaforster.trails.core.TrailsTest;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.yaforster.trails.core.TrailsTest;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ImageTypeDetectorTest extends TrailsTest {
 
@@ -52,8 +51,8 @@ class ImageTypeDetectorTest extends TrailsTest {
     @DisplayName("Should reject unsupported content when detect")
     @Test
     void detect_shouldRejectUnsupportedContent() {
-        assertThat(ImageTypeDetector.detect("not an image".getBytes(StandardCharsets.US_ASCII))).isEqualTo(
-                ImageType.UNSUPPORTED);
+        assertThat(ImageTypeDetector.detect("not an image".getBytes(StandardCharsets.US_ASCII)))
+                .isEqualTo(ImageType.UNSUPPORTED);
     }
 
     @DisplayName("Should return published format order when supported image types")

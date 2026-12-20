@@ -1,11 +1,11 @@
 package io.github.yaforster.trails.core.test;
 
-import io.github.yaforster.trails.core.test.result.Failure;
-import io.github.yaforster.trails.core.test.result.SkippedResult;
-import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import io.github.yaforster.trails.core.test.action.browser.ExplicitWaitAction;
 import io.github.yaforster.trails.core.test.action.document.CheckDownloadedDocumentTextAction;
 import io.github.yaforster.trails.core.test.action.download.CheckDownloadedFileAction;
+import io.github.yaforster.trails.core.test.result.Failure;
+import io.github.yaforster.trails.core.test.result.SkippedResult;
+import io.github.yaforster.trails.core.test.result.TechnicalFailure;
 import io.github.yaforster.trails.core.timing.ExecutionTiming;
 import io.github.yaforster.trails.core.timing.TimedOperation;
 import java.net.URL;
@@ -64,8 +64,7 @@ final class TestPathRunner {
     }
 
     private boolean firstStepWaitsForPage(List<TestStep> steps) {
-        return !steps.isEmpty() && steps.getFirst()
-                                        .action() instanceof ExplicitWaitAction;
+        return !steps.isEmpty() && steps.getFirst().action() instanceof ExplicitWaitAction;
     }
 
     private List<Result> runActions(List<TestStep> steps, TestExecutionContext context) {
@@ -87,8 +86,7 @@ final class TestPathRunner {
 
     private Result executeStep(TestStep step, TestExecutionContext context) {
         try {
-            return ExecutionTiming.measure(TimedOperation.ACTION, () -> step.action()
-                                                                            .execute(context));
+            return ExecutionTiming.measure(TimedOperation.ACTION, () -> step.action().execute(context));
         } catch (Exception exception) {
             logFailure("Action execution failed", exception);
             return technicalFailure(step, exception, ACTION_TECHNICAL_FAILURE);
@@ -114,9 +112,7 @@ final class TestPathRunner {
     }
 
     private boolean pathRequiresDownloadedFiles(List<TestStep> steps) {
-        return steps.stream()
-                    .map(TestStep::action)
-                    .anyMatch(this::checksDownloadedFiles);
+        return steps.stream().map(TestStep::action).anyMatch(this::checksDownloadedFiles);
     }
 
     private boolean checksDownloadedFiles(Action action) {
@@ -140,41 +136,34 @@ final class TestPathRunner {
     private TechnicalFailure technicalFailure(TestStep step, Exception exception, String message) {
         Action action = step.action();
         return TechnicalFailure.builder()
-                               .actionID(action.getActionID())
-                               .label(action.getLabel())
-                               .resultMessage(message)
-                               .exceptionMessageFromAction(exception.getClass()
-                                                                    .getSimpleName())
-                               .build();
+                .actionID(action.getActionID())
+                .label(action.getLabel())
+                .resultMessage(message)
+                .exceptionMessageFromAction(exception.getClass().getSimpleName())
+                .build();
     }
 
     private void logFailure(String message, Exception exception) {
-        LOGGER.warn("{} error={}", message, exception.getClass()
-                                                     .getSimpleName());
+        LOGGER.warn("{} error={}", message, exception.getClass().getSimpleName());
     }
 
     private List<Result> skip(List<TestStep> steps) {
-        return steps.stream()
-                    .map(step -> (Result) skipped(step, TestPathRunner.BROWSER_FAILURE))
-                    .toList();
+        return steps.stream().map(step -> (Result) skipped(step, TestPathRunner.BROWSER_FAILURE)).toList();
     }
 
     private SkippedResult skipped(TestStep step, String message) {
         return SkippedResult.builder()
-                            .actionID(step.action()
-                                          .getActionID())
-                            .label(step.action()
-                                       .getLabel())
-                            .resultMessage(message)
-                            .build();
+                .actionID(step.action().getActionID())
+                .label(step.action().getLabel())
+                .resultMessage(message)
+                .build();
     }
 
     private void cleanUp(BrowserSession browser) {
         try {
             ExecutionTiming.measure(TimedOperation.BROWSER_CLEANUP, browser::closeAndCleanUp);
         } catch (Exception exception) {
-            LOGGER.warn("Could not close browser session cleanly error={}", exception.getClass()
-                                                                                     .getSimpleName());
+            LOGGER.warn("Could not close browser session cleanly error={}", exception.getClass().getSimpleName());
         }
     }
 }
