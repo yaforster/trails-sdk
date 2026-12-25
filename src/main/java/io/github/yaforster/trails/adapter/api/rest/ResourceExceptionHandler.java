@@ -104,6 +104,9 @@ public final class ResourceExceptionHandler {
     @ExceptionHandler(TrailsException.class)
     ResponseEntity<Map<String, Object>> handleTrailsFailure(TrailsException exception) {
         int status = determineStatus(exception);
+        if (status >= 500) {
+            log.error("REST resource failure", exception);
+        }
         return RestProblems.response(HttpStatus.valueOf(status));
     }
 
@@ -127,7 +130,7 @@ public final class ResourceExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<Map<String, Object>> handleUnexpectedFailure(Exception exception) {
-        log.warn("REST resource failure error={}", exception.getClass().getSimpleName());
+        log.error("Unexpected REST resource failure", exception);
         return RestProblems.response(HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
