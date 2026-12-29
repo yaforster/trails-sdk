@@ -13,7 +13,7 @@
 
     <groupId>io.github.yaforster</groupId>
     <artifactId>trails-sdk</artifactId>
-    <version>0.6.0</version>
+    <version>0.7.0</version>
     <name>Trails SDK</name>
     <description>Embeddable Trails Spring Boot server and public adapter contracts.</description>
     <url>https://github.com/yaforster/trails-sdk</url>
@@ -180,7 +180,7 @@
                         </goals>
                         <configuration>
                             <generatorName>spring</generatorName>
-                            <inputSpec>src/main/resources/api/hateoas.yaml</inputSpec>
+                            <inputSpec>${project.basedir}/src/main/resources/api/hateoas.yaml</inputSpec>
                             <modelNameSuffix>DTO</modelNameSuffix>
                             <openapiNormalizer>REF_AS_PARENT_IN_ALLOF=true</openapiNormalizer>
                             <configOptions>

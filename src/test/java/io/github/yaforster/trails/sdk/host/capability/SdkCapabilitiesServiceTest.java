@@ -26,7 +26,8 @@ class SdkCapabilitiesServiceTest {
                         new CapabilityContribution(CapabilityLabel.SUPPORTED_IMAGE_FORMATS, "PNG"),
                         new CapabilityContribution(CapabilityLabel.USER_IMAGE_MAX_SIZE_BYTES, "3"),
                         new CapabilityContribution(CapabilityLabel.USER_IMAGE_MAX_WIDTH, "2"),
-                        new CapabilityContribution(CapabilityLabel.USER_IMAGE_MAX_HEIGHT, "1"))));
+                        new CapabilityContribution(CapabilityLabel.USER_IMAGE_MAX_HEIGHT, "1"),
+                        new CapabilityContribution(CapabilityLabel.LOCATOR_TYPES, "CSS,XPATH,VISIBLE_TEXT"))));
 
         assertThat(service.capabilities()).containsExactly(new Capability(CapabilityLabel.USER_IMAGE_MAX_HEIGHT, "1"),
                 new Capability(CapabilityLabel.USER_IMAGE_MAX_WIDTH, "2"),
@@ -37,7 +38,8 @@ class SdkCapabilitiesServiceTest {
                 new Capability(CapabilityLabel.AUTHENTICATION_REQUIRED, "true"),
                 new Capability(CapabilityLabel.TEST_PLAN_MAXIMUM_ACTIONS, "10"),
                 new Capability(CapabilityLabel.TEST_PLAN_MAXIMUM_PATHS, "20"),
-                new Capability(CapabilityLabel.TEST_PLAN_MAXIMUM_ACTION_OCCURRENCES, "30"));
+                new Capability(CapabilityLabel.TEST_PLAN_MAXIMUM_ACTION_OCCURRENCES, "30"),
+                new Capability(CapabilityLabel.LOCATOR_TYPES, "CSS,XPATH,VISIBLE_TEXT"));
     }
 
     @DisplayName("Should reject missing capability labels")

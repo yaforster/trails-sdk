@@ -6,6 +6,14 @@ combines it with persistence, browser, and printing adapters; authentication and
 
 Alignment of versions across the Trails stack is done by importing `io.github.yaforster:trails-bom`.
 
+Elements support CSS, XPath and Visible Text locators. The supported types are advertised in the
+`LOCATOR_TYPES` capability. Visible Text is a best-effort fallback for users without access to the page
+source. It is less reliable than CSS or XPath and depends on the page language and visible labels.
+Both Selenium adapters match normalized, case-insensitive text, prefer the stored element type and associated
+labels, and reject equally ranked matches as ambiguous. Disabled visible elements remain eligible. Results
+distinguish missing matches, ambiguous matches and failed interactions.
+The lookup operates on the current document; it does not enter frames or shadow roots automatically.
+
 Paths run concurrently up to `trails.execution.maximum-concurrent-test-sets`; actions within each path remain
 sequential, and results retain plan order. Download artifacts are collected only for paths that check downloaded
 files or documents; browser adapters own session cleanup.

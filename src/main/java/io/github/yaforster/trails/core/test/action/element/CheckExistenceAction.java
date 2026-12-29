@@ -38,10 +38,18 @@ public class CheckExistenceAction extends WebpageAction {
     private ValidationFailure elementMissing(TestExecutionContext context) {
         return ValidationFailure.builder()
                 .actionID(getActionID())
-                .resultMessage("The required web page element was not found.")
+                .resultMessage(missingMessage())
                 .label(getLabel())
                 .base64Screenshot(captureScreenshotIfAvailable(context))
                 .build();
+    }
+
+    private String missingMessage() {
+        if (getLocatorForElementToActOn().type() == LocatorType.VISIBLE_TEXT) {
+            return ElementInteractionException.noVisibleMatch(getLocatorForElementToActOn().locatorString())
+                    .getMessage();
+        }
+        return "The required web page element was not found.";
     }
 
 }

@@ -15,7 +15,8 @@ public enum CapabilityLabel {
     TEST_PLAN_MAXIMUM_ACTIONS("The maximum number of actions in a test-plan graph"),
     TEST_PLAN_MAXIMUM_PATHS("The maximum number of root-to-leaf execution paths per test-plan graph"),
     TEST_PLAN_MAXIMUM_ACTION_OCCURRENCES(
-            "The maximum total action occurrences across all execution paths per test-plan graph");
+            "The maximum total action occurrences across all execution paths per test-plan graph"),
+    LOCATOR_TYPES("The supported locator types as comma-separated names");
 
     private final String description;
 
